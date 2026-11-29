@@ -11,9 +11,9 @@
 
 ## Por fazer
 - [x] Simplificar emails de lembrete, convite e feedback sem alterar prazos nem envio.
-- [ ] Aplicar `db/0018_natural_email_copy.sql` no Supabase externo para atualizar emails de ajustes, lembretes manuais e conteúdo enviado (depende do utilizador).
+- [x] Aplicar `db/0018_natural_email_copy.sql` no Supabase externo — verificado na base de dados ao vivo (revisar campo com `no_answer`).
 - [x] Interface 100% em inglês (língua global); chat com o utilizador fica em português.
-- [ ] Correr `db/0008_english.sql` no Supabase para passar modelos, emails e erros da base de dados para inglês.
+- [x] Correr `db/0008_english.sql` no Supabase — verificado ao vivo (4 modelos com nomes ingleses).
 - [x] Fluxo completo testado com sessão real (agência, pedido, portal, upload+WebP, aprovar, ajuste, link, exportações).
 - [x] `db/0007_webp.sql` corrido e corrigido.
 - [ ] Voltar a ligar "Confirm email" no Supabase.
@@ -36,7 +36,8 @@
 - [x] Criar comparação Google Docs/Drive com conteúdo honesto, demonstração, ligações internas e metadados SEO.
 - [x] Texto dos preços do teste corrigido (Solo completo, sem cartão).
 - [x] Equipa: página Team, convites por email, aceitar em /join (db/0010_team_invites.sql).
-- [ ] Correr db/0010_team_invites.sql no Supabase (utilizador).
+- [x] Correr db/0010_team_invites.sql no Supabase — verificado ao vivo (tabela org_invites existe).
+- [ ] Correr `db/0021_reminders_unopened.sql` no Supabase (utilizador) — a base de dados ao vivo ainda tem a versão 0020 de `queue_auto_reminders`: pedidos que o cliente nunca abriu (estado `draft`) não recebem lembretes e campos sem resposta não contam como em falta.
 - [x] Arquivar/filtrar pedidos e "Approve all".
 - [x] "Send to agency" no portal + email à agência (SQL em 0010).
 - [x] Acabamento visual (emojis, loading do portal).
