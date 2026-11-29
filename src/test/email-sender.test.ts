@@ -20,15 +20,15 @@ describe("Transactional email sender", () => {
 
   it("sends queued emails without waiting for an external scheduler", () => {
     const api = readFileSync("src/lib/api.functions.ts", "utf8");
-    expect(api).toContain("async function flushPendingEmails()");
+    expect(api).toContain("async function flushPendingEmails(");
     // A failed email must never break the page.
-    const helper = api.slice(api.indexOf("async function flushPendingEmails"), api.indexOf("async function flushPendingEmails") + 600);
+    const helper = api.slice(api.indexOf("async function flushPendingEmails"), api.indexOf("async function flushPendingEmails") + 1100);
     expect(helper).toContain("catch");
     // Opening the app, reviewing a field and pressing remind all flush the queue.
     for (const fn of ["export const getWorkspace", "export const reviewField", "export const sendReminder"]) {
       const at = api.indexOf(fn);
       expect(at, fn).toBeGreaterThan(-1);
-      expect(api.slice(at, at + 1200), fn).toContain("flushPendingEmails()");
+      expect(api.slice(at, at + 1200), fn).toContain("flushPendingEmails(");
     }
   });
 
@@ -37,6 +37,13 @@ describe("Transactional email sender", () => {
     expect(team).toContain(`Lockcopy <${SENDER}>`);
     expect(team).not.toContain("hello@lockcopy.com");
     expect(team).not.toContain("gmail.com");
+  });
+
+  it("opening the app only flushes the user's own organizations", () => {
+    const api = readFileSync("src/lib/api.functions.ts", "utf8");
+    const helper = api.slice(api.indexOf("async function flushPendingEmails"), api.indexOf("/** Org + plan"));
+    expect(helper).toContain("org_members");
+    expect(helper).toContain("5, undefined, orgIds)");
   });
 
   it("documents the sender in the env template", () => {

@@ -16,11 +16,15 @@ const text = (max: number) => z.string().trim().max(max);
  * as soon as an agency opens the app, so nothing waits on an external
  * scheduler. Errors are swallowed: a failed email must never break the page.
  */
-async function flushPendingEmails() {
+async function flushPendingEmails(supabase: { from: (t: "org_members") => any }, userId: string) {
   try {
+    // Only the signed-in user's own organizations: never flush other agencies' queues.
+    const { data: rows } = await supabase.from("org_members").select("org_id").eq("user_id", userId);
+    const orgIds = ((rows ?? []) as { org_id: string }[]).map((r) => r.org_id);
+    if (!orgIds.length) return;
     const { createAdminSupabase } = await import("@/integrations/supabase/client.server");
     const { flushNotifications } = await import("@/lib/notify-flush.server");
-    await flushNotifications(createAdminSupabase(), 5);
+    await flushNotifications(createAdminSupabase(), 5, undefined, orgIds);
   } catch (e) {
     console.error("queued emails failed", e);
   }
@@ -32,7 +36,7 @@ export const getWorkspace = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
 
-    await flushPendingEmails();
+    await flushPendingEmails(supabase, userId);
 
     const { data: membership, error: membershipError } = await supabase
       .from("org_members")
@@ -279,7 +283,7 @@ export const reviewField = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     // The client gets the change note now, not on the next daily run.
-    await flushPendingEmails();
+    await flushPendingEmails(context.supabase, context.userId);
     return result as { status: string; note: string | null };
   });
 
@@ -325,7 +329,7 @@ export const sendReminder = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     // The reminder goes out on this click, not on the next daily run.
-    await flushPendingEmails();
+    await flushPendingEmails(context.supabase, context.userId);
     return result as { missing: number; queued: boolean };
   });
 
