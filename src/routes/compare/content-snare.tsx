@@ -1,8 +1,10 @@
 import { SiteShell } from "@/components/site-chrome";
 import { HScroll } from "@/components/h-scroll";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { money, useCurrency, type Currency } from "@/lib/currency";
 
 import { Card } from "@/components/ui-bits";
+import { PLANS } from "@/lib/store";
 
 export const Route = createFileRoute("/compare/content-snare")({
   staticData: { sitemap: true },
@@ -23,8 +25,8 @@ export const Route = createFileRoute("/compare/content-snare")({
   component: Comparar,
 });
 
-const rows: [string, string, string][] = [
-  ["Entry price", "Solo $19/month, Agency $39/month, 14-day trial", "Plans start at higher price points"],
+const rows = (c: Currency): [string, string, string][] => [
+  ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Plans start at higher price points"],
   ["Character limits", "Enforced: the client cannot type past the limit", "Check their current features"],
   ["Images", "Converted to WebP (max 2048px) in the client's browser", "Check their current features"],
   ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with reminders"],
@@ -36,6 +38,7 @@ const rows: [string, string, string][] = [
 ];
 
 function Comparar() {
+  const currency = useCurrency();
   return (
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
@@ -57,7 +60,7 @@ function Comparar() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(([k, a, b]) => (
+            {rows(currency).map(([k, a, b]) => (
               <tr key={k} className="border-b border-border last:border-0">
                 <td className="sticky left-0 z-10 bg-card p-4 font-medium shadow-[inset_-1px_0_0_0_var(--border)]">{k}</td>
                 <td className="p-4 text-muted-foreground">{a}</td>
