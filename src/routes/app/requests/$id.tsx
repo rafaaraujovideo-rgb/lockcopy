@@ -55,7 +55,22 @@ function RequestPage() {
   const d = q.data;
   const exp = useMemo<ExportInput | null>(() => (d ? toExport(d) : null), [d]);
 
-  if (q.isLoading) return <div className="space-y-3"><div className="h-8 w-56 animate-pulse rounded-md bg-muted" />{[0,1].map((i) => <div key={i} className="h-40 animate-pulse rounded-lg border border-border bg-muted/60" />)}</div>;
+  if (q.isLoading) return (
+    <div className="space-y-4" aria-busy="true" aria-label="Loading request">
+      <div className="space-y-2"><div className="h-3 w-20 animate-pulse rounded bg-muted" /><div className="h-8 w-64 max-w-full animate-pulse rounded-md bg-muted" /></div>
+      {[0, 1].map((i) => (
+        <div key={i} className="rounded-lg border border-border bg-card p-5 shadow-card">
+          <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+          {[0, 1, 2].map((j) => (
+            <div key={j} className="mt-4 space-y-2 border-t border-border pt-3">
+              <div className="flex justify-between"><div className="h-3.5 w-40 animate-pulse rounded bg-muted" /><div className="h-4 w-16 animate-pulse rounded-md bg-muted" /></div>
+              <div className="h-3 w-3/4 animate-pulse rounded bg-muted/70" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
   if (q.error || !d || !exp) return <Card><p className="text-sm text-destructive">{q.error ? friendlyError(q.error) : "Request not found."}</p><Link to="/app" className="mt-2 inline-block text-sm text-muted-foreground hover:underline">← Requests</Link></Card>;
 
   const r = d.request;
@@ -256,7 +271,16 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
   };
 
   return (
-    <div className="border-t border-border py-3">
+    <div
+      tabIndex={status === "sent" && !asking ? 0 : -1}
+      aria-keyshortcuts={status === "sent" && !asking ? "A R" : undefined}
+      onKeyDown={(e) => {
+        if (status !== "sent" || asking || busy || e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "a" || e.key === "A") { e.preventDefault(); void decide("approve"); }
+        if (e.key === "r" || e.key === "R") { e.preventDefault(); setAsking(true); }
+      }}
+      className="-mx-2 rounded-md border-t border-border px-2 py-3 outline-hidden transition-colors focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30"
+    >
       <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium">{field.label}</p><span className="flex items-center gap-2">{sub?.value_text && <button type="button" onClick={() => { void navigator.clipboard.writeText(sub.value_text ?? ""); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted">{copied ? "Copied" : "Copy"}</button>}<span key={status} className="inline-flex animate-in fade-in zoom-in-95 duration-300">{status === "approved" && <Check aria-hidden className="mr-1 h-3.5 w-3.5 self-center text-accent-foreground animate-in zoom-in-50 duration-500" />}<Badge s={status} /></span></span></div>
       {sub?.value_text && <p className="mt-1 whitespace-pre-wrap text-sm">{sub.value_text}</p>}
       {isFileField(field.field_type) && files.length > 0 && (
@@ -272,13 +296,13 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
       {sub?.rejection_note && status === "adjust" && <p className="mt-1 text-xs text-destructive">Note: {sub.rejection_note}</p>}
       {status === "sent" && !asking && (
         <div className="mt-2 flex gap-2">
-          <Btn className="px-3 py-1" disabled={busy} onClick={() => decide("approve")}>Approve</Btn>
-          <Btn variant="outline" className="px-3 py-1" disabled={busy} onClick={() => setAsking(true)}>Request change</Btn>
+          <Btn className="px-3 py-1" disabled={busy} onClick={() => decide("approve")}>Approve<Kbd k="A" /></Btn>
+          <Btn variant="outline" className="px-3 py-1" disabled={busy} onClick={() => setAsking(true)}>Request change<Kbd k="R" /></Btn>
         </div>
       )}
       {asking && (
         <div className="mt-2 flex gap-2">
-          <input className={inputClass} placeholder="What is missing?" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
+          <input autoFocus onKeyDown={(e) => { if (e.key === "Escape") { setAsking(false); setNote(""); } }} className={inputClass} placeholder="What is missing?" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
           <Btn disabled={!note.trim() || busy} onClick={() => decide("adjust")}>Send</Btn>
         </div>
       )}
@@ -330,4 +354,8 @@ function DuplicateCard({ requestId }: { requestId: string }) {
       )}
     </Card>
   );
+}
+
+function Kbd({ k }: { k: string }) {
+  return <kbd aria-hidden className="ml-1 hidden rounded border border-current/25 px-1 font-mono text-[10px] leading-4 opacity-70 sm:inline-block">{k}</kbd>;
 }

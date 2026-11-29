@@ -65,7 +65,21 @@ function Dashboard() {
         </div>
       </div>
       {q.isLoading ? (
-        <div className="space-y-2">{[0,1,2].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg border border-border bg-muted/60" />)}</div>
+        <div className="space-y-4" aria-busy="true" aria-label="Loading requests">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-card sm:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="bg-card px-4 py-3"><div className="h-2.5 w-16 animate-pulse rounded bg-muted" /><div className="mt-2.5 h-6 w-8 animate-pulse rounded bg-muted" /></div>)}
+          </div>
+          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-window">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-border px-4 py-3 last:border-b-0 sm:grid-cols-[1fr_9rem_10rem_7rem]">
+                <div className="space-y-1.5"><div className="h-3.5 w-36 animate-pulse rounded bg-muted" /><div className="h-2.5 w-24 animate-pulse rounded bg-muted/70" /></div>
+                <div className="hidden h-2.5 w-16 animate-pulse rounded bg-muted sm:block" />
+                <div className="hidden h-1.5 animate-pulse rounded-full bg-muted sm:block" />
+                <div className="h-4 w-16 animate-pulse justify-self-end rounded-md bg-muted" />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : q.error ? (
         <Card><p className="text-sm text-destructive">{friendlyError(q.error)}</p></Card>
       ) : !q.data?.length && ws.data?.org ? (
@@ -118,7 +132,7 @@ function Dashboard() {
             {rows.map((r) => {
               const pct = r.fieldsTotal ? Math.round((r.fieldsDone / r.fieldsTotal) * 100) : 0;
               return (
-                <Link key={r.id} to="/app/requests/$id" params={{ id: r.id }} className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 ${compact ? "py-1.5" : "py-3"} transition-colors last:border-b-0 hover:bg-muted/60 sm:grid-cols-[1fr_9rem_10rem_7rem]`}>
+                <Link key={r.id} to="/app/requests/$id" params={{ id: r.id }} className={`group relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 ${compact ? "py-1.5" : "py-3"} outline-hidden transition-colors duration-150 last:border-b-0 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:origin-center before:scale-y-0 before:bg-primary before:transition-transform before:duration-200 hover:bg-muted/50 hover:before:scale-y-100 focus-visible:bg-muted/50 focus-visible:before:scale-y-100 sm:grid-cols-[1fr_9rem_10rem_7rem] motion-reduce:before:transition-none`}>
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold tracking-tight">{r.client_name}</p>
                     {!compact && <p className="truncate text-xs text-muted-foreground">{r.title}</p>}
