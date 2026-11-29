@@ -49,6 +49,7 @@ function RequestPage() {
   const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState("");
+  const [only, setOnly] = useState<"all" | "review">("all");
   useEffect(() => setOrigin(window.location.origin), []);
 
   const d = q.data;
@@ -140,7 +141,22 @@ function RequestPage() {
           </div>
         </div>
         <div className="lg:hidden">{linkCard}</div>
-        {d.sections.map((s) => (
+        {(() => {
+          const toReview = d.submissions.filter((x) => x.status === "submitted").length;
+          return (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show fields">
+                {([["all", `All fields ${total}`], ["review", `To review ${toReview}`]] as const).map(([k, label]) => (
+                  <button key={k} type="button" role="tab" aria-selected={only === k} onClick={() => setOnly(k)} className={"rounded px-3 py-1 font-medium transition-colors " + (only === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{label}</button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+        {only === "review" && !d.submissions.some((x) => x.status === "submitted") && (
+          <Card><p className="text-sm font-medium">Nothing to review right now</p><p className="mt-1 text-xs text-muted-foreground">New answers from the client will show up here.</p></Card>
+        )}
+        {d.sections.filter((s) => only === "all" || d.fields.some((f) => f.section_id === s.id && subs.get(f.id)?.status === "submitted")).map((s) => (
           <Card key={s.id}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="font-display text-xl font-semibold">{s.title}</h2>
@@ -153,7 +169,7 @@ function RequestPage() {
                 ) : null;
               })()}
             </div>
-            {d.fields.filter((f) => f.section_id === s.id).map((f) => (
+            {d.fields.filter((f) => f.section_id === s.id && (only === "all" || subs.get(f.id)?.status === "submitted")).map((f) => (
               <FieldReview key={f.id} field={f} sub={subs.get(f.id)} files={d.files.filter((x) => x.field_id === f.id)} onDone={refresh} />
             ))}
           </Card>
