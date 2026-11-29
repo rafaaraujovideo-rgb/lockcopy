@@ -37,7 +37,7 @@
 - [x] Texto dos preços do teste corrigido (Solo completo, sem cartão).
 - [x] Equipa: página Team, convites por email, aceitar em /join (db/0010_team_invites.sql).
 - [x] Correr db/0010_team_invites.sql no Supabase — verificado ao vivo (tabela org_invites existe).
-- [ ] Correr `db/0021_reminders_unopened.sql` no Supabase (utilizador) — a base de dados ao vivo ainda tem a versão 0020 de `queue_auto_reminders`: pedidos que o cliente nunca abriu (estado `draft`) não recebem lembretes e campos sem resposta não contam como em falta.
+- [x] Correr `db/0021_reminders_unopened.sql` no Supabase — aplicado pelo utilizador e confirmado ao vivo: inclui pedidos nunca abertos (`draft`) e conta campos sem resposta como em falta.
 - [x] Arquivar/filtrar pedidos e "Approve all".
 - [x] "Send to agency" no portal + email à agência (SQL em 0010).
 - [x] Acabamento visual (emojis, loading do portal).
