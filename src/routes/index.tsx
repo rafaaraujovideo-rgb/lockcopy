@@ -1,3 +1,4 @@
+import { Testimonials } from "@/components/testimonials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type React from "react";
@@ -106,6 +107,8 @@ function Landing() {
           </div>
         </div>
       </section>
+
+      <Testimonials />
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-4xl px-6 py-24">
         <div className="text-center">
