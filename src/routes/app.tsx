@@ -14,6 +14,7 @@ import { Btn, Card, inputClass } from "@/components/ui-bits";
 import { alertText, planAlert, type PlanAlert } from "@/lib/trial";
 import { X } from "lucide-react";
 import { FeedbackDialog } from "@/components/feedback-dialog";
+import { CommandMenu } from "@/components/command-menu";
 
 export const Route = createFileRoute("/app")({
   staticData: { sitemap: "exclude-subtree" },
@@ -69,8 +70,9 @@ function AppLayout() {
           <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md">
             <SidebarTrigger aria-label="Toggle sidebar" />
             <Crumb />
+            <div className="ml-auto"><CommandMenu /></div>
 {path !== "/app/new" && (
-            <Link to="/app/new" className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90">
+            <Link to="/app/new" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90">
               <Plus className="h-3.5 w-3.5" /> New request
             </Link>
             )}
