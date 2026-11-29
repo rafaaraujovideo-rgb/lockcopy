@@ -44,3 +44,5 @@ use the editor.
 - Checkout always enables Stripe Tax (automatic_tax, tax_id_collection, required billing address) — VAT and EU reverse charge are computed by Stripe, never in app code.
 - Prices show € for Europe/* browser time zones and $ elsewhere (src/lib/currency.ts, USD on first render) — Stripe Adaptive Pricing converts at checkout, so no extra Price IDs.
 - New agencies start their trial on the Agency plan (db/0024) — the landing page promises the full Agency plan during the trial.
+
+- The client portal shows a small "Powered by Lockcopy" link with UTM tags (opens in a new tab) — every shared link is a passive acquisition channel without interrupting the client.

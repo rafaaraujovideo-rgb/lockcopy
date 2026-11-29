@@ -184,6 +184,16 @@ function Portal() {
           </Card>
         )}
       </main>
+      <footer className="mx-auto max-w-3xl px-5 pb-10 text-center">
+        <a
+          href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+        >
+          Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers
+        </a>
+      </footer>
     </div>
   );
 }
