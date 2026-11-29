@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sortRequests, type SortKey } from "@/lib/request-sort";
 import { SearchX } from "lucide-react";
 
 import { listRequests, setArchived } from "@/lib/api.functions";
@@ -38,9 +39,13 @@ function Dashboard() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<Tab>("all");
+  const [sort, setSort] = useState<SortKey>("recent");
+  const [compact, setCompact] = useState(false);
+  useEffect(() => { try { setCompact(localStorage.getItem("lc-density") === "compact"); } catch { /* ignore */ } }, []);
+  const toggleDensity = () => setCompact((c) => { try { localStorage.setItem("lc-density", c ? "comfortable" : "compact"); } catch { /* ignore */ } return !c; });
   const all = q.data ?? [];
   const term = search.trim().toLowerCase();
-  const rows = all.filter((r) => tabMatch(tab, r) && (!term || `${r.client_name} ${r.title} ${r.client_email ?? ""}`.toLowerCase().includes(term)));
+  const rows = sortRequests(all.filter((r) => tabMatch(tab, r) && (!term || `${r.client_name} ${r.title} ${r.client_email ?? ""}`.toLowerCase().includes(term))), sort);
   const toggleArchive = async (e: React.MouseEvent, id: string, archived: boolean) => {
     e.preventDefault(); e.stopPropagation();
     await setArchived({ data: { requestId: id, archived } });
@@ -89,6 +94,14 @@ function Dashboard() {
                 </button>
               ))}
             </div>
+            <div className="flex items-center gap-2 sm:ml-auto">
+              <select aria-label="Sort requests" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-8 rounded-md border border-border bg-card px-2 text-xs shadow-card">
+                <option value="recent">Newest first</option>
+                <option value="due">Due soonest</option>
+                <option value="progress">Least complete</option>
+              </select>
+              <button type="button" onClick={toggleDensity} aria-pressed={compact} className="h-8 rounded-md border border-border bg-card px-2.5 text-xs shadow-card hover:bg-muted">{compact ? "Comfortable view" : "Compact view"}</button>
+            </div>
           </div>
           <div className="overflow-hidden rounded-lg border border-border bg-card shadow-window">
             {rows.length === 0 && (
@@ -105,10 +118,10 @@ function Dashboard() {
             {rows.map((r) => {
               const pct = r.fieldsTotal ? Math.round((r.fieldsDone / r.fieldsTotal) * 100) : 0;
               return (
-                <Link key={r.id} to="/app/requests/$id" params={{ id: r.id }} className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 transition-colors last:border-b-0 hover:bg-muted/60 sm:grid-cols-[1fr_9rem_10rem_7rem]">
+                <Link key={r.id} to="/app/requests/$id" params={{ id: r.id }} className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 ${compact ? "py-1.5" : "py-3"} transition-colors last:border-b-0 hover:bg-muted/60 sm:grid-cols-[1fr_9rem_10rem_7rem]`}>
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold tracking-tight">{r.client_name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{r.title}</p>
+                    {!compact && <p className="truncate text-xs text-muted-foreground">{r.title}</p>}
                   </div>
                   <span className="hidden font-mono text-xs text-muted-foreground sm:block">{fmtDate(r.due_date)}</span>
                   <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
