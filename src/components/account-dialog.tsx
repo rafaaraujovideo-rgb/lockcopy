@@ -6,16 +6,22 @@ import { Btn, inputClass } from "@/components/ui-bits";
 import { getSupabase } from "@/lib/supabase-browser";
 import { friendlyError } from "@/lib/lockcopy";
 
-export function AccountDialog({ open, onOpenChange, email, role }: { open: boolean; onOpenChange: (o: boolean) => void; email: string; role?: string }) {
+export function AccountDialog({ open, onOpenChange, email }: { open: boolean; onOpenChange: (o: boolean) => void; email: string }) {
   const [name, setName] = useState("");
   const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [methods, setMethods] = useState<string[]>([]);
   const [busy, setBusy] = useState<"" | "name" | "pw">("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    setMsg(null); setPw("");
-    getSupabase().auth.getUser().then(({ data }) => setName(String(data.user?.user_metadata?.["full_name"] ?? "")));
+    setMsg(null); setPw(""); setPw2("");
+    getSupabase().auth.getUser().then(({ data }) => {
+      setName(String(data.user?.user_metadata?.["full_name"] ?? ""));
+      const p = (data.user?.identities ?? []).map((i) => i.provider);
+      setMethods(p.length ? p : [String(data.user?.app_metadata?.["provider"] ?? "email")]);
+    });
   }, [open]);
 
   const saveName = async () => {
@@ -25,9 +31,10 @@ export function AccountDialog({ open, onOpenChange, email, role }: { open: boole
   };
   const savePw = async () => {
     if (pw.length < 8) return setMsg({ ok: false, text: "Use at least 8 characters." });
+    if (pw !== pw2) return setMsg({ ok: false, text: "The two passwords don't match." });
     setBusy("pw"); setMsg(null);
     const { error } = await getSupabase().auth.updateUser({ password: pw });
-    setBusy(""); setPw("");
+    setBusy(""); setPw(""); setPw2("");
     setMsg(error ? { ok: false, text: friendlyError(error) } : { ok: true, text: "Password updated." });
   };
 
@@ -43,7 +50,7 @@ export function AccountDialog({ open, onOpenChange, email, role }: { open: boole
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-muted text-sm font-semibold uppercase">{(name || email).slice(0, 1)}</span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{email}</p>
-              {role && <p className="text-xs capitalize text-muted-foreground">{role}</p>}
+              <p className="text-xs text-muted-foreground">Signed in with {methods.map((m) => (m === "google" ? "Google" : "email & password")).join(" and ") || "…"}</p>
             </div>
           </div>
           <label className="block space-y-1.5">
@@ -55,11 +62,12 @@ export function AccountDialog({ open, onOpenChange, email, role }: { open: boole
           </label>
           <label className="block space-y-1.5">
             <span className="text-xs font-medium">New password</span>
+            <input type="password" autoComplete="new-password" className={inputClass} value={pw} placeholder="At least 8 characters" onChange={(e) => setPw(e.target.value)} />
             <div className="flex gap-2">
-              <input type="password" autoComplete="new-password" className={inputClass} value={pw} placeholder="At least 8 characters" onChange={(e) => setPw(e.target.value)} />
-              <Btn variant="outline" disabled={busy !== "" || !pw} onClick={savePw}>{busy === "pw" ? "Saving…" : "Update"}</Btn>
+              <input type="password" autoComplete="new-password" aria-label="Repeat new password" className={inputClass} value={pw2} placeholder="Repeat new password" onChange={(e) => setPw2(e.target.value)} />
+              <Btn variant="outline" disabled={busy !== "" || !pw || !pw2} onClick={savePw}>{busy === "pw" ? "Saving…" : "Update"}</Btn>
             </div>
-            <span className="block text-[11px] text-muted-foreground">Signed in with Google? Setting a password lets you also sign in with email.</span>
+            {!methods.includes("email") && methods.length > 0 && <span className="block text-[11px] text-muted-foreground">Setting a password lets you also sign in with your email.</span>}
           </label>
           {msg && <p className={"flex items-center gap-1.5 text-sm " + (msg.ok ? "text-seal" : "text-destructive")}>{msg.ok && <Check className="h-4 w-4" />}{msg.text}</p>}
         </div>
