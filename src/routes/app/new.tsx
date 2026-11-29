@@ -111,6 +111,7 @@ function NewRequest() {
     }
   };
 
+  const missing = !form.client.trim() ? "Add the client name to continue." : !/^\S+@\S+\.\S+$/.test(form.clientEmail) ? "Add a valid client email to continue." : !form.title.trim() ? "Add a project title to continue." : kept === 0 ? "Keep at least one question." : "";
   if (templates.isLoading) return <div className="space-y-3"><div className="h-8 w-48 animate-pulse rounded-md bg-muted" /><div className="grid grid-cols-2 gap-2">{[0,1,2,3].map((i) => <div key={i} className="h-16 animate-pulse rounded-md border border-border bg-muted/60" />)}</div></div>;
   const alert = planAlert(org);
   if (!canCreateRequests(alert)) return (
@@ -130,7 +131,7 @@ function NewRequest() {
           {list.map((x) => (
             <div key={x.id} className="relative">
               <button onClick={() => { setTplId(x.id); setSkip(new Set()); setExtra([]); setRename({}); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-muted")}>
-                <span className="font-semibold">{x.name}</span><br /><span className="text-muted-foreground">{x.org_id ? "Your template" : x.description}</span>
+                <span className="font-semibold">{x.name}</span><br /><span className="text-muted-foreground">{x.org_id ? "Your template" : x.description}</span><br /><span className="mt-1 inline-block font-mono text-[10px] text-muted-foreground">{x.template_sections.length} {x.template_sections.length === 1 ? "page" : "pages"} · {x.template_sections.reduce((n, s) => n + s.template_fields.length, 0)} fields</span>
               </button>
               {x.org_id && <button onClick={() => { if (window.confirm(`Delete the template "${x.name}"? Requests already created keep their questions.`)) void removeTpl(x.id); }} className="absolute right-2 top-2 text-[11px] text-muted-foreground hover:text-destructive" aria-label={`Delete template ${x.name}`}>Delete</button>}
             </div>
@@ -141,8 +142,12 @@ function NewRequest() {
           <input className={inputClass} type="email" placeholder="Client email" value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value })} />
           <input className={inputClass} placeholder="Project title" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <label className="block text-sm text-muted-foreground">Deadline<input className={inputClass + " mt-1"} type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label>
+          <div className="flex flex-wrap gap-1.5" aria-label="Quick deadline">
+            {[7, 14, 30].map((d) => { const v = new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); return <button key={d} type="button" onClick={() => setForm({ ...form, deadline: v })} className={"rounded-md border px-2.5 py-1 text-xs transition-colors " + (form.deadline === v ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted")}>In {d} days</button>; })}
+          </div>
           {error && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error} Existing requests keep receiving content.</p>}
           <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || kept === 0} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
+          {!busy && missing && <p className="text-center text-xs text-muted-foreground" role="status">{missing}</p>}
         </Card>
       </div>
       <Card>
@@ -171,7 +176,7 @@ function NewRequest() {
                     <label className="flex cursor-pointer items-center gap-2 py-1.5">
                       <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} className="h-3.5 w-3.5 accent-primary" />
                       {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="flex-1 rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
-                      <span className="font-mono text-[10px] text-muted-foreground">{isFileField(fl.field_type) ? "files" : "text"}</span>
+                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && fl.char_limit ? ` · ${fl.char_limit} chars` : ""}</span>
                     </label>
                   </li>
                 );
