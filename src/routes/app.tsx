@@ -12,7 +12,8 @@ import { getSupabase } from "@/lib/supabase-browser";
 import { friendlyError, orgSlug } from "@/lib/lockcopy";
 import { Btn, Card, inputClass } from "@/components/ui-bits";
 import { alertText, planAlert, type PlanAlert } from "@/lib/trial";
-import { X } from "lucide-react";
+import { ChevronsUpDown, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FeedbackDialog } from "@/components/feedback-dialog";
 import { CommandMenu } from "@/components/command-menu";
 
@@ -207,16 +208,34 @@ function AppSidebar({ onFeedback }: { onFeedback: () => void }) {
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-seal" style={{ width: `${Math.min(100, (active / Math.max(1, limit)) * 100)}%` }} />
           </div>
-          <p className="mt-1.5 font-mono text-[10.5px] text-muted-foreground">{active} of {limit} active requests</p>
+          <p className="mt-1.5 flex justify-between text-[11px] text-muted-foreground"><span>Active requests</span><span className="tabular-nums">{active} / {limit}</span></p>
           <Link to="/app/billing" onClick={() => setOpenMobile(false)} className={alert.kind === "ok" ? "mt-2 inline-block text-xs font-medium underline-offset-2 hover:underline" : "mt-2.5 flex h-7 items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90"}>{alert.kind === "ok" ? "Manage plan" : alert.kind === "past_due" ? "Update card" : "Upgrade"}</Link>
         </div>
-        <div className="flex items-center gap-2 px-1 group-data-[collapsible=icon]:justify-center">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-sidebar-border bg-sidebar-accent text-[11px] font-semibold uppercase">{email.slice(0, 1)}</span>
-          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">{email}</span>
-          <button onClick={() => signOut()} title="Sign out" aria-label="Sign out" className="rounded-md p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground group-data-[collapsible=icon]:hidden">
-            <LogOut className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button aria-label="Account menu" className="flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-sidebar-border bg-sidebar-accent text-[11px] font-semibold uppercase">{email.slice(0, 1)}</span>
+              <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+                <span className="block truncate text-xs font-medium text-foreground">{org?.name}</span>
+                <span className="block truncate text-[11px] text-muted-foreground">{email}</span>
+              </span>
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-60">
+            <DropdownMenuLabel className="font-normal">
+              <span className="block truncate text-xs font-medium">{email}</span>
+              <span className="block text-[11px] text-muted-foreground">{status}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild><Link to="/app/billing" onClick={() => setOpenMobile(false)}><CreditCard className="h-4 w-4" /> Billing</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/app/settings" onClick={() => setOpenMobile(false)}><Palette className="h-4 w-4" /> Brand</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/app/team" onClick={() => setOpenMobile(false)}><Users className="h-4 w-4" /> Team</Link></DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => openFeedback()}><MessageSquare className="h-4 w-4" /> Feedback &amp; support</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => signOut()}><LogOut className="h-4 w-4" /> Sign out</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );
