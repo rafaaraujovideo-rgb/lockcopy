@@ -42,6 +42,7 @@ function AppLayout() {
     if (ready && !session) nav({ to: "/login", search: { mode: "signin", next: "/app" } });
   }, [ready, session, nav]);
 
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const org = ws.data?.org;
   const body = !ready || !session || ws.isLoading ? (
     <div className="space-y-3"><div className="h-8 w-48 animate-pulse rounded-md bg-muted" /><div className="h-40 animate-pulse rounded-lg border border-border bg-muted/60" /></div>
@@ -65,12 +66,12 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
-        <AppSidebar />
+        <AppSidebar onFeedback={() => setFeedbackOpen(true)} />
         <SidebarInset className="bg-background">
           <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md">
             <SidebarTrigger aria-label="Toggle sidebar" />
             <Crumb />
-            <div className="ml-auto"><CommandMenu /></div>
+            <div className="ml-auto"><CommandMenu onFeedback={() => setFeedbackOpen(true)} /></div>
 {path !== "/app/new" && (
             <Link to="/app/new" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90">
               <Plus className="h-3.5 w-3.5" /> New request
@@ -81,6 +82,7 @@ function AppLayout() {
           <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">{body}</main>
         </SidebarInset>
       </div>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} {...(org?.id ? { orgId: org.id } : {})} />
     </SidebarProvider>
   );
 }
@@ -126,13 +128,16 @@ function PlanBanner({ alert }: { alert: PlanAlert }) {
   );
 }
 
-function AppSidebar() {
+function AppSidebar({ onFeedback }: { onFeedback: () => void }) {
   const { session } = useSession();
   const ws = useWorkspace();
   const org = ws.data?.org;
   const path = useRouterState({ select: (r) => r.location.pathname.replace(/\/$/, "") || "/app" });
-  const { setOpenMobile } = useSidebar();
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const { setOpenMobile, isMobile, openMobile } = useSidebar();
+  const openFeedback = () => {
+    // Let the mobile drawer finish closing first so the two overlays never fight over focus and clicks.
+    if (isMobile && openMobile) { setOpenMobile(false); setTimeout(onFeedback, 320); } else onFeedback();
+  };
   const planName = org ? { teste: "Trial", solo: "Solo", agency: "Agency" }[org.plan] : "";
   const daysLeft = org?.trial_ends_at ? Math.max(0, Math.ceil((new Date(org.trial_ends_at).getTime() - Date.now()) / 86400000)) : null;
   const active = ws.data?.activeRequests ?? 0;
@@ -189,12 +194,11 @@ function AppSidebar() {
       <SidebarFooter className="gap-2 p-3">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Feedback" onClick={() => { setOpenMobile(false); setFeedbackOpen(true); }} className="text-muted-foreground hover:text-foreground">
+            <SidebarMenuButton tooltip="Feedback" onClick={openFeedback} className="text-muted-foreground hover:text-foreground">
               <MessageSquare className="h-4 w-4" /><span>Feedback &amp; support</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} {...(org?.id ? { orgId: org.id } : {})} />
         <div className={"rounded-lg border p-3 shadow-card group-data-[collapsible=icon]:hidden " + tone}>
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium">{status}</span>

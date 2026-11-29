@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, FilePlus2, Inbox, Palette, Users } from "lucide-react";
+import { CreditCard, FilePlus2, Inbox, MessageSquare, Palette, Users } from "lucide-react";
 
 import { listRequests } from "@/lib/api.functions";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
 
-export function CommandMenu() {
+export function CommandMenu({ onFeedback }: { onFeedback?: () => void }) {
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
   const q = useQuery({ queryKey: ["requests"], queryFn: () => listRequests(), enabled: open });
@@ -45,6 +45,13 @@ export function CommandMenu() {
               </CommandItem>
             ))}
           </CommandGroup>
+          {onFeedback && (
+            <CommandGroup heading="Help">
+              <CommandItem value="Send feedback report a bug ask a question support" onSelect={() => { setOpen(false); setTimeout(onFeedback, 150); }}>
+                <MessageSquare className="mr-2 h-4 w-4" />Feedback &amp; support
+              </CommandItem>
+            </CommandGroup>
+          )}
           {(q.data ?? []).length > 0 && (
             <CommandGroup heading="Requests">
               {(q.data ?? []).map((r) => (
