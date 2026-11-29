@@ -50,6 +50,7 @@ describe("db/*.sql", () => {
       "0021_reminders_unopened.sql",
       "0022_repeatable_sections.sql",
       "0023_scoped_notification_flush.sql",
+      "0024_trial_agency_plan.sql",
     ]);
   });
 

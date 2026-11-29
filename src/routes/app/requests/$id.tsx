@@ -1,10 +1,10 @@
 import { toast } from "sonner";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
 import { getSupabase } from "@/lib/supabase-browser";
-import { getRequestDetail, reviewField, sendReminder, setRequestLink } from "@/lib/api.functions";
+import { duplicateRequest, getRequestDetail, reviewField, sendReminder, setRequestLink } from "@/lib/api.functions";
 import { answerLabel, eventText, fmtDate, fmtMb, friendlyError, isFileField, requestLinkState } from "@/lib/lockcopy";
 import { framerJson, webflowCsv, zipEntries, zipTextEntries, type ExportInput } from "@/lib/exports";
 import { workspaceKey } from "@/lib/workspace";
@@ -170,6 +170,7 @@ function RequestPage() {
           <p className="text-xs text-muted-foreground">Ready to import into Webflow CMS or Framer, organized by page.</p>
           <WebflowPublish exp={exp} approved={new Set(d.submissions.filter((x) => x.status === "approved").map((x) => x.field_id))} />
         </Card>
+        <DuplicateCard requestId={r.id} />
         <Card>
           <p className="mb-2 text-sm font-medium">History</p>
           <ol className="space-y-2 text-xs">
@@ -267,5 +268,50 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
       )}
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
+  );
+}
+
+function DuplicateCard({ requestId }: { requestId: string }) {
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [mail, setMail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    setBusy(true);
+    try {
+      const res = await duplicateRequest({ data: { requestId, clientName: name, clientEmail: mail } });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["requests"] }), qc.invalidateQueries({ queryKey: workspaceKey })]);
+      toast.success("Request duplicated. Share the new link with your client.");
+      setOpen(false); setName(""); setMail("");
+      nav({ to: "/app/requests/$id", params: { id: res.id } });
+    } catch (e2) {
+      setErr(friendlyError(e2));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="space-y-2">
+      <p className="text-sm font-medium">Reuse for another client</p>
+      <p className="text-xs text-muted-foreground">Copies every page, field and character limit. Answers and files stay here.</p>
+      {open ? (
+        <form onSubmit={submit} className="space-y-2">
+          <input className={inputClass} placeholder="Client name" aria-label="New client name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} />
+          <input className={inputClass} type="email" placeholder="client@company.com" aria-label="New client email" value={mail} onChange={(e) => setMail(e.target.value)} required />
+          <div className="flex gap-2">
+            <Btn type="button" variant="ghost" className="flex-1" onClick={() => setOpen(false)}>Cancel</Btn>
+            <Btn type="submit" className="flex-1" disabled={busy}>{busy ? "Duplicating…" : "Create copy"}</Btn>
+          </div>
+          {err && <p className="text-xs text-destructive">{err}</p>}
+        </form>
+      ) : (
+        <Btn variant="outline" className="w-full" onClick={() => setOpen(true)}>Duplicate request</Btn>
+      )}
+    </Card>
   );
 }

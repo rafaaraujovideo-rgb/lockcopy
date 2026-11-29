@@ -48,3 +48,4 @@ use the editor.
 - The client portal shows a small "Powered by Lockcopy" link with UTM tags (opens in a new tab) — every shared link is a passive acquisition channel without interrupting the client.
 - The onboarding sample request is pre-filled with client-style answers (src/lib/sample.ts, capped to each field limit) — new agencies review and approve within seconds instead of facing an empty request.
 - Landing testimonials come only from src/lib/testimonials.ts and the section hides while it is empty — the brand never shows invented social proof.
+- Duplicating a request copies only structure (pages, fields, limits, repeatable flag) under a fresh token, skipping client-made repeat copies — the new client never sees the old client's answers.

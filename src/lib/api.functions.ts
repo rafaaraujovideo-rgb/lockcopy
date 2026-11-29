@@ -265,6 +265,82 @@ export const createRequest = createServerFn({ method: "POST" })
     return created;
   });
 
+/**
+ * Copies a request's pages, fields, help text and limits for a new client.
+ * Answers, files, approvals and repeat copies the old client added stay behind.
+ */
+export const duplicateRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ requestId: uuid, clientName: text(160).min(1), clientEmail: email }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const src = await supabase.from("requests").select("id, org_id, title").eq("id", data.requestId).maybeSingle();
+    if (src.error) throw new Error(src.error.message);
+    if (!src.data) throw new Error("Request not found.");
+    const secs = await supabase.from("sections").select("*").eq("request_id", src.data.id).order("order_index");
+    if (secs.error) throw new Error(secs.error.message);
+    const originals = (secs.data as Array<Record<string, unknown>>).filter((s) => !s["repeat_of"]);
+    const flds = originals.length
+      ? await supabase.from("fields").select("*").in("section_id", originals.map((s) => s["id"] as string)).order("order_index")
+      : { data: [], error: null };
+    if (flds.error) throw new Error(flds.error.message);
+
+    const created = await supabase
+      .from("requests")
+      .insert({
+        org_id: src.data.org_id,
+        title: src.data.title,
+        client_name: data.clientName.trim(),
+        client_email: data.clientEmail.trim().toLowerCase(),
+        status: "draft",
+        expires_at: new Date(Date.now() + 45 * 864e5).toISOString(),
+      })
+      .select("id, token")
+      .single();
+    if (created.error) throw new Error(created.error.message);
+    const newId = created.data.id;
+
+    try {
+      for (const s of originals) {
+        const ins = await supabase
+          .from("sections")
+          .insert({
+            request_id: newId,
+            title: s["title"] as string,
+            description: (s["description"] as string | null) ?? null,
+            order_index: s["order_index"] as number,
+            ...(s["is_repeatable"] ? { is_repeatable: true } : {}),
+          } as never)
+          .select("id")
+          .single();
+        if (ins.error) throw new Error(ins.error.message);
+        const rows = (flds.data as Array<Record<string, unknown>>)
+          .filter((f) => f["section_id"] === s["id"])
+          .map((f) => ({
+            section_id: (ins.data as { id: string }).id,
+            label: f["label"] as string,
+            help_text: (f["help_text"] as string | null) ?? null,
+            field_type: f["field_type"],
+            is_required: f["is_required"] as boolean,
+            char_limit: (f["char_limit"] as number | null) ?? null,
+            allowed_mime: (f["allowed_mime"] as string[] | null) ?? null,
+            order_index: f["order_index"] as number,
+          }));
+        if (rows.length) {
+          const fi = await supabase.from("fields").insert(rows as never);
+          if (fi.error) throw new Error(fi.error.message);
+        }
+      }
+    } catch (e) {
+      // Never leave a half-copied request behind.
+      await supabase.from("requests").delete().eq("id", newId);
+      throw e;
+    }
+    return { id: newId, token: created.data.token as string };
+  });
+
 /** Aprova ou devolve um campo ao cliente. */
 export const reviewField = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
