@@ -77,15 +77,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Only sitewide metadata belongs here. Page titles, descriptions, URLs and images
+    // live on leaf routes so distinct pages never inherit the homepage's search preview.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lockcopy · Website content collection for Webflow & Framer agencies" },
-      { name: "description", content: "Lockcopy gives Webflow and Framer agencies one private link to collect client website copy and images, with character limits and CMS-ready exports." },
-      { property: "og:title", content: "Lockcopy · Website content collection for Webflow & Framer agencies" },
-      { property: "og:description", content: "Lockcopy gives Webflow and Framer agencies one private link to collect client website copy and images, with character limits and CMS-ready exports." },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Lockcopy" },
       { name: "twitter:card", content: "summary_large_image" },

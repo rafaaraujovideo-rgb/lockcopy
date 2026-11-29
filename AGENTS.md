@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Root head metadata is sitewide only; each content leaf owns its title, description, social preview and canonical URL so unrelated pages never inherit homepage metadata.
 - Public comparison pages use SiteShell and opt into the route-derived sitemap; reuse HeroStage for product demonstrations to avoid divergent mockups.
 - HeroStage motion is interaction-triggered and respects reduced motion; sample conversions stay explicitly labelled and text limits mirror the business checklist so the demo does not invent capabilities.
 - Database is the user's external Supabase; schema lives in `db/*.sql` (run manually by the user), never Lovable Cloud — the user chose to own the backend.

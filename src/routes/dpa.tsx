@@ -10,6 +10,7 @@ export const Route = createFileRoute("/dpa")({
       { property: "og:title", content: "Data processing agreement (DPA) — Lockcopy" },
       { property: "og:description", content: "How Lockcopy processes, on the agency's behalf, the personal data submitted by its clients." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://lockcopy.com/dpa" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com/dpa" }],

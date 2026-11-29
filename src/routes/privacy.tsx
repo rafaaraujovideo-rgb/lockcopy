@@ -10,6 +10,7 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:title", content: "Privacy policy — Lockcopy" },
       { property: "og:description", content: "How Lockcopy collects, uses and protects the data of agencies and their clients." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://lockcopy.com/privacy" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com/privacy" }],

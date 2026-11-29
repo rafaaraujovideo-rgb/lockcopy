@@ -10,6 +10,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: "Terms of service — Lockcopy" },
       { property: "og:description", content: "The rules for using Lockcopy: 14-day trial, billing, responsibilities and cancellation." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://lockcopy.com/terms" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com/terms" }],
