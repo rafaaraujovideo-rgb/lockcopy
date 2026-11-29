@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { flushNotifications } from "@/lib/notify-flush.server";
 import { reminderEmail, reminderKind, reminderOffsetFor } from "@/lib/reminders";
+import { trialEmail, trialNoticeFor } from "@/lib/trial-emails";
 
 /**
  * Email and reminder worker.
@@ -53,6 +54,34 @@ async function scheduleReminders(supabase: Admin) {
   }
 }
 
+/** Queues one "trial ends soon" and one "trial ended" notice per agency owner. */
+async function scheduleTrialNotices(supabase: Admin) {
+  const appUrl = (process.env["APP_URL"] ?? "https://lockcopy.com").trim().replace(/\/$/, "");
+  const now = new Date();
+  const { data: orgs } = await supabase
+    .from("organizations")
+    .select("id, name, subscription_status, stripe_subscription_id, trial_ends_at")
+    .eq("subscription_status", "trialing")
+    .is("stripe_subscription_id", null)
+    .not("trial_ends_at", "is", null);
+  for (const o of orgs ?? []) {
+    const kind = trialNoticeFor(o, now);
+    if (!kind || !o.trial_ends_at) continue;
+    const { count } = await supabase
+      .from("notifications").select("id", { count: "exact", head: true })
+      .eq("org_id", o.id).eq("kind", kind);
+    if (count) continue;
+    const { data: owners } = await supabase.from("org_members").select("user_id").eq("org_id", o.id).eq("role", "owner");
+    for (const m of owners ?? []) {
+      const { data: u } = await supabase.auth.admin.getUserById(m.user_id);
+      const email = u?.user?.email;
+      if (!email) continue;
+      const mail = trialEmail(kind, o.name, o.trial_ends_at, `${appUrl}/app/billing`);
+      await supabase.from("notifications").insert({ org_id: o.id, channel: "email", kind, recipient: email, subject: mail.subject, body: mail.body });
+    }
+  }
+}
+
 export const Route = createFileRoute("/api/public/cron/notifications")({
   staticData: { sitemap: false },
   server: {
@@ -66,6 +95,7 @@ export const Route = createFileRoute("/api/public/cron/notifications")({
         const supabase = createAdminSupabase();
 
         await scheduleReminders(supabase).catch((e) => console.error("auto reminders failed", e));
+        await scheduleTrialNotices(supabase).catch((e) => console.error("trial notices failed", e));
 
         let out;
         try { out = await flushNotifications(supabase); } catch (e) {
