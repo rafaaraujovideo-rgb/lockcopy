@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Check, ExternalLink } from "lucide-react";
 
 import { getSupabase } from "@/lib/supabase-browser";
@@ -17,6 +18,7 @@ export function Onboarding({ org, email }: { org: Org; email: string }) {
   const [color, setColor] = useState(org.brand_color ?? "#2f3e5c");
   const [brandDone, setBrandDone] = useState(Boolean(org.logo_url || org.brand_color));
   const [portal, setPortal] = useState<string | null>(null);
+  const [sampleId, setSampleId] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -55,14 +57,15 @@ export function Onboarding({ org, email }: { org: Org; email: string }) {
   const sample = () => run("sample", async () => {
     const { data: t, error: err } = await getSupabase().from("templates").select("id").eq("is_active", true).order("created_at").limit(1).maybeSingle();
     if (err || !t) throw new Error(err?.message ?? "No template available.");
-    const r = await createRequest({ data: { orgId: org.id, templateId: t.id, title: "Sample request", clientName: "Sample client (you)", clientEmail: email } });
+    const r = await createRequest({ data: { orgId: org.id, templateId: t.id, title: "Sample request", clientName: "Sample client (you)", clientEmail: email, sample: true } });
     setPortal(r.url);
+    setSampleId(r.id);
   });
 
   const steps = [
     { n: 1, title: "Add your brand", done: brandDone },
     { n: 2, title: "Create a sample request", done: Boolean(portal) },
-    { n: 3, title: "Open it as your client", done: opened },
+    { n: 3, title: "Review what your client sent", done: opened },
   ];
   const current = steps.find((s) => !s.done)?.n ?? 4;
 
@@ -105,16 +108,21 @@ export function Onboarding({ org, email }: { org: Org; email: string }) {
                 )}
                 {s.n === 2 && (
                   <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground">We create a request from the business-site template, addressed to you. It doesn't count as a real client.</p>
+                    <p className="text-sm text-muted-foreground">We create a request from the business-site template, with a few answers already filled in as if a client sent them. It's addressed to you and doesn't count as a real client.</p>
                     <Btn onClick={sample} disabled={busy === "sample"}>{busy === "sample" ? "Creating…" : "Create sample request"}</Btn>
                   </div>
                 )}
-                {s.n === 3 && portal && (
+                {s.n === 3 && portal && sampleId && (
                   <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground">This is exactly what your client gets: no account, autosave, uploads per field.</p>
-                    <a href={portal} target="_blank" rel="noreferrer" onClick={() => { setOpened(true); qc.invalidateQueries({ queryKey: ["requests"] }); }} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">
-                      Open client portal <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                    <p className="text-sm text-muted-foreground">Approve a field or ask for a change, exactly as you will with real clients. You can also open the portal to see their side: no account, autosave, uploads per field.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Link to="/app/requests/$id" params={{ id: sampleId }} onClick={() => { setOpened(true); void qc.invalidateQueries({ queryKey: ["requests"] }); }} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">
+                        Review the answers
+                      </Link>
+                      <a href={portal} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-sm font-medium hover:bg-muted">
+                        Open client portal <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
                   </div>
                 )}
               </div>

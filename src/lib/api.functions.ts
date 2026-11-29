@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Tables } from "@/lib/supabase-types";
+import { sampleAnswer } from "@/lib/sample";
 
 const ORG_SELECT =
   "id, name, slug, logo_url, brand_color, plan, subscription_status, trial_ends_at, current_period_ends_at, grace_period_ends_at, storage_used_bytes, created_at";
@@ -217,6 +218,7 @@ export const createRequest = createServerFn({ method: "POST" })
         extra: z.array(z.object({ label: text(200).min(1), type: z.enum(["text", "textarea", "image", "file"]), help: text(300).optional(), limit: z.number().int().min(1).max(20000).optional() })).max(30).optional(),
         rename: z.array(z.object({ section: text(200), label: text(200), to: text(200).min(1) })).max(200).optional(),
         repeatable: z.array(text(200)).max(30).optional(),
+        sample: z.boolean().optional(),
       })
       .parse(data),
   )
@@ -259,6 +261,7 @@ export const createRequest = createServerFn({ method: "POST" })
       const up = await supabase.from("sections").update({ is_repeatable: true } as never).eq("request_id", created.id).in("title", data.repeatable);
       if (up.error) throw new Error(up.error.message === "column sections.is_repeatable does not exist" ? "Repeatable pages need db/0022 run in Supabase." : up.error.message);
     }
+    if (data.sample) await prefillSample(supabase, created);
     return created;
   });
 
@@ -629,3 +632,20 @@ export const deleteTemplate = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/** Fills a few text fields of the onboarding sample as a client would, so there is something to review straight away. */
+async function prefillSample(supabase: { from: (t: string) => any; rpc: (...args: any[]) => any }, created: { id: string; token: string }) {
+  const { data: fields } = await supabase
+    .from("fields")
+    .select("id, label, field_type, char_limit, order_index, sections!inner(request_id, order_index)")
+    .eq("sections.request_id", created.id)
+    .in("field_type", ["text", "textarea"]);
+  type F = { id: string; label: string; field_type: string; char_limit: number | null; order_index: number; sections: { order_index: number } };
+  const picked = ((fields ?? []) as F[])
+    .sort((a, b) => a.sections.order_index - b.sections.order_index || a.order_index - b.order_index)
+    .slice(0, 4);
+  for (const f of picked) {
+    const value = sampleAnswer(f.label, f.field_type === "textarea", f.char_limit);
+    await supabase.rpc("portal_save", { _token: created.token, _field: f.id, _text: value });
+  }
+}

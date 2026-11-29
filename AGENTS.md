@@ -46,3 +46,4 @@ use the editor.
 - New agencies start their trial on the Agency plan (db/0024) — the landing page promises the full Agency plan during the trial.
 
 - The client portal shows a small "Powered by Lockcopy" link with UTM tags (opens in a new tab) — every shared link is a passive acquisition channel without interrupting the client.
+- The onboarding sample request is pre-filled with client-style answers (src/lib/sample.ts, capped to each field limit) — new agencies review and approve within seconds instead of facing an empty request.
