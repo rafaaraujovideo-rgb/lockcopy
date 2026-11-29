@@ -42,3 +42,5 @@ use the editor.
 - Everything users can see (pages, URLs, search params, sample data, errors, emails) is English; database error codes are translated in friendlyError — src/test/english-only.test.ts guards it.
 - Browser code uses `getSupabase()` from `src/lib/supabase-browser.ts`, never the generated `src/integrations/supabase/client.ts` — the integration regenerates that file and would wipe custom exports.
 - Checkout always enables Stripe Tax (automatic_tax, tax_id_collection, required billing address) — VAT and EU reverse charge are computed by Stripe, never in app code.
+- Prices show € for Europe/* browser time zones and $ elsewhere (src/lib/currency.ts, USD on first render) — Stripe Adaptive Pricing converts at checkout, so no extra Price IDs.
+- New agencies start their trial on the Agency plan (db/0024) — the landing page promises the full Agency plan during the trial.

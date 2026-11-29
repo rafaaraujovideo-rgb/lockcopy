@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type React from "react";
 import { PLANS } from "@/lib/store";
+import { money, useCurrency } from "@/lib/currency";
 import { Lock } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { HeroStage } from "@/components/hero-stage";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const [billing, setBilling] = useState<"month" | "year">("month");
+  const currency = useCurrency();
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -124,7 +126,7 @@ function Landing() {
                   <h3 className="text-sm font-medium">{p.name}</h3>
                   {k === "agency" && <span className="rounded-md bg-accent px-2 py-0.5 text-xs text-accent-foreground">Recommended</span>}
                 </div>
-                <p className="mt-4"><span className="font-display text-5xl">${billing === "month" ? p.month : p.year}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                <p className="mt-4"><span className="font-display text-5xl">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
                   {[`${p.requests} active requests`, `${p.users} ${p.users > 1 ? "users" : "user"}`, `${p.storageGb} GB of files`, "Field-by-field approval & lock", "Automatic WebP conversion", "Webflow CSV, Framer JSON & ZIP", "Your logo and color on the portal"].map((f) => <li key={f} className="flex gap-2"><span className="text-seal">✓</span>{f}</li>)}
                 </ul>
@@ -133,7 +135,7 @@ function Landing() {
             );
           })}
         </div></Reveal>
-        <p className="mt-5 text-center text-xs text-muted-foreground">During the 14-day trial you get the full Solo plan, with no credit card. Add a card only if you want to continue. Prices exclude taxes.</p>
+        <p className="mt-5 text-center text-xs text-muted-foreground">During the 14-day trial you get the full Agency plan, with no credit card. Add a card only if you want to continue. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
       <section id="faq" className="scroll-mt-16 mx-auto max-w-3xl px-6 pb-24">

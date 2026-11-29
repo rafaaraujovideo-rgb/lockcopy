@@ -5,6 +5,7 @@ import { HeroStage } from "@/components/hero-stage";
 import { HScroll } from "@/components/h-scroll";
 import { Button } from "@/components/ui/button";
 import { PLANS } from "@/lib/store";
+import { money, useCurrency } from "@/lib/currency";
 
 const title = "Google Docs alternative for website content collection — Lockcopy";
 const description = "Collect website copy and photos without scattered Google Docs and Drive folders. Compare character limits, client reminders, approvals and Webflow CMS delivery.";
@@ -43,6 +44,7 @@ const rows = [
 ];
 
 function GoogleDocsComparison() {
+  const currency = useCurrency();
   return (
     <SiteShell>
       <section className="border-b border-border">
@@ -84,7 +86,7 @@ function GoogleDocsComparison() {
           <section>
             <h2 className="font-display text-2xl font-semibold">Use Lockcopy for the handoff</h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">It fits freelancers and small web agencies repeatedly collecting client content. Use it when checking text lengths, preparing photos and tracking missing answers have become part of every project.</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Solo is ${PLANS.solo.month}/month and Agency is ${PLANS.agency.month}/month. Whether it is worth paying for depends on the manual work it replaces in your projects, not a guaranteed number of hours saved.</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Solo is {money(PLANS.solo.month, currency)}/month and Agency is {money(PLANS.agency.month, currency)}/month. Whether it is worth paying for depends on the manual work it replaces in your projects, not a guaranteed number of hours saved.</p>
           </section>
         </div>
         <section className="mt-12 border-t border-border pt-10">

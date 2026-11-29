@@ -1,6 +1,7 @@
 import { siWebflow, siFramer } from "simple-icons";
 import { useEffect, useState } from "react";
 import { Download, Mail, Paperclip, Check, AlertTriangle, Lock } from "lucide-react";
+import { money, useCurrency } from "@/lib/currency";
 import { framerJson, webflowCsv, type ExportInput } from "@/lib/exports";
 
 /** Before/after: the email chase vs. one structured request. */
@@ -140,6 +141,8 @@ export function SavingsCalc() {
   const [hrs, setHrs] = useState(3);
   const [rate, setRate] = useState(50);
   const { hours, value } = savingsEstimate(projects, hrs, rate);
+  const currency = useCurrency();
+  const sym = currency === "EUR" ? " €" : " $";
   const row = (label: string, v: number, set: (n: number) => void, min: number, max: number, unit: string) => (
     <label className="block">
       <span className="flex justify-between text-sm"><span>{label}</span><span className="font-mono text-muted-foreground">{v}{unit}</span></span>
@@ -151,12 +154,12 @@ export function SavingsCalc() {
       <div className="space-y-5 bg-card p-6">
         {row("New websites per month", projects, setProjects, 1, 20, "")}
         {row("Hours spent chasing content per site", hrs, setHrs, 1, 10, " h")}
-        {row("Your hourly rate", rate, setRate, 20, 150, " $")}
+        {row("Your hourly rate", rate, setRate, 20, 150, sym)}
       </div>
       <div className="flex flex-col justify-center bg-muted/60 p-6">
         <p className="eyebrow">Your estimate</p>
         <p className="mt-2 font-display text-4xl">{hours} h<span className="text-base text-muted-foreground"> / month</span></p>
-        <p className="mt-1 text-sm text-muted-foreground">≈ ${value.toLocaleString("en-US")} of time you spend on follow-ups today.</p>
+        <p className="mt-1 text-sm text-muted-foreground">≈ {money(value, currency).replace(String(value), value.toLocaleString("en-US"))} of time you spend on follow-ups today.</p>
         <p className="mt-4 flex items-start gap-1.5 text-xs text-muted-foreground"><Check className="mt-0.5 h-3 w-3" />An estimate based on the numbers you entered.</p>
       </div>
     </div>
