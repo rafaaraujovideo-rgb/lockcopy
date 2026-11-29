@@ -1,6 +1,6 @@
 import { Logo, LogoMark } from "@/components/logo";
 import { CreditCard, FilePlus2, Inbox, LogOut, MessageSquare, Palette, Plus, Shield, Users } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -69,7 +69,7 @@ function AppLayout() {
         <AppSidebar onFeedback={() => setFeedbackOpen(true)} />
         <SidebarInset className="bg-background">
           <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md">
-            <SidebarTrigger aria-label="Toggle sidebar" />
+            <SidebarTrigger aria-label="Toggle sidebar" title="Toggle sidebar (⌘B / Ctrl+B)" />
             <Crumb />
             <div className="ml-auto"><CommandMenu onFeedback={() => setFeedbackOpen(true)} /></div>
 {path !== "/app/new" && (
@@ -147,21 +147,22 @@ function AppSidebar({ onFeedback }: { onFeedback: () => void }) {
   const tone = alert.kind === "ending" ? "border-warn-foreground/20 bg-warn" : alert.kind === "ok" ? "border-sidebar-border bg-sidebar-accent" : "border-destructive/25 bg-destructive/5";
   const status = alert.kind === "expired" ? "Trial ended" : alert.kind === "past_due" ? "Payment failed" : alert.kind === "blocked" ? "Plan inactive" : daysLeft !== null && org?.subscription_status === "trialing" && !org.current_period_ends_at ? `Trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left` : `${planName} plan`;
 
-  const work = [
-    { to: "/app", label: "Requests", icon: Inbox, on: path === "/app" || path.startsWith("/app/requests/") },
+  const work: { to: string; label: string; icon: typeof Inbox; on: boolean; badge?: number }[] = [
+    { to: "/app", label: "Requests", icon: Inbox, on: path === "/app" || path.startsWith("/app/requests/"), badge: active },
     { to: "/app/new", label: "New request", icon: FilePlus2, on: path === "/app/new" },
-  ] as const;
+  ];
   const workspace = [
     { to: "/app/settings", label: "Brand", icon: Palette, on: path === "/app/settings" },
     { to: "/app/team", label: "Team", icon: Users, on: path === "/app/team" },
     { to: "/app/billing", label: "Billing", icon: CreditCard, on: path === "/app/billing" },
   ] as const;
 
-  const item = (i: { to: string; label: string; icon: typeof Inbox; on: boolean }) => (
+  const item = (i: { to: string; label: string; icon: typeof Inbox; on: boolean; badge?: number }) => (
     <SidebarMenuItem key={i.to}>
       <SidebarMenuButton asChild isActive={i.on} tooltip={i.label} className="data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:shadow-card">
         <Link to={i.to} onClick={() => setOpenMobile(false)}><i.icon className="h-4 w-4" /><span>{i.label}</span></Link>
       </SidebarMenuButton>
+      {i.badge ? <SidebarMenuBadge className="font-mono text-[10.5px] tabular-nums text-muted-foreground">{i.badge}</SidebarMenuBadge> : null}
     </SidebarMenuItem>
   );
 
