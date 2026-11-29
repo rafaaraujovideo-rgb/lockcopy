@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Lockcopy · Client content collection for Webflow & Framer agencies" },
-      { name: "description", content: "Send clients one link to fill in texts and photos page by page. Approve field by field and export to Webflow CSV, Framer JSON or ZIP. 14 days free, no card." },
+      { name: "description", content: "Client content collection for Webflow and Framer. One private link, page-by-page checklists with character limits, field-by-field approval and Webflow CMS or Framer export. 14 days free." },
       { property: "og:title", content: "Lockcopy · Client content collection for Webflow & Framer agencies" },
-      { property: "og:description", content: "Send clients one link to fill in texts and photos page by page. Approve field by field and export to Webflow CSV, Framer JSON or ZIP. 14 days free, no card." },
+      { property: "og:description", content: "Client content collection for Webflow and Framer. One private link, page-by-page checklists with character limits, field-by-field approval and Webflow CMS or Framer export. 14 days free." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://lockcopy.com" },
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection for web designers and agencies, with Webflow and Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }],
   }),
   component: Landing,
 });
@@ -41,12 +41,12 @@ function Landing() {
         <div className="bg-grid-fine pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black_20%,transparent_80%)]" />
         <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-seal" />Client content collection for website projects</span>
+            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-seal" />Content collection for Webflow &amp; Framer</span>
             <h1 className="mt-7 font-display text-[2.6rem] leading-[1.02] md:text-[4.6rem]">
-              Get every text and photo for a client's website<br /><span className="text-muted-foreground">through one link.</span>
+              Collect client website content on time.<br /><span className="text-muted-foreground">Fitted to your design.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              A client content collection tool for Webflow and Framer agencies. You send a checklist for each page of the site, your client fills it in without an account, and you approve each answer before exporting it to Webflow, Framer or a ZIP.
+              Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
