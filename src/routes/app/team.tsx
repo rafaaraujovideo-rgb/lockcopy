@@ -5,6 +5,11 @@ import { useState } from "react";
 
 import { getSupabase } from "@/lib/supabase-browser";
 import { useWorkspace } from "@/lib/workspace";
+import { useSession } from "@/lib/session";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { friendlyError } from "@/lib/lockcopy";
 import { inviteMember } from "@/lib/team.functions";
 import { Btn, Card, inputClass } from "@/components/ui-bits";
@@ -38,6 +43,10 @@ function Team() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState<{ kind: "member" | "invite"; id: string; email: string } | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const { session } = useSession() as { session: { user: { id: string } } | null };
+  const myId = session?.user.id;
 
   const sb = getSupabase() as unknown as { rpc: (f: string, a: unknown) => any; from: (t: string) => any };
   const team = useQuery({
@@ -84,14 +93,42 @@ function Team() {
     await qc.invalidateQueries({ queryKey: ["team", org.id] });
   };
 
-  const copy = (token: string) => navigator.clipboard?.writeText(`${window.location.origin}/join/${token}`);
+  const copy = async (id: string, token: string) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/join/${token}`);
+      setCopied(id); toast.success("Invite link copied");
+      setTimeout(() => setCopied((c) => (c === id ? null : c)), 2000);
+    } catch { toast.error("Couldn't copy the link"); }
+  };
+
+  const confirmAction = async () => {
+    if (!confirm) return;
+    if (confirm.kind === "member") await remove(confirm.id); else await revoke(confirm.id);
+    toast.success(confirm.kind === "member" ? "Member removed" : "Invite revoked");
+    setConfirm(null);
+  };
+
+  const pct = Math.min(100, Math.round((used / Math.max(limit, 1)) * 100));
+  const initials = (e: string) => (e.split("@")[0] ?? "").split(/[._-]/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join("") || "?";
+  const daysLeft = (d: string) => Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000));
 
   return (
     <div className="max-w-2xl space-y-5">
       <div>
         <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Team</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{used} of {limit} {limit === 1 ? "seat" : "seats"} used on your plan.</p>
+        <p className="mt-1 text-sm text-muted-foreground">People who can review client content with you.</p>
       </div>
+
+      <Card className="space-y-2">
+        <div className="flex items-baseline justify-between text-sm">
+          <span className="font-medium">Seats</span>
+          <span className="tabular-nums text-muted-foreground">{used} / {limit}</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Seats used" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit}>
+          <div className={`h-full rounded-full ${full ? "bg-destructive" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+        </div>
+        <p className="text-xs text-muted-foreground">Pending invites hold a seat until they are accepted, revoked or expire.</p>
+      </Card>
 
       {isOwner && (
         <Card className="space-y-3">
@@ -112,21 +149,51 @@ function Team() {
       <Card className="divide-y divide-border p-0">
         {team.isLoading && <div className="m-4 h-10 animate-pulse rounded-md bg-muted" />}
         {team.data?.members.map((m) => (
-          <div key={m.user_id} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <span className="flex-1 truncate">{m.email}</span>
-            <span className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{m.role === "owner" ? "Owner" : "Member"}</span>
-            {isOwner && m.role !== "owner" && <Btn variant="ghost" onClick={() => remove(m.user_id)}>Remove</Btn>}
+          <div key={m.user_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-sm">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-mono text-[11px] font-medium">{initials(m.email)}</span>
+            <div className="min-w-0">
+              <p className="truncate">{m.email}{m.user_id === myId && <span className="ml-1.5 text-muted-foreground">(you)</span>}</p>
+              <p className="text-xs text-muted-foreground">Joined {new Date(m.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <span className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{m.role === "owner" ? "Owner" : "Member"}</span>
+              {isOwner && m.role !== "owner" && <Btn variant="ghost" onClick={() => setConfirm({ kind: "member", id: m.user_id, email: m.email })}>Remove</Btn>}
+            </div>
           </div>
         ))}
         {team.data?.invites.map((i) => (
-          <div key={i.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <span className="flex-1 truncate text-muted-foreground">{i.email}</span>
-            <span className="rounded-md border border-dashed border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">Invited</span>
-            <Btn variant="ghost" onClick={() => copy(i.token)}>Copy link</Btn>
-            <Btn variant="ghost" onClick={() => revoke(i.id)}>Revoke</Btn>
+          <div key={i.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-border font-mono text-[11px] text-muted-foreground">{initials(i.email)}</span>
+            <div className="min-w-0">
+              <p className="truncate text-muted-foreground">{i.email}</p>
+              <p className="text-xs text-muted-foreground">Invited · expires in {daysLeft(i.expires_at)} {daysLeft(i.expires_at) === 1 ? "day" : "days"}</p>
+            </div>
+            <div className="col-span-2 flex shrink-0 justify-end gap-1 sm:col-span-1">
+              <Btn variant="ghost" onClick={() => copy(i.id, i.token)}>{copied === i.id ? "Copied" : "Copy link"}</Btn>
+              <Btn variant="ghost" onClick={() => setConfirm({ kind: "invite", id: i.id, email: i.email })}>Revoke</Btn>
+            </div>
           </div>
         ))}
       </Card>
+
+      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirm?.kind === "member" ? "Remove this member?" : "Revoke this invite?"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm?.kind === "member"
+                ? `${confirm.email} will lose access to all client requests immediately.`
+                : `The invite link sent to ${confirm?.email} will stop working.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmAction} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {confirm?.kind === "member" ? "Remove" : "Revoke"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
