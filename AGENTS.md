@@ -51,3 +51,4 @@ use the editor.
 - Duplicating a request copies only structure (pages, fields, limits, repeatable flag) under a fresh token, skipping client-made repeat copies — the new client never sees the old client's answers.
 - Deleting an account is refused while the user's agency has teammates or a paid plan is running; agencies they run alone are deleted with their files — no orphaned agencies or billed subscriptions.
 - Account deletion removes the agency row before its storage files — a failed delete never leaves a live agency with missing client files.
+- Choosing Solo is refused (Billing UI and startCheckout) while teammates or pending invites exceed 1 seat — teams never keep working on the cheaper plan, and nobody is removed automatically.

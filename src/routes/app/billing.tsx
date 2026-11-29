@@ -1,6 +1,10 @@
 import { goExternal } from "@/lib/redirect";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { getSupabase } from "@/lib/supabase-browser";
+import { seatsInUse, soloBlocked } from "@/lib/seats";
 
 import { openBillingPortal, startCheckout } from "@/lib/billing.functions";
 import { useWorkspace } from "@/lib/workspace";
@@ -47,7 +51,21 @@ function Billing() {
   const [error, setError] = useState("");
   const org = ws.data?.org;
   const limits = ws.data?.limits;
+  const seats = useQuery({
+    queryKey: ["seats", org?.id],
+    enabled: !!org,
+    queryFn: async () => {
+      const sb = getSupabase() as unknown as { from: (t: string) => any };
+      const [m, i] = await Promise.all([
+        sb.from("org_members").select("user_id", { count: "exact", head: true }).eq("org_id", org!.id),
+        sb.from("org_invites").select("id", { count: "exact", head: true }).eq("org_id", org!.id).is("accepted_at", null).gt("expires_at", new Date().toISOString()),
+      ]);
+      return { members: (m.count as number | null) ?? 1, invites: (i.count as number | null) ?? 0 };
+    },
+  });
   if (!org) return null;
+  const soloLocked = !!seats.data && soloBlocked(seats.data.members, seats.data.invites);
+  const used = seats.data ? seatsInUse(seats.data.members, seats.data.invites) : 0;
   const hasCard = !!org.current_period_ends_at || org.subscription_status === "active" || org.subscription_status === "past_due";
 
   const addCard = async () => {
@@ -156,7 +174,8 @@ function Billing() {
               );
             })}
           </div>
-          <Btn disabled={busy} onClick={addCard} className="w-full sm:w-auto">{busy ? "Opening…" : `Continue with ${chosen.name} · ${price}/${cycle === "month" ? "mo" : "yr"}`}</Btn>
+          {plan === "solo" && soloLocked && <div role="alert" className="rounded-md border border-border bg-muted/60 p-3 text-sm">Your team uses {used} seats (teammates and pending invites). Solo includes 1 user. <Link to="/app/team" className="font-medium underline underline-offset-2">Manage team</Link> to remove the extra seats, or choose Agency.</div>}
+          <Btn disabled={busy || (plan === "solo" && soloLocked)} onClick={addCard} className="w-full sm:w-auto">{busy ? "Opening…" : `Continue with ${chosen.name} · ${price}/${cycle === "month" ? "mo" : "yr"}`}</Btn>
           {plan === "solo" && org.plan === "agency" && <p className="text-xs text-muted-foreground">Solo allows {PLANS.solo.requests} active requests and 1 user, fewer than your trial.</p>}
           {error && <p className="text-sm text-destructive">{error}</p>}
         </section>

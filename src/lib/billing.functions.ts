@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { soloBlocked } from "@/lib/seats";
 
 /**
  * Billing with Stripe.
@@ -60,6 +61,16 @@ export const startCheckout = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (!org) throw new Error("Account not found.");
+
+    // Solo has one seat: teammates and pending invites must go first, so a team never keeps working on the cheaper plan.
+    if (data.plan === "solo") {
+      const sb = context.supabase as unknown as { from: (t: string) => any };
+      const [m, i] = await Promise.all([
+        sb.from("org_members").select("user_id", { count: "exact", head: true }).eq("org_id", org.id),
+        sb.from("org_invites").select("id", { count: "exact", head: true }).eq("org_id", org.id).is("accepted_at", null).gt("expires_at", new Date().toISOString()),
+      ]);
+      if (soloBlocked(m.count ?? 1, i.count ?? 0)) throw new Error("solo_seats");
+    }
 
     // The trial already runs in the app; Stripe only keeps the days left.
     const left = org.trial_ends_at ? Math.ceil((new Date(org.trial_ends_at).getTime() - Date.now()) / 864e5) : 0;
