@@ -152,6 +152,20 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  select:not(:disabled),
+  summary,
+  label:has(> input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 /* Lockcopy: editorial tool — warm paper, ink, sage seal, hairline structure */

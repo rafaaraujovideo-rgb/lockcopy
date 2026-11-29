@@ -180,7 +180,7 @@ function NewRequest() {
                   <li key={fl.id} className="border-b border-border">
                     <label className="flex cursor-pointer items-center gap-2 py-1.5">
                       <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} className="h-3.5 w-3.5 accent-primary" />
-                      {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="flex-1 rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
+                      {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="flex-1 cursor-text rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
                       <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && fl.char_limit ? ` · ${fl.char_limit} chars` : ""}</span>
                     </label>
                   </li>
