@@ -217,6 +217,7 @@ export const createRequest = createServerFn({ method: "POST" })
         skip: z.array(z.object({ section: text(200), label: text(200) })).max(200).optional(),
         extra: z.array(z.object({ label: text(200).min(1), type: z.enum(["text", "textarea", "image", "file"]), help: text(300).optional(), limit: z.number().int().min(1).max(20000).optional() })).max(30).optional(),
         rename: z.array(z.object({ section: text(200), label: text(200), to: text(200).min(1) })).max(200).optional(),
+        extraTitle: text(80).optional(),
         repeatable: z.array(text(200)).max(30).optional(),
         sample: z.boolean().optional(),
       })
@@ -255,7 +256,7 @@ export const createRequest = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const created = result as { id: string; token: string; url: string };
     if (data.skip?.length || data.extra?.length || data.rename?.length) {
-      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? []);
+      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? [], data.extraTitle);
     }
     if (data.repeatable?.length) {
       const up = await supabase.from("sections").update({ is_repeatable: true } as never).eq("request_id", created.id).in("title", data.repeatable);
@@ -652,6 +653,7 @@ async function customizeFields(
   skip: Array<{ section: string; label: string }>,
   extra: Array<{ label: string; type: "text" | "textarea" | "image" | "file"; help?: string | undefined; limit?: number | undefined }>,
   rename: Array<{ section: string; label: string; to: string }> = [],
+  extraTitle?: string,
 ) {
   const { data: secs, error } = await supabase.from("sections").select("id, title, order_index, fields(id, label)").eq("request_id", requestId);
   if (error) throw new Error(error.message);
@@ -674,7 +676,7 @@ async function customizeFields(
   if (empty.length) await supabase.from("sections").delete().in("id", empty);
   if (extra.length) {
     const next = rows.reduce((m, r) => Math.max(m, r.order_index), 0) + 1;
-    const ins = await supabase.from("sections").insert({ request_id: requestId, title: "Extra questions", order_index: next }).select("id").single();
+    const ins = await supabase.from("sections").insert({ request_id: requestId, title: extraTitle?.trim() || "Extra questions", order_index: next }).select("id").single();
     if (ins.error) throw new Error(ins.error.message);
     const f = await supabase.from("fields").insert(extra.map((x, i) => ({ section_id: ins.data.id, label: x.label, help_text: x.help || null, field_type: x.type, is_required: false, char_limit: x.limit ?? null, order_index: i })));
     if (f.error) throw new Error(f.error.message);
