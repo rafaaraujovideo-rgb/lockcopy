@@ -146,12 +146,12 @@ function NewRequest() {
           <input className={inputClass} placeholder="Client name" value={form.client} maxLength={160} onChange={(e) => setForm({ ...form, client: e.target.value })} />
           <input className={inputClass} type="email" placeholder="Client email" value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value })} />
           <input className={inputClass} placeholder="Project title" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <label className="block text-sm text-muted-foreground">Deadline<input className={inputClass + " mt-1"} type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label>
+          <label className="block text-sm text-muted-foreground">Deadline<input className={inputClass + " mt-1"} type="date" min={new Date().toISOString().slice(0, 10)} value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label>
           <div className="flex flex-wrap gap-1.5" aria-label="Quick deadline">
             {[7, 14, 30].map((d) => { const v = new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); return <button key={d} type="button" onClick={() => setForm({ ...form, deadline: v })} className={"rounded-md border px-2.5 py-1 text-xs transition-colors " + (form.deadline === v ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted")}>In {d} days</button>; })}
           </div>
           {error && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error} Existing requests keep receiving content.</p>}
-          <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || kept === 0} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
+          <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || kept === 0 || (!!form.deadline && form.deadline < new Date().toISOString().slice(0, 10))} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
           {!busy && missing && <p className="text-center text-xs text-muted-foreground" role="status">{missing}</p>}
         </Card>
       </div>
