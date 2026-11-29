@@ -12,7 +12,8 @@ import { getSupabase } from "@/lib/supabase-browser";
 import { friendlyError, orgSlug } from "@/lib/lockcopy";
 import { Btn, Card, inputClass } from "@/components/ui-bits";
 import { alertText, planAlert, type PlanAlert } from "@/lib/trial";
-import { ChevronsUpDown, X } from "lucide-react";
+import { ChevronsUpDown, UserRound, X } from "lucide-react";
+import { AccountDialog } from "@/components/account-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FeedbackDialog } from "@/components/feedback-dialog";
 import { CommandMenu } from "@/components/command-menu";
@@ -44,6 +45,7 @@ function AppLayout() {
   }, [ready, session, nav]);
 
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const org = ws.data?.org;
   const body = !ready || !session || ws.isLoading ? (
     <div className="space-y-3"><div className="h-8 w-48 animate-pulse rounded-md bg-muted" /><div className="h-40 animate-pulse rounded-lg border border-border bg-muted/60" /></div>
@@ -67,7 +69,7 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
-        <AppSidebar onFeedback={() => setFeedbackOpen(true)} />
+        <AppSidebar onFeedback={() => setFeedbackOpen(true)} onAccount={() => setAccountOpen(true)} />
         <SidebarInset className="bg-background">
           <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md">
             <SidebarTrigger aria-label="Toggle sidebar" title="Toggle sidebar (⌘B / Ctrl+B)" />
@@ -83,6 +85,7 @@ function AppLayout() {
           <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">{body}</main>
         </SidebarInset>
       </div>
+      <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} email={session?.user?.email ?? ""} />
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} {...(org?.id ? { orgId: org.id } : {})} />
     </SidebarProvider>
   );
@@ -129,7 +132,7 @@ function PlanBanner({ alert }: { alert: PlanAlert }) {
   );
 }
 
-function AppSidebar({ onFeedback }: { onFeedback: () => void }) {
+function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccount: () => void }) {
   const { session } = useSession();
   const ws = useWorkspace();
   const org = ws.data?.org;
@@ -228,10 +231,7 @@ function AppSidebar({ onFeedback }: { onFeedback: () => void }) {
               <span className="block text-[11px] text-muted-foreground">{status}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link to="/app/billing" onClick={() => setOpenMobile(false)}><CreditCard className="h-4 w-4" /> Billing</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link to="/app/settings" onClick={() => setOpenMobile(false)}><Palette className="h-4 w-4" /> Brand</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link to="/app/team" onClick={() => setOpenMobile(false)}><Users className="h-4 w-4" /> Team</Link></DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openFeedback()}><MessageSquare className="h-4 w-4" /> Feedback &amp; support</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => { setOpenMobile(false); setTimeout(onAccount, 320); }}><UserRound className="h-4 w-4" /> Account settings</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => signOut()}><LogOut className="h-4 w-4" /> Sign out</DropdownMenuItem>
           </DropdownMenuContent>
