@@ -161,7 +161,7 @@ function NewRequest() {
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={"rounded px-3 py-1 font-medium transition-colors " + (view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v === "edit" ? "Fields" : "Client preview"}</button>
           ))}
         </div>
-        {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: "" })) })).concat(extra.length ? [{ title: sectionTitle, fields: extra.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help })) }] : []).filter((s) => s.fields.length)} /> : <>
+        {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : f.char_limit })) })).concat(extra.length ? [{ title: sectionTitle, fields: extra.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
         <div className="mb-3 flex items-baseline justify-between"><p className="eyebrow">The client will fill in</p><span className="font-mono text-xs text-muted-foreground">{kept} fields</span></div>
         <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need, click a question to reword it, or add your own below.</p>
         {t?.template_sections.map((s) => (
@@ -234,37 +234,55 @@ function NewRequest() {
   );
 }
 
-type PreviewSection = { title: string; fields: Array<{ label: string; file: boolean; help: string }> };
+type PreviewSection = { title: string; fields: Array<{ label: string; file: boolean; help: string; long: boolean; limit: number | null }> };
 
 function ClientPreview({ org, client, title, deadline, sections }: { org: { name: string; logo_url?: string | null; brand_color?: string | null } | undefined; client: string; title: string; deadline: string; sections: PreviewSection[] }) {
   const color = org?.brand_color ?? undefined;
+  const [page, setPage] = useState(0);
+  const cur = Math.min(page, Math.max(sections.length - 1, 0));
+  const s = sections[cur];
+  const total = sections.reduce((n, x) => n + x.fields.length, 0);
+  const last = cur >= sections.length - 1;
   return (
     <div className="overflow-hidden rounded-md border border-border bg-background">
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        {org?.logo_url ? <img src={org.logo_url} alt="" className="h-5 w-auto" /> : <span className="h-5 w-5 rounded" style={{ background: color }} />}
-        <span className="text-sm font-semibold">{org?.name ?? "Your agency"}</span>
-        <span className="ml-auto font-mono text-[10px] text-muted-foreground">lockcopy.com/c/…</span>
+        {org?.logo_url ? <img src={org.logo_url} alt="" className="h-5 w-auto" /> : <span className="h-5 w-5 shrink-0 rounded" style={{ background: color ?? "var(--primary)" }} />}
+        <span className="min-w-0 truncate text-sm font-semibold">{org?.name ?? "Your agency"}</span>
+        <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">lockcopy.com/c/…</span>
       </div>
       <div className="space-y-4 p-4">
         <div>
           <p className="text-xs text-muted-foreground">Hi {client.trim() || "client"}, please send us</p>
           <p className="font-display text-lg font-semibold">{title.trim() || "Project title"}</p>
-          {deadline && <p className="font-mono text-[11px] text-muted-foreground">Due {deadline}</p>}
+          <p className="font-mono text-[11px] text-muted-foreground">{deadline ? `Due ${deadline} · ` : ""}{sections.length} {sections.length === 1 ? "page" : "pages"} · {total} {total === 1 ? "question" : "questions"} · saves as they type</p>
         </div>
         {sections.length === 0 && <p className="text-sm text-muted-foreground">No questions selected.</p>}
-        {sections.map((s) => (
-          <div key={s.title} className="space-y-2">
+        {sections.length > 1 && (
+          <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Preview pages">
+            {sections.map((x, i) => (
+              <button key={x.title} type="button" role="tab" aria-selected={i === cur} onClick={() => setPage(i)} className={"shrink-0 border-b-2 px-2 pb-1.5 text-xs transition-colors " + (i === cur ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{x.title}</button>
+            ))}
+          </div>
+        )}
+        {s && (
+          <div className="space-y-3">
             <p className="text-sm font-semibold">{s.title}</p>
             {s.fields.map((f, i) => (
               <div key={i}>
-                <p className="text-xs">{f.label}</p>
+                <p className="text-xs font-medium">{f.label}</p>
                 {f.help && <p className="text-[11px] text-muted-foreground">{f.help}</p>}
-                <div className={"mt-1 rounded border border-border bg-card " + (f.file ? "border-dashed py-3 text-center text-[11px] text-muted-foreground" : "h-7")}>{f.file ? "Drop files here" : null}</div>
+                {f.file ? <div className="mt-1 rounded border border-dashed border-border bg-card py-3 text-center text-[11px] text-muted-foreground">Drop files here or browse</div> : <div className={"mt-1 rounded border border-border bg-card " + (f.long ? "h-14" : "h-7")} />}
+                {f.limit ? <p className="mt-0.5 text-right font-mono text-[10px] text-muted-foreground">0 / {f.limit}</p> : null}
               </div>
             ))}
           </div>
-        ))}
-        <div className="rounded-md py-2 text-center text-sm font-medium text-primary-foreground" style={{ background: color ?? "var(--primary)" }}>Send to {org?.name ?? "agency"}</div>
+        )}
+        {sections.length > 0 && (
+          <div className="flex items-center gap-2">
+            {cur > 0 && <button type="button" onClick={() => setPage(cur - 1)} className="rounded-md border border-border px-3 py-2 text-sm">Back</button>}
+            <button type="button" onClick={() => { if (!last) setPage(cur + 1); }} className="flex-1 rounded-md py-2 text-center text-sm font-medium text-primary-foreground" style={{ background: color ?? "var(--primary)" }}>{last ? `Send to ${org?.name ?? "agency"}` : "Next page"}</button>
+          </div>
+        )}
       </div>
     </div>
   );
