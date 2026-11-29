@@ -27,7 +27,7 @@ export const isFileField = (type: string) => type === "image" || type === "file"
 export const fmtDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "no deadline";
 
-export const fmtMb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
+export const fmtMb = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -87,13 +87,15 @@ const EVENT_TEXT: Record<string, string> = {
   link_revoked: "Link switched off",
   link_reopened: "Link reactivated",
   reminder_sent: "Reminder sent",
+  client_sent: "Client sent the content for review",
 };
 
 export function eventText(kind: string, detail: unknown) {
   const d = (detail ?? {}) as Record<string, unknown>;
   const label = typeof d["label"] === "string" ? ` '${d["label"]}'` : "";
   const name = typeof d["name"] === "string" ? `: ${d["name"]}` : "";
-  return (EVENT_TEXT[kind] ?? kind.replace(/_/g, " ")) + label + name;
+  const base = EVENT_TEXT[kind] ?? kind.replace(/_/g, " ");
+  return base.charAt(0).toUpperCase() + base.slice(1) + label + name;
 }
 
 export const ACCEPTED_UPLOADS = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/svg+xml", "image/gif", "application/pdf"];

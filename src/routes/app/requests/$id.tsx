@@ -149,7 +149,7 @@ function RequestPage() {
         <div>
           <Link to="/app" className="text-sm text-muted-foreground hover:underline">← Requests</Link>
           <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{r.client_name}</h1>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">{r.title} · {done}/{total} fields · due {fmtDate(r.due_date)}</p>
+          <p className="mt-1 font-mono text-xs text-muted-foreground">{r.title} · {done}/{total} fields · {r.due_date ? `due ${fmtDate(r.due_date)}` : "no deadline"}</p>
           <div className="mt-3 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} /></div>
             <span className="font-mono text-xs tabular-nums text-muted-foreground">{total ? Math.round((done / total) * 100) : 0}% done</span>
@@ -213,7 +213,7 @@ function RequestPage() {
                   <span className={`relative z-10 mt-0.5 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-border ${e.actor === "client" ? "bg-accent text-accent-foreground" : "bg-card text-muted-foreground"}`}><Icon className="h-2.5 w-2.5" /></span>
                   <span className="min-w-0">
                     <span className="font-medium">{e.actor === "client" ? "Client" : e.actor === "agency" ? "Agency" : "System"}</span> — {eventText(e.kind, e.detail)}
-                    <span className="block font-mono text-[10.5px] text-muted-foreground">{new Date(e.created_at).toLocaleString("en-GB")}</span>
+                    <span className="block font-mono text-[10.5px] text-muted-foreground">{new Date(e.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                   </span>
                 </li>
               );

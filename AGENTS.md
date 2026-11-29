@@ -50,3 +50,4 @@ use the editor.
 - Landing testimonials come only from src/lib/testimonials.ts and the section hides while it is empty — the brand never shows invented social proof.
 - Duplicating a request copies only structure (pages, fields, limits, repeatable flag) under a fresh token, skipping client-made repeat copies — the new client never sees the old client's answers.
 - Deleting an account is refused while the user's agency has teammates or a paid plan is running; agencies they run alone are deleted with their files — no orphaned agencies or billed subscriptions.
+- Account deletion removes the agency row before its storage files — a failed delete never leaves a live agency with missing client files.

@@ -79,7 +79,7 @@ function Billing() {
   const storageLimit = limits?.storage_bytes ?? 0;
   const usage = [
     { label: "Active requests", used: ws.data?.activeRequests ?? 0, max: limits?.requests_limit ?? 0, fmt: (n: number) => String(n) },
-    { label: "Storage", used: org.storage_used_bytes, max: storageLimit, fmt: (n: number) => n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB` },
+    { label: "Storage", used: org.storage_used_bytes, max: storageLimit, fmt: (n: number) => n >= 1024 ** 3 ? `${+(n / 1024 ** 3).toFixed(1)} GB` : `${Math.round(n / 1024 ** 2)} MB` },
   ];
   const chosen = PLANS[plan];
   const price = money(cycle === "month" ? chosen.month : chosen.year, currency);

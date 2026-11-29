@@ -27,7 +27,7 @@ async function sendEmail(from: string, apiKey: string, n: Notification): Promise
 }
 
 export async function flushNotifications(supabase: Admin, batch = 10, portalToken?: string, orgIds?: string[]) {
-  const rpc = supabase.rpc as unknown as (f: string, a: unknown) => Promise<{ data: unknown; error: { message: string } | null }>;
+  const rpc = supabase.rpc.bind(supabase) as unknown as (f: string, a: unknown) => Promise<{ data: unknown; error: { message: string } | null }>;
   const { data, error } = portalToken
     ? await rpc("claim_portal_notifications", { _token: portalToken, _batch: batch })
     : orgIds

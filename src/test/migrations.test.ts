@@ -51,6 +51,7 @@ describe("db/*.sql", () => {
       "0022_repeatable_sections.sql",
       "0023_scoped_notification_flush.sql",
       "0024_trial_agency_plan.sql",
+      "0025_delete_agency_with_owner.sql",
     ]);
   });
 
