@@ -7,6 +7,7 @@ import { getSupabase } from "@/lib/supabase-browser";
 import { useWorkspace, workspaceKey } from "@/lib/workspace";
 import { friendlyError } from "@/lib/lockcopy";
 import { Btn, Card, inputClass } from "@/components/ui-bits";
+import { BRAND_PRESETS, readableTextOn } from "@/lib/color";
 
 export const Route = createFileRoute("/app/settings")({
   staticData: { sitemap: false },
@@ -32,9 +33,9 @@ function Settings() {
   const [logo, setLogo] = useState("");
   const [color, setColor] = useState("#2f3e5c");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
 
   useEffect(() => {
     if (!org) return;
@@ -43,12 +44,22 @@ function Settings() {
     setColor(org.brand_color ?? "#2f3e5c");
   }, [org]);
 
+  const dirty = !!org && (name.trim() !== org.name || (logo.trim() || null) !== (org.logo_url ?? null) || color.toLowerCase() !== (org.brand_color ?? "#2f3e5c").toLowerCase());
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   if (!org) return null;
   const validLogo = /^https:\/\//.test(logo.trim());
+  const textOn = readableTextOn(color);
 
   const uploadLogo = async (file: File | undefined) => {
     if (!file) return;
-    setError(""); setMsg("");
+    setError("");
     if (!["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(file.type)) { setError("Use a PNG, JPG, WebP or SVG file."); return; }
     if (file.size > 2 * 1024 * 1024) { setError("The logo must be under 2 MB."); return; }
     setUploading(true);
@@ -58,8 +69,12 @@ function Settings() {
       const sb = getSupabase();
       const { error: upErr } = await sb.storage.from("brand-logos").upload(path, file, { contentType: file.type, upsert: true });
       if (upErr) throw new Error(upErr.message);
-      setLogo(sb.storage.from("brand-logos").getPublicUrl(path).data.publicUrl);
-      setMsg("Logo uploaded. Press Save brand to use it."); toast.success("Logo uploaded");
+      const url = sb.storage.from("brand-logos").getPublicUrl(path).data.publicUrl;
+      const { error: err } = await sb.from("organizations").update({ logo_url: url }).eq("id", org.id);
+      if (err) throw new Error(err.message);
+      setLogo(url);
+      await qc.invalidateQueries({ queryKey: workspaceKey });
+      toast.success("Logo saved");
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -67,8 +82,10 @@ function Settings() {
     }
   };
 
+  const reset = () => { setName(org.name); setLogo(org.logo_url ?? ""); setColor(org.brand_color ?? "#2f3e5c"); setError(""); };
+
   const save = async () => {
-    setBusy(true); setMsg(""); setError("");
+    setBusy(true); setError("");
     try {
       const url = logo.trim();
       if (url && !/^https:\/\//.test(url)) throw new Error("The logo link must start with https://");
@@ -77,13 +94,15 @@ function Settings() {
       const { error: err } = await getSupabase().from("organizations").update({ name: name.trim(), logo_url: url || null, brand_color: color }).eq("id", org.id);
       if (err) throw new Error(err.message);
       await qc.invalidateQueries({ queryKey: workspaceKey });
-      setMsg("Saved. Your clients see the new brand on their next visit."); toast.success("Brand saved");
+      toast.success("Brand saved. Clients see it on their next visit.");
     } catch (e) {
       setError(friendlyError(e));
     } finally {
       setBusy(false);
     }
   };
+
+  const checker = { backgroundImage: "linear-gradient(45deg,var(--muted) 25%,transparent 25%,transparent 75%,var(--muted) 75%),linear-gradient(45deg,var(--muted) 25%,transparent 25%,transparent 75%,var(--muted) 75%)", backgroundSize: "12px 12px", backgroundPosition: "0 0,6px 6px" };
 
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
@@ -92,23 +111,51 @@ function Settings() {
           <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Brand</h1>
           <p className="mt-1 text-sm text-muted-foreground">What your clients see on every request link.</p>
         </div>
-        <Card className="space-y-3">
+        <Card className="space-y-5">
           <label className="block text-sm text-muted-foreground">Agency name<input className={inputClass + " mt-1"} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
+
           <div className="text-sm text-muted-foreground">
             <p>Logo</p>
-            <div className="mt-1 flex items-center gap-3">
-              <label className="press cursor-pointer rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground shadow-card hover:bg-muted">
-                {uploading ? "Uploading…" : validLogo ? "Replace logo" : "Upload logo"}
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
-              </label>
-              {validLogo && <button type="button" onClick={() => setLogo("")} className="text-xs hover:text-destructive">Remove</button>}
-              <span className="text-xs">PNG, JPG, WebP or SVG · up to 2 MB</span>
-            </div>
+            <label
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => { e.preventDefault(); setDragOver(false); void uploadLogo(e.dataTransfer.files?.[0]); }}
+              className={"mt-1 flex cursor-pointer items-center gap-4 rounded-md border border-dashed p-3 transition-colors " + (dragOver ? "border-primary bg-accent" : "border-border hover:bg-muted/50")}
+            >
+              <div className="grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded border border-border bg-card" style={checker}>
+                {validLogo ? <img src={logo.trim()} alt={name} className="max-h-10 max-w-[68px] object-contain" /> : <span className="text-[10px]">No logo</span>}
+              </div>
+              <div className="min-w-0">
+                <p className="text-foreground">{uploading ? "Uploading…" : validLogo ? "Drop a new file or click to replace" : "Drop your logo here or click to upload"}</p>
+                <p className="text-xs">PNG, JPG, WebP or SVG · up to 2 MB · saved right away</p>
+              </div>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+            {validLogo && <button type="button" onClick={() => setLogo("")} className="mt-1 text-xs hover:text-destructive">Remove logo</button>}
           </div>
-          <label className="flex items-center gap-3 text-sm text-muted-foreground">Brand color<input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-8 w-12 cursor-pointer rounded border border-border bg-card" aria-label="Brand color" /><span className="font-mono text-xs">{color}</span></label>
+
+          <div className="text-sm text-muted-foreground">
+            <p>Brand color</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {BRAND_PRESETS.map((c) => (
+                <button key={c} type="button" aria-label={`Use color ${c}`} onClick={() => setColor(c)}
+                  className={"h-7 w-7 rounded-full border border-border transition-transform hover:scale-110 " + (color.toLowerCase() === c ? "ring-2 ring-ring ring-offset-2 ring-offset-card" : "")}
+                  style={{ background: c }} />
+              ))}
+              <label className="ml-1 flex items-center gap-2">
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-7 w-10 cursor-pointer rounded border border-border bg-card" aria-label="Brand color" />
+                <span className="font-mono text-xs">{color}</span>
+              </label>
+            </div>
+            <p className="mt-2 text-xs">Button text switches to {textOn === "#ffffff" ? "white" : "dark"} automatically so it stays readable.</p>
+          </div>
+
           {error && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error}</p>}
-          {msg && <p className="rounded-md bg-accent p-2 text-sm text-accent-foreground">{msg}</p>}
-          <Btn className="w-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save brand"}</Btn>
+          <div className="flex items-center gap-3">
+            <Btn className="flex-1" disabled={busy || !dirty} onClick={save}>{busy ? "Saving…" : dirty ? "Save brand" : "All changes saved"}</Btn>
+            {dirty && <button type="button" onClick={reset} className="text-sm text-muted-foreground hover:text-foreground">Discard</button>}
+          </div>
+          {dirty && <p className="text-xs text-muted-foreground">You have unsaved changes.</p>}
         </Card>
       </div>
       <Card>
@@ -121,7 +168,7 @@ function Settings() {
           <p className="mt-4 text-sm font-medium">Home · Main headline</p>
           <div className="mt-2 h-9 rounded-md border border-input bg-card" />
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3" style={{ background: color }} /></div>
-          <button type="button" className="mt-4 rounded-md px-4 py-2 text-sm font-medium text-primary-foreground" style={{ background: color }}>Send to agency</button>
+          <button type="button" className="mt-4 rounded-md px-4 py-2 text-sm font-medium" style={{ background: color, color: textOn }}>Send to agency</button>
         </div>
       </Card>
     </div>

@@ -1,3 +1,4 @@
+import { readableTextOn } from "@/lib/color";
 import type React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -113,7 +114,7 @@ function Portal() {
       after((fresh?.sections ?? []).map((x) => x.id).filter((id) => !before.has(id)));
     } catch (e) { setRepError(friendlyError(e)); } finally { setRepBusy(false); }
   };
-  const brandStyle = brand ? ({ "--primary": brand, "--ring": brand } as React.CSSProperties) : undefined;
+  const brandStyle = brand ? ({ "--primary": brand, "--ring": brand, "--primary-foreground": readableTextOn(brand) } as React.CSSProperties) : undefined;
 
   return (
     <div className="min-h-screen" style={brandStyle}>
