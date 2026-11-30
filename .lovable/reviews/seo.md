@@ -2,4 +2,4 @@
 
 | Finding | Level | State |
 |---|---|---|
-| Article markup includes a questionable publication date | low | failing |
+| Some pages lack a clear page heading | mid | failing |
