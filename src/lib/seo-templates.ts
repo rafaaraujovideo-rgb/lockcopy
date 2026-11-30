@@ -7,6 +7,7 @@ export type SeoTemplate = {
   intro: string;
   fields: SeoField[];
   tips: string[];
+  guidance?: { heading: string; paragraphs: string[] }[];
 };
 
 export const SEO_TEMPLATES: SeoTemplate[] = [
@@ -52,6 +53,30 @@ export const SEO_TEMPLATES: SeoTemplate[] = [
     tips: [
       "Keep intake separate from content collection: intake starts the design, content finishes the build.",
       "Ask who owns the content early, so reminders go to the right person.",
+    ],
+    guidance: [
+      {
+        heading: "What should a client provide before web design begins?",
+        paragraphs: [
+          "Start with the business name and a plain-language description of what it does. Then ask for the main goal of the new website. ‘More bookings’ gives you a clearer direction than ‘a modern website’: it tells you which action the pages should support. Use these answers to guide the kickoff conversation, rather than treating the form as a finished project brief.",
+          "Collect the existing logo versions, known colours and fonts, and brand photos the client has permission to use. If something is missing, ask them to say so instead of delaying the whole form. A missing logo file or undecided font is something to resolve together, not a reason to guess the brand identity.",
+          "Ask for reference websites with a short explanation of what the client likes about each. A link alone leaves you guessing whether they mean the navigation, photography or overall style. Finally, identify the person responsible for writing the website copy, including their name and email, so content ownership is clear before the build starts.",
+        ],
+      },
+      {
+        heading: "How to use the intake answers at kickoff",
+        paragraphs: [
+          "Review the answers before the first project meeting. Turn vague goals into questions: which service needs more enquiries, and what should a visitor do next? Check whether the brand files are usable and whether the reference sites point in the same direction. Resolve conflicting preferences with the client before designing around them.",
+          "Use the suggested character limits to keep these initial answers focused; adjust them to suit your project. This is a starting checklist, not a substitute for agreeing scope, budget, deadlines and who approves the work. Confirm those separately, and keep passwords or other sensitive account credentials out of the form.",
+        ],
+      },
+      {
+        heading: "Intake form vs. website content questionnaire",
+        paragraphs: [
+          "An intake form establishes direction: what the business does, what the website should achieve, which brand assets exist and who supplies the content. It does not ask the client to write every headline or service description before you know which pages the website needs.",
+          "Once the sitemap and page structure are agreed, move to a website content questionnaire. Request the actual headlines, supporting copy, service descriptions, contact details and photos page by page. Set text limits from the layout at that stage. Keeping the two steps separate helps the client answer the right questions without writing content for pages you may not build.",
+        ],
+      },
     ],
   },
   {

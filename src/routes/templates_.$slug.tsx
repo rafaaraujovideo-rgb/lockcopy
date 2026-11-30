@@ -83,6 +83,23 @@ function TemplatePage() {
           <ul className="list-disc space-y-2 pl-5">{t.tips.map((x) => <li key={x}>{x}</li>)}</ul>
         </section>
 
+        {t.guidance?.map((section) => (
+          <section key={section.heading} className="mt-12 max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <h2 className="font-display text-xl font-semibold text-foreground">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
+        ))}
+
+        {t.slug === "web-design-intake-form" && (
+          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+            Ready to collect the page copy? Use the{" "}
+            <Link to="/templates/$slug" params={{ slug: "website-content-questionnaire" }} className="font-medium text-foreground underline underline-offset-4">
+              website content questionnaire
+            </Link>{" "}
+            after agreeing the sitemap.
+          </p>
+        )}
+
         <div className="mt-12 rounded-lg bg-primary px-8 py-10 text-primary-foreground shadow-float">
           <h2 className="text-2xl font-bold">Send this as a link, with the limits enforced</h2>
           <p className="mt-2 max-w-xl text-sm opacity-80">
