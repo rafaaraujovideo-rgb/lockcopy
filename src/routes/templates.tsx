@@ -53,7 +53,7 @@ function Modelos() {
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {SEO_TEMPLATES.map((t) => (
           <Link key={t.slug} to="/templates/$slug" params={{ slug: t.slug }} className="rounded-lg border border-border bg-card p-5 shadow-card hover:border-foreground/30">
-            <h3 className="font-display text-base font-semibold">{t.keyword}</h3>
+            <h2 className="font-display text-base font-semibold">{t.keyword}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t.fields.length} fields with character limits</p>
           </Link>
         ))}

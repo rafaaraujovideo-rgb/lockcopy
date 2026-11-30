@@ -34,6 +34,7 @@ export const Route = createFileRoute("/guides/collect-website-content")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-11-24",
+        dateModified: "2026-11-24",
         image: IMG,
       }),
     }],
@@ -57,6 +58,7 @@ function Guide() {
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
       <h1 className="mt-3 font-display text-4xl font-bold">How to collect website content from clients</h1>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-24">November 24, 2026</time></p>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         The site is designed, the build is ready, and you are still waiting for the client's copy and photos. This is the most
         common reason web projects stall for weeks. Here is a simple process Webflow and Framer designers use to get content on time.
