@@ -34,6 +34,7 @@ export const Route = createFileRoute("/guides/seo-website-questionnaire")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-11-26",
+        dateModified: "2026-11-26",
         image: IMG,
       }),
     }],
