@@ -43,7 +43,7 @@ function Comparar() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">Lockcopy vs Content Snare</h1>
+      <h1 className="mt-3 font-display text-4xl font-bold">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
         agencies and freelancers who build sites in Webflow or Framer and want content to arrive already in import format.
