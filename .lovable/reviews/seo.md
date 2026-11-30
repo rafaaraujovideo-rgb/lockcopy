@@ -1,6 +1,5 @@
-2 findings are failing.
+1 finding is failing.
 
 | Finding | Level | State |
 |---|---|---|
-| Template guide headings skip a level | low | failing |
-| Article markup has an invalid publication date | low | failing |
+| Article markup includes a questionable publication date | low | failing |
