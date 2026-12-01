@@ -33,12 +33,12 @@ function FitCompare() {
     <div aria-hidden className="grid min-w-0 gap-3">
       <div className="min-w-0 rounded-lg border border-border bg-card p-5">
         <div className="flex items-baseline justify-between gap-3"><p className="text-meta">By email · Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
-        <div className="mt-4 overflow-hidden"><p className="whitespace-nowrap text-[0.8125rem] font-medium tracking-tight sm:text-lg sm:tracking-normal"><span className="border-r-2 border-dashed border-destructive pr-0.5">Quiet buildings, made to last for genera</span><span className="text-destructive">tions.</span></p></div>
+        <div className="mt-4 overflow-hidden"><p className="whitespace-nowrap text-xs font-medium tracking-tight sm:text-lg sm:tracking-normal"><span className="border-r-2 border-dashed border-destructive pr-0.5">Quiet buildings, made to last for genera</span><span className="text-destructive">tions.</span></p></div>
         <p className="text-meta mt-3">Breaks the layout. Back to the client for a rewrite.</p>
       </div>
       <div className="min-w-0 rounded-lg border border-border bg-card p-5">
         <div className="flex items-baseline justify-between gap-3"><p className="text-meta">Lockcopy · Hero headline</p><p className="text-meta tabular-nums">30 / 40</p></div>
-        <p className="mt-4 text-[0.8125rem] font-medium tracking-tight sm:text-lg sm:tracking-normal">Quiet buildings, made to last.</p>
+        <p className="mt-4 text-xs font-medium tracking-tight sm:text-lg sm:tracking-normal">Quiet buildings, made to last.</p>
         <p className="text-meta mt-3">Written to fit, while they type. Ready to paste.</p>
       </div>
     </div>
@@ -296,9 +296,9 @@ function LinkSnip() {
 function LimitSnip() {
   return (
     <Sheet>
-      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Studio intro</p><p className="text-meta tabular-nums text-destructive">104 / 90</p></div>
-      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm leading-relaxed">We design homes and workplaces around light, timber and stone, for clients who plan to stay <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">for decades.</span></div>
-      <p className="text-meta mt-2">Shorten by 14 characters to fit the layout.</p>
+      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Studio intro</p><p className="text-meta tabular-nums">84 / 84 · Limit reached</p></div>
+      <div className="mt-2 rounded-md border border-border bg-background px-3 py-2.5 text-sm leading-relaxed">We design homes and workplaces around light, timber and stone, for clients who stay.<span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground" /></div>
+      <p className="text-meta mt-2">The field stops at the limit, so the text always fits.</p>
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4 text-sm">
         <span className="min-w-0 truncate"><span className="text-muted-foreground line-through">cover.jpg · 4.2 MB</span> <span className="mx-1 text-muted-foreground">→</span> cover.webp</span>
         <span className="shrink-0 tabular-nums font-medium">380 KB</span>
@@ -330,9 +330,9 @@ const STEPS = [
 ];
 
 const REVIEW = [
-  { f: "Hero headline", v: "Quiet buildings, made to last.", n: 31, max: 40, state: "approved" },
+  { f: "Hero headline", v: "Quiet buildings, made to last.", n: 30, max: 40, state: "approved" },
   { f: "Studio intro", v: "We design homes and workplaces around light, timber and stone.", n: 63, max: 120, state: "approved" },
-  { f: "Contact line", v: "Book a site visit — we reply within two working days, usually sooner.", n: 70, max: 60, state: "change" },
+  { f: "Contact line", v: "Book a site visit. We reply within two working days.", n: 52, max: 60, state: "change", note: "Add the phone number for site visits." },
 ] as const;
 
 function AgencyReview() {
@@ -348,6 +348,7 @@ function AgencyReview() {
             <div className="min-w-0">
               <p className="text-meta">{r.f} <span className={"tabular-nums " + (r.n > r.max ? "text-destructive" : "")}>· {r.n}/{r.max}</span></p>
               <p className="mt-1 text-sm text-foreground">{r.v}</p>
+              {"note" in r && r.note && <p className="text-meta mt-1 inline-flex items-center gap-1.5"><MessageSquare className="size-3" aria-hidden />{r.note}</p>}
             </div>
             {r.state === "approved" ? (
               <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md bg-seal/10 px-2.5 py-1 text-sm font-medium text-seal"><Lock className="size-3.5" aria-hidden />Approved</span>
@@ -363,20 +364,20 @@ function AgencyReview() {
           <span key={x} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium">{x}</span>
         ))}
       </div>
-      <figcaption className="sr-only">Example of the agency review screen: approved fields lock, one field over its limit gets a change request, then approved content exports to Webflow, Framer or a ZIP.</figcaption>
+      <figcaption className="sr-only">Example of the agency review screen: approved fields lock, one field gets a change request with a note, then approved content exports to Webflow, Framer or a ZIP.</figcaption>
     </figure>
   );
 }
 
-const FULL = "Quiet buildings, made to last for generations.";
+const TYPED = "Quiet buildings, made to last for generations.";
 const FIT = "Quiet buildings, made to last.";
 const LIMIT = 40;
 
-// Plays once when the window scrolls into view: the over-limit words are trimmed, then the field locks. Reduced motion keeps the first state.
+// Plays once when the window scrolls into view: the client types until the field stops at the limit, rewrites to fit, then the field is approved and locks. Reduced motion keeps the final state.
 function HeadlineField() {
   const ref = useRef<HTMLDivElement>(null);
-  const [text, setText] = useState(FULL);
-  const [locked, setLocked] = useState(false);
+  const [text, setText] = useState(FIT);
+  const [locked, setLocked] = useState(true);
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -384,31 +385,37 @@ function HeadlineField() {
     const io = new IntersectionObserver(([e]) => {
       if (!e?.isIntersecting) return;
       io.disconnect();
-      let n = FULL.length - 1;
-      const step = () => {
-        if (n > FIT.length - 1) { setText(FULL.slice(0, n) ); n--; timer = window.setTimeout(step, 45); }
-        else { setText(FIT); timer = window.setTimeout(() => setLocked(true), 500); }
+      setLocked(false); setText("");
+      const capped = TYPED.slice(0, LIMIT);
+      const back = FIT.length - 1; // "Quiet buildings, made to last"
+      let n = 0;
+      const type = () => {
+        if (n < capped.length) { n++; setText(capped.slice(0, n)); timer = window.setTimeout(type, 55); }
+        else timer = window.setTimeout(erase, 1400);
       };
-      timer = window.setTimeout(step, 1400);
+      const erase = () => {
+        if (n > back) { n--; setText(capped.slice(0, n)); timer = window.setTimeout(erase, 40); }
+        else timer = window.setTimeout(() => { setText(FIT); timer = window.setTimeout(() => setLocked(true), 700); }, 250);
+      };
+      timer = window.setTimeout(type, 600);
     }, { threshold: 0.6 });
     io.observe(el);
     return () => { io.disconnect(); window.clearTimeout(timer); };
   }, []);
   const len = text.length;
-  const over = len > LIMIT;
-  const keep = Math.min(len, LIMIT);
+  const full = len >= LIMIT;
   return (
     <div ref={ref} className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">Hero headline</p>
-        <p className={"text-meta inline-flex items-center gap-1 tabular-nums transition-colors " + (over ? "text-destructive" : "text-seal")}>
-          {locked && <Lock className="size-3" aria-hidden />}{len} / {LIMIT} · {over ? "Too long" : locked ? "Approved" : "Fits"}
+        <p className={"text-meta inline-flex items-center gap-1 tabular-nums transition-colors " + (locked ? "text-seal" : "")}>
+          {locked && <Lock className="size-3" aria-hidden />}{len} / {LIMIT} · {locked ? "Approved" : full ? "Limit reached" : "Typing"}
         </p>
       </div>
-      <div className={"mt-2 rounded-md border px-3 py-2.5 text-sm transition-colors duration-300 " + (over ? "border-destructive/50 bg-background" : locked ? "border-seal/40 bg-seal/5" : "border-border bg-background")}>
-        {text.slice(0, keep)}{over && <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">{text.slice(keep)}</span>}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-caret" />}
+      <div className={"mt-2 min-h-[2.75rem] rounded-md border px-3 py-2.5 text-sm transition-colors duration-300 " + (locked ? "border-seal/40 bg-seal/5" : full ? "border-foreground/30 bg-background" : "border-border bg-background")}>
+        {text}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-caret" />}
       </div>
-      <p className="text-meta mt-1.5">{over ? `Your designer set ${LIMIT} characters for this line. Shorten by ${len - LIMIT}.` : locked ? "Approved by Northfold Studio · locked" : "Fits the layout."}</p>
+      <p className="text-meta mt-1.5">{locked ? "Approved by Northfold Studio · locked" : full ? `The field stops at ${LIMIT} characters, the limit your designer set.` : "Your client types. The count updates live."}</p>
     </div>
   );
 }
