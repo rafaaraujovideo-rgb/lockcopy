@@ -37,24 +37,20 @@ function Landing() {
     <div className="min-h-screen">
       <SiteHeader />
 
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="bg-grid-fine pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black_20%,transparent_80%)]" />
-        <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-seal" />Content collection for Webflow &amp; Framer</span>
-            <h1 className="mt-7 font-display text-[2.6rem] leading-[1.02] md:text-[4.6rem]">
-              Collect client website content on time.<br /><span className="text-muted-foreground">Fitted to your design.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
-              <a href="#features" className="press rounded-md border border-border bg-card px-5 py-3 text-sm font-medium shadow-card hover:bg-muted">See how it works ↓</a>
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 pb-16 pt-14 md:pb-20 md:pt-20">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
+            <h1 className="font-display text-[2.5rem] leading-[1.02] md:text-[4.25rem]">Collect client website content on time, fitted to your design.</h1>
+            <div className="md:pb-2">
+              <p className="text-base leading-relaxed text-ink-soft md:text-[1.0625rem]">Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.</p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
+                <a href="#features" className="text-sm font-medium text-foreground underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground">See how it works</a>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">14 days free on the Agency plan. No credit card.</p>
             </div>
-            <p className="mt-4 font-mono text-[11px] text-muted-foreground">14 days free · no credit card</p>
           </div>
-          <div className="relative mt-14"><div aria-hidden className="hero-spotlight pointer-events-none absolute -inset-x-16 -top-24 bottom-0" /><div aria-hidden className="pointer-events-none absolute -inset-x-3 -inset-y-3 hidden sm:block"><span className="hero-crop absolute left-0 top-0" /><span className="hero-crop absolute right-0 top-0 rotate-90" /><span className="hero-crop absolute bottom-0 right-0 rotate-180" /><span className="hero-crop absolute bottom-0 left-0 -rotate-90" /><span className="absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-wider text-muted-foreground/70">content locked to your layout</span><span className="hero-guide absolute -left-px top-6 bottom-6" /><span className="hero-guide absolute -right-px top-6 bottom-6" /></div><div className="relative"><HeroStage /></div></div>
+          <div className="mt-14 md:mt-16"><HeroStage /></div>
         </div>
       </section>
 
@@ -75,22 +71,22 @@ function Landing() {
           <p className="eyebrow">What you get</p>
           <h2 className="mt-2 max-w-xl font-display text-3xl md:text-4xl">Client onboarding for website content, built for Webflow and Framer</h2>
           <Reveal><div className="stagger mt-12 grid overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2" style={{ gap: 1 }}>
-            <Feature n="01" t="Per-page templates" d="Templates for a business site, landing page, online store and rebrand. Each page lists the text and files you need.">
+            <Feature t="Per-page templates" d="Templates for a business site, landing page, online store and rebrand. Each page lists the text and files you need.">
               <div className="space-y-1.5 font-mono text-[11px]">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
             </Feature>
-            <Feature n="02" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later.">
+            <Feature t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later.">
               <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 font-mono text-[10px] text-seal">● Saved</p></div>
             </Feature>
-            <Feature n="03" t="Field-by-field review" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
+            <Feature t="Field-by-field review" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
               <LockToggle />
             </Feature>
-            <Feature n="04" t="Exports for your site builder" d="A ZIP with a folder per page, a CSV for the Webflow CMS and a JSON file for Framer. Images are converted to WebP.">
+            <Feature t="Exports for your site builder" d="A ZIP with a folder per page, a CSV for the Webflow CMS and a JSON file for Framer. Images are converted to WebP.">
               <ExportPeek />
             </Feature>
-            <Feature n="05" t="Smaller images" d="Images your client uploads are converted to WebP. You can try it here with one of your photos.">
+            <Feature t="Smaller images" d="Images your client uploads are converted to WebP. You can try it here with one of your photos.">
               <WebpTry />
             </Feature>
-            <Feature n="06" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
+            <Feature t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
               <ReminderTimeline />
             </Feature>
           </div></Reveal>
@@ -112,7 +108,7 @@ function Landing() {
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-4xl px-6 py-24">
         <div className="text-center">
-          <p className="eyebrow">Pricing</p><h2 className="mt-2 font-display text-4xl md:text-5xl">Pricing</h2>
+          <h2 className="font-display text-4xl md:text-5xl">Pricing</h2>
           <div className="relative mt-6 inline-grid grid-cols-2 rounded-md border border-border bg-muted p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
@@ -124,10 +120,10 @@ function Landing() {
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className={"rounded-lg border bg-card p-8 shadow-card " + (k === "agency" ? "border-primary shadow-float" : "border-border")}>
+              <div key={k} className={"rounded-lg border bg-card p-8 shadow-card " + (k === "agency" ? "border-foreground/70" : "border-border")}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-medium">{p.name}</h3>
-                  {k === "agency" && <span className="rounded-md bg-accent px-2 py-0.5 text-xs text-accent-foreground">Recommended</span>}
+                  {k === "agency" && <span className="text-xs text-muted-foreground">For teams</span>}
                 </div>
                 <p className="mt-4"><span className="font-display text-5xl">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
@@ -148,12 +144,12 @@ function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="flex flex-col items-center justify-between gap-6 rounded-lg bg-primary px-8 py-12 shadow-float text-primary-foreground md:flex-row">
-          <div>
-            <h2 className="font-display text-3xl md:text-4xl">Use Lockcopy for your next client's website.</h2>
-            <p className="mt-2 text-sm opacity-80">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
+        <div className="grid gap-6 border-t border-foreground pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <h2 className="max-w-2xl font-display text-3xl md:text-[2.75rem] md:leading-[1.05]">Use Lockcopy for your next client's website.</h2>
+            <p className="mt-3 text-sm text-muted-foreground">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           </div>
-          <Link to="/login" search={{ mode: "signup" }} className="press shrink-0 rounded-md bg-background px-6 py-3 text-sm font-semibold text-foreground hover:opacity-90">Start your free trial</Link>
+          <Link to="/login" search={{ mode: "signup" }} className="press w-fit shrink-0 rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
         </div>
       </section>
 
@@ -162,10 +158,10 @@ function Landing() {
   );
 }
 
-function Feature({ n, t, d, children }: { n: string; t: string; d: string; children: React.ReactNode }) {
+function Feature({ t, d, children }: { t: string; d: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-6 bg-card p-8 transition-colors hover:bg-background">
-      <div><span className="font-mono text-[11px] text-muted-foreground">{n}</span><h3 className="mt-2 text-lg font-bold tracking-tight">{t}</h3><p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{d}</p></div>
+      <div><h3 className="text-lg font-bold tracking-tight">{t}</h3><p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{d}</p></div>
       <div className="mt-auto">{children}</div>
     </div>
   );

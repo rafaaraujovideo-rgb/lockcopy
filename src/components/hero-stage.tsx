@@ -30,26 +30,23 @@ export function HeroStage() {
   const review = (id: string, s: St) => setSt((x) => ({ ...x, [id]: s }));
   return (
     <div>
-      <div className="relative mx-auto mb-5 grid w-fit grid-cols-2 rounded-md border border-border bg-muted p-1 text-xs">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div className="relative grid w-fit grid-cols-2 rounded-md border border-border bg-muted p-1 text-xs">
         <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: v === "studio" ? "translateX(100%)" : "none" }} />
         {(["client", "studio"] as const).map((k) => (
           <button key={k} type="button" onClick={() => setV(k)} className={"relative rounded px-3.5 py-1.5 font-medium transition-colors duration-300 " + (v === k ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{k === "client" ? "1 · Your client fills it in" : "2 · Your studio approves"}</button>
         ))}
-      </div>
-      <div className="relative mx-auto max-w-3xl">
-        <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[1.25rem] bg-seal/10 blur-2xl" />
-        <div className="overflow-hidden rounded-xl border border-border bg-card text-left shadow-window specular">
-          <div className="flex items-center gap-3 border-b border-border px-3 py-2.5">
-            <div className="flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-border" />)}</div>
-            <div className="mx-auto flex min-w-0 items-center gap-1.5 truncate rounded-md bg-muted px-3 py-1 font-mono text-[10px] text-muted-foreground"><Lock className="h-2.5 w-2.5 shrink-0" />{v === "client" ? LINK : "lockcopy.com/app/requests/5c1d8e3b-a274-4f09-9b6e-e8f2a0c47d15"}</div>
-            <span className="w-10" />
+      </div><p className="text-xs text-muted-foreground">Sample request. Type an answer, add a photo, then approve it as the studio.</p></div>
+      <div>
+        <div className="overflow-hidden rounded-lg border border-foreground/15 bg-card text-left shadow-card">
+          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border bg-muted/60 px-4 py-2 text-xs">
+            <span className="min-w-0 truncate font-medium">{v === "client" ? "Bloom Bakery · client view" : "Norte Studio · review"}</span>
+            <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground"><Lock aria-hidden className="h-3 w-3" />{v === "client" ? "Private link, no login" : "Signed in"}</span>
           </div>
           <div key={v} className="animate-lc-in">
             {v === "client" ? <Client fields={fields} st={st} set={set} onSend={() => setV("studio")} /> : <Studio fields={fields} st={st} review={review} />}
           </div>
         </div>
       </div>
-      <p className="mt-4 text-center font-mono text-[11px] text-muted-foreground">Try it: type an answer, add a photo, then approve it as the studio.</p>
     </div>
   );
 }

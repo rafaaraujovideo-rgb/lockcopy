@@ -9,14 +9,14 @@ const nav = [
   { label: "Pricing", hash: "pricing" },
 ] as const;
 
-const navLink = "rounded-md px-3 py-1.5 transition-colors hover:bg-card hover:text-foreground";
+const navLink = "px-3 py-1.5 transition-colors hover:text-foreground";
 const active = { className: "text-foreground font-medium" };
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         <Link to="/" aria-label="Lockcopy home"><Logo className="text-lg" /></Link>
         <nav className="hidden items-center gap-1 text-sm text-muted-foreground md:flex">
           {nav.map((n) => <Link key={n.hash} to="/" hash={n.hash} className={navLink}>{n.label}</Link>)}
@@ -24,8 +24,8 @@ export function SiteHeader() {
           <Link to="/compare/content-snare" className={navLink} activeProps={active}>Compare</Link>
         </nav>
         <div className="hidden items-center gap-2 text-sm md:flex">
-          <Link to="/login" className="rounded-md px-4 py-2 text-muted-foreground hover:text-foreground">Sign in</Link>
-          <Link to="/login" search={{ mode: "signup" }} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Try for free</Link>
+          <Link to="/login" className="px-3 py-1.5 text-muted-foreground hover:text-foreground">Sign in</Link>
+          <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-3.5 py-1.5 font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Try for free</Link>
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-lg p-2 md:hidden">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -53,36 +53,33 @@ const fl = "transition-colors hover:text-foreground";
 export function SiteFooter() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-5">
-        <div className="md:col-span-2">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 md:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
+        <div className="min-w-0">
           <Logo className="text-lg" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">Collect, approve and lock client content. Built for web freelancers and agencies.</p>
-          <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start 14-day trial</Link>
+          <a href="mailto:support@lockcopy.com" className="mt-5 inline-block text-sm font-medium underline decoration-border underline-offset-[6px] transition-colors hover:decoration-foreground">support@lockcopy.com</a>
         </div>
-        <FooterCol title="Product">
-          {nav.map((n) => <li key={n.hash}><Link to="/" hash={n.hash} className={fl}>{n.label}</Link></li>)}
-          <li><Link to="/login" className={fl}>Sign in</Link></li>
-        </FooterCol>
-        <FooterCol title="Resources">
-          <li><Link to="/templates" className={fl}>Free templates</Link></li>
-          <li><Link to="/guides/collect-website-content" className={fl}>How to collect client content</Link></li>
-          <li><Link to="/compare/content-snare" className={fl}>Lockcopy vs Content Snare</Link></li>
-          <li><Link to="/compare/file-request-pro" className={fl}>Lockcopy vs File Request Pro</Link></li>
-          <li><Link to="/compare/google-docs" className={fl}>Google Docs alternative</Link></li>
-          <li><a href="mailto:support@lockcopy.com" className={fl}>Contact support</a></li>
-        </FooterCol>
-        <FooterCol title="Legal">
-          <li><Link to="/privacy" className={fl}>Privacy</Link></li>
-          <li><Link to="/terms" className={fl}>Terms</Link></li>
-          <li><Link to="/dpa" className={fl}>Data processing</Link></li>
-        </FooterCol>
-      </div>
-      <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Lockcopy. All rights reserved.</span>
-          <span>Secure payments by Stripe</span>
+        <div className="grid gap-10 sm:grid-cols-3">
+          <FooterCol title="Product">
+            {nav.map((n) => <li key={n.hash}><Link to="/" hash={n.hash} className={fl}>{n.label}</Link></li>)}
+            <li><Link to="/login" className={fl}>Sign in</Link></li>
+            <li><Link to="/login" search={{ mode: "signup" }} className={fl}>Start 14-day trial</Link></li>
+          </FooterCol>
+          <FooterCol title="Resources">
+            <li><Link to="/templates" className={fl}>Free templates</Link></li>
+            <li><Link to="/guides/collect-website-content" className={fl}>How to collect client content</Link></li>
+            <li><Link to="/compare/content-snare" className={fl}>Lockcopy vs Content Snare</Link></li>
+            <li><Link to="/compare/file-request-pro" className={fl}>Lockcopy vs File Request Pro</Link></li>
+            <li><Link to="/compare/google-docs" className={fl}>Google Docs alternative</Link></li>
+          </FooterCol>
+          <FooterCol title="Legal">
+            <li><Link to="/privacy" className={fl}>Privacy</Link></li>
+            <li><Link to="/terms" className={fl}>Terms</Link></li>
+            <li><Link to="/dpa" className={fl}>Data processing</Link></li>
+          </FooterCol>
         </div>
       </div>
+      <div className="mx-auto max-w-6xl px-6"><div className="border-t border-border py-6 text-xs text-muted-foreground">© {new Date().getFullYear()} Lockcopy</div></div>
     </footer>
   );
 }
@@ -90,7 +87,7 @@ export function SiteFooter() {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground">{title}</h4>
+      <h4 className="text-sm font-semibold text-foreground">{title}</h4>
       <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">{children}</ul>
     </div>
   );

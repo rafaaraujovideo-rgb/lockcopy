@@ -223,7 +223,7 @@
 body { font-family: var(--font-sans); background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "cv11"; }
 .font-display { font-weight: 700; letter-spacing: -0.035em; }
 ::selection { background: var(--accent); color: var(--accent-foreground); }
-@utility eyebrow { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+@utility eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.005em; color: var(--seal); }
 @utility bg-grid {
   background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 48px 48px;
