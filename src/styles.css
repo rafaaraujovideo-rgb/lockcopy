@@ -270,4 +270,4 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
 @utility window-chrome { background: linear-gradient(180deg, var(--card), color-mix(in oklch, var(--muted) 45%, var(--card))); }
 @utility tab-active { background: var(--card); box-shadow: inset 0 0 0 1px oklch(0.2 0.018 260 / 8%), 0 1px 1px oklch(0.2 0.018 260 / 6%); }
 @utility file-chip { display: inline-grid; place-items: center; min-width: 2.5rem; height: 1.5rem; border-radius: 0.3rem; font-size: 0.6875rem; font-weight: 650; letter-spacing: 0.02em; color: var(--ink-soft); background: color-mix(in oklch, var(--muted) 80%, var(--border)); box-shadow: inset 0 -1px 0 oklch(0.2 0.018 260 / 10%); }
-@utility cell-lead { background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 5%, var(--card)), var(--card) 60%); box-shadow: inset 0 3px 0 var(--primary); }
+@utility cell-lead { background: color-mix(in oklch, var(--primary) 4%, var(--card)); }
