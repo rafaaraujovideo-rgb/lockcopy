@@ -49,7 +49,7 @@ function Landing() {
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <div className="mt-12 md:mt-16 lg:-mr-[max(0px,calc((100vw-72rem)/2+6rem))]">
+          <div className="mt-12 md:mt-16">
             <HeroPortal />
           </div>
         </div>
@@ -114,23 +114,30 @@ function Landing() {
             const p = PLANS[k];
             return (
               <div key={k} className={"cell relative flex flex-col p-8 " + (k === "agency" ? "cell-lead" : "")}>
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex min-h-7 items-center justify-between gap-4">
                   <h3 className="text-section">{p.name}</h3>
-                  <span className={"text-meta" + (k === "agency" ? " font-medium text-primary" : "")}>{k === "agency" ? "Included in your trial" : "For freelancers"}</span>
+                  {k === "agency" ? <span className="text-meta rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
                                 <p className="mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
-                <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
+                <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
-                    <div key={l}><dt className="text-meta">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
+                    <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
                   ))}
                 </dl>
                 <Link to="/login" search={{ mode: "signup" }} className={"mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link>
               </div>
             );
           })}
+          <div className="cell flex flex-col gap-4 bg-muted/50 p-6 md:col-span-2 md:flex-row md:items-center md:gap-6 md:px-8">
+            <p className="shrink-0 text-sm font-semibold">Both plans include</p>
+            <ul className="flex flex-wrap gap-2 text-sm">
+              {["Field-by-field approval and lock", "Automatic WebP conversion", "Webflow CSV", "Framer JSON", "ZIP export", "Your logo and color"].map((x) => (
+                <li key={x} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-ink-soft"><Check className="size-3.5 shrink-0 text-primary" aria-hidden />{x}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <p className="text-body mt-8 max-w-3xl text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
         <p className="text-meta mt-4 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
@@ -188,7 +195,7 @@ function Tile({ v, className, big }: { v: Value; className?: string; big?: boole
 
 function HeroPortal() {
   return (
-    <div aria-hidden className="window-stage lg:w-[80rem] lg:max-w-none">
+    <div aria-hidden className="window-stage">
       <div className="surface-sheet overflow-hidden rounded-t-2xl border border-b-0 border-border">
         <div className="window-chrome grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
