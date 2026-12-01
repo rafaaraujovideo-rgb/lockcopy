@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Download, Check, Lock, MessageSquare } from "lucide-react";
-import portalShot from "@/assets/client_portal_halden.webp.asset.json";
+import coverShot from "@/assets/studio_interior.jpg.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
 
@@ -190,37 +190,39 @@ function Tile({ v, className, big }: { v: Value; className?: string; big?: boole
 
 function HeroPortal() {
   return (
-    <div aria-hidden className="bezel -mb-px rounded-t-2xl p-2 pb-0 md:p-3 md:pb-0">
-      <div className="overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)]">
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-6">
-          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">N</span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">Halden Architects website</p>
-            <p className="text-meta truncate">Northfold Studio · sample request</p>
+    <div aria-hidden className="relative mx-auto max-w-5xl">
+      <div className="surface-sheet overflow-hidden rounded-t-2xl border border-b-0 border-border">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">N</span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">Halden Architects website</p>
+              <p className="text-meta truncate">Northfold Studio · sample request</p>
+            </div>
           </div>
-          <div className="ml-auto hidden items-center gap-3 sm:flex">
-            <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted"><div className="h-full w-2/3 rounded-full bg-seal" /></div>
-            <span className="text-meta tabular-nums">67%</span>
+          <div className="flex items-center gap-3">
+            <span className="text-meta hidden tabular-nums sm:inline">8 of 12 fields</span>
+            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted md:w-28"><div className="h-full w-2/3 rounded-full bg-seal" /></div>
           </div>
         </div>
-        <div className="grid md:grid-cols-[13rem_minmax(0,1fr)]">
-          <nav className="hidden border-r border-border p-3 md:block">
-            {[["Home", "2 left"], ["Studio", "Done"], ["Contact", "Done"]].map(([n, st], i) => (
-              <div key={n} className={`flex items-center justify-between rounded-md px-3 py-2 text-sm ${i === 0 ? "bg-muted font-medium" : "text-ink-soft"}`}>
-                <span>{n}</span><span className={`text-meta ${st === "Done" ? "text-accent-foreground" : ""}`}>{st}</span>
-              </div>
-            ))}
-          </nav>
-          <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
+        <div className="flex gap-6 border-b border-border px-5 text-sm md:px-8">
+          {[["Home", "2 left"], ["Studio", "Done"], ["Contact", "Done"]].map(([n, st], i) => (
+            <span key={n} className={"-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 py-3 " + (i === 0 ? "border-foreground font-medium" : "border-transparent text-ink-soft")}>
+              {n}<span className={"text-meta " + (st === "Done" ? "text-seal" : "")}>{st}</span>
+            </span>
+          ))}
+        </div>
+        <div className="grid gap-8 px-5 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-10 md:px-8 md:py-8">
+          <div className="grid content-start gap-6">
             <HeadlineField />
             <div className="min-w-0">
-              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />58 / 100 · Locked</p></div>
+              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-seal"><Lock className="size-3" aria-hidden />58 / 100 · Approved</p></div>
               <div className="mt-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-sm text-ink-soft">Homes and studios designed around light, timber and stone.</div>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Cover photo</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />WebP · 380 KB</p></div>
-              <img src={portalShot.url} alt="" width={2200} height={1240} decoding="async" fetchPriority="high" className="mt-2 block aspect-[16/7] w-full rounded-md border border-border object-cover object-right" />
-            </div>
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Cover photo</p><p className="text-meta tabular-nums">4.2 MB JPG → 380 KB WebP</p></div>
+            <img src={coverShot.url} alt="" decoding="async" fetchPriority="high" className="mt-2 block aspect-[4/3] w-full rounded-md border border-border object-cover" />
           </div>
         </div>
       </div>
@@ -368,7 +370,7 @@ function HeadlineField() {
   const over = len > LIMIT;
   const keep = Math.min(len, LIMIT);
   return (
-    <div ref={ref} className="md:col-span-2">
+    <div ref={ref} className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">Hero headline</p>
         <p className={"text-meta inline-flex items-center gap-1 tabular-nums transition-colors " + (over ? "text-destructive" : "text-seal")}>
