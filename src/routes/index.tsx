@@ -39,17 +39,17 @@ function Landing() {
 
       <section className="hero-wash overflow-hidden border-b border-border">
         <div className="mx-auto max-w-6xl px-6 pt-14 md:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="max-w-3xl">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
-            <h1 className="text-display mx-auto mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Send one private link with a checklist per page and limits that match your layout, approve each answer, and export to Webflow, Framer or a ZIP.</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <h1 className="text-display mt-4 max-w-[18ch]">{HEADLINE}</h1>
+            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Send one private link with a checklist per page and limits that match your layout, approve each answer, and export to Webflow, Framer or a ZIP.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <div className="mt-12 md:mt-16">
+          <div className="mt-12 md:mt-16 lg:-mr-[max(0px,calc((100vw-72rem)/2+6rem))]">
             <HeroPortal />
           </div>
         </div>
@@ -68,10 +68,7 @@ function Landing() {
 
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
-            <h2 className="text-title max-w-[18ch]">Stop chasing website content by email</h2>
-            <p className="text-body max-w-md text-ink-soft md:justify-self-end">Your client sees what's missing, gets reminded before the deadline, and sends everything in the size your design expects.</p>
-          </div>
+          <h2 className="text-title max-w-[32ch]">Stop chasing website content by email. <span className="text-muted-foreground">Your client sees what's missing, gets reminded before the deadline, and sends copy sized for your design.</span></h2>
           <div className="sheet-grid mt-12 grid md:grid-cols-12">
             <Tile v={VALUE[1]!} className="md:col-span-12" big />
             <Tile v={VALUE[0]!} className="md:col-span-6" />
@@ -103,8 +100,7 @@ function Landing() {
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
         <div className="max-w-2xl">
-          <h2 className="text-display">Simple pricing</h2>
-          <p className="text-body mt-3 text-ink-soft">Two plans. Same features, different team size.</p>
+          <h2 className="text-title">Two plans. <span className="text-muted-foreground">Same features, different team size.</span></h2>
           <div className="segmented relative mt-6 inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
@@ -140,7 +136,7 @@ function Landing() {
 
       <section id="faq" className="scroll-mt-16 border-t border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <h2 className="text-display">Questions before you sign up</h2>
+          <h2 className="text-title">Questions before you sign up</h2>
           <div className="mt-10 max-w-3xl"><Faq /></div>
         </div>
       </section>
@@ -172,25 +168,27 @@ type Value = (typeof VALUE)[number];
 function Tile({ v, className, big }: { v: Value; className?: string; big?: boolean }) {
   const { k, t, d, pts, Snip } = v;
   return (
-    <article className={"cell grid min-w-0 gap-6 p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
-      <div className="min-w-0">
+    <article className={"cell grid min-w-0 gap-6 p-5 sm:p-8 " + (big ? "md:gap-10 md:p-12 " : "content-between ") + (className ?? "")}>
+      <div className={"min-w-0 " + (big ? "md:grid md:grid-cols-2 md:items-end md:gap-12" : "")}>
+        <div className="min-w-0">
         <p className="text-meta font-semibold text-primary">{k}</p>
         <h3 className={(big ? "text-title" : "text-section") + " mt-2"}>{t}</h3>
         <p className="text-body mt-3 max-w-md text-ink-soft">{d}</p>
+        </div>
         {big && (
-          <ul className="mt-5 space-y-2 text-sm">
+          <ul className="mt-5 space-y-2 text-sm md:mt-0">
             {pts.map((x) => <li key={x} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
           </ul>
         )}
       </div>
-      <div className="min-w-0"><Snip /></div>
+      <div className={"min-w-0 " + (big ? "snippet-canvas rounded-lg p-4 sm:p-8 md:p-12" : "")}><div className={big ? "mx-auto max-w-2xl" : ""}><Snip /></div></div>
     </article>
   );
 }
 
 function HeroPortal() {
   return (
-    <div aria-hidden className="window-stage mx-auto max-w-5xl">
+    <div aria-hidden className="window-stage lg:w-[80rem] lg:max-w-none">
       <div className="surface-sheet overflow-hidden rounded-t-2xl border border-b-0 border-border">
         <div className="window-chrome grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
@@ -205,9 +203,9 @@ function HeroPortal() {
             <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted md:w-28"><div className="h-full w-2/3 rounded-full bg-seal" /></div>
           </div>
         </div>
-        <div className="flex gap-1 border-b border-border bg-muted/40 px-3 py-1.5 text-sm md:px-6">
+        <div className="flex gap-0.5 border-b border-border bg-muted/40 px-2 py-1.5 text-sm sm:gap-1 md:px-6">
           {[["Home", "2 left"], ["Studio", "Done"], ["Contact", "Done"]].map(([n, st], i) => (
-            <span key={n} className={"flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 " + (i === 0 ? "tab-active font-medium" : "text-ink-soft")}>
+            <span key={n} className={"flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 sm:gap-2 sm:px-3 " + (i === 0 ? "tab-active font-medium" : "text-ink-soft")}>
               {n}<span className={"text-meta " + (st === "Done" ? "text-seal" : "")}>{st}</span>
             </span>
           ))}
