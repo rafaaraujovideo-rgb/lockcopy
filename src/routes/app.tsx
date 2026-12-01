@@ -71,7 +71,7 @@ function AppLayout() {
       <div className="flex min-h-screen w-full">
         <AppSidebar onFeedback={() => setFeedbackOpen(true)} onAccount={() => setAccountOpen(true)} />
         <SidebarInset className="bg-background">
-          <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md">
+          <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b border-border bg-background px-3">
             <SidebarTrigger aria-label="Toggle sidebar" title="Toggle sidebar (⌘B / Ctrl+B)" />
             <Crumb />
             <div className="ml-auto"><CommandMenu onFeedback={() => setFeedbackOpen(true)} /></div>
@@ -183,11 +183,11 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="font-mono text-[10.5px] uppercase tracking-wider">Work</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground">Work</SidebarGroupLabel>
           <SidebarGroupContent><SidebarMenu>{work.map(item)}</SidebarMenu></SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel className="font-mono text-[10.5px] uppercase tracking-wider">Agency</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground">Agency</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {workspace.map(item)}

@@ -118,7 +118,7 @@ function Portal() {
 
   return (
     <div className="min-h-screen" style={brandStyle}>
-      <header className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-border bg-card">
         <div className="mx-auto max-w-3xl px-5 py-3">
           <div className="flex items-center gap-2">{logo && <img src={logo} alt={p.request.agency_name} className="h-6 max-w-[120px] object-contain" />}<p className="text-xs text-muted-foreground">{p.request.agency_name} · for {p.request.client_name} · due {fmtDate(p.request.due_date)}{daysLeft(p.request.due_date)}</p></div>
           <div className="mt-1 flex items-center gap-3">
