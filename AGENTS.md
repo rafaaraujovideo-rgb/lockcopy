@@ -65,4 +65,4 @@ use the editor.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
 - The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
 - Landing: joined `sheet-grid` panels, flat snippets, sage only for approved, one on-view headline trim (static if reduced motion) — avoids AI-default patterns.
-- Display and title type use medium weight (≈560) with two-tone continuation sentences in muted grey — benchmarked against Linear\/Attio; heavy bold everywhere read as AI-default.
+- Titles: medium weight, two-tone grey continuations — heavy bold read as AI-default.
