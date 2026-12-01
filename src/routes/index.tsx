@@ -5,6 +5,7 @@ import type React from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Lock } from "lucide-react";
+import portalShot from "@/assets/client_portal_screen.webp.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { HeroStage } from "@/components/hero-stage";
 import { Reveal, ReminderTimeline } from "@/components/reveal";
@@ -90,6 +91,17 @@ function Landing() {
               <ReminderTimeline />
             </Feature>
           </div></Reveal>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <p className="eyebrow">The real product</p>
+          <h2 className="mt-2 max-w-xl font-display text-3xl md:text-4xl">What your client sees when they open the link</h2>
+          <p className="mt-3 max-w-xl text-sm text-muted-foreground">An unedited screenshot of the Lockcopy client portal, taken from a test request.</p>
+          <Reveal><figure className="mt-10 overflow-hidden rounded-lg border border-border bg-card shadow-card">
+            <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
+          </figure></Reveal>
         </div>
       </section>
 
