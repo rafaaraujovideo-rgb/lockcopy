@@ -1,4 +1,4 @@
-import { SiteShell } from "@/components/site-chrome";
+import { AuthShell } from "@/components/site-chrome";
 import { isPasswordPwned, PWNED_MESSAGE } from "@/lib/pwned";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -97,8 +97,8 @@ function SignIn() {
   };
 
   return (
-    <SiteShell>
-    <div className="grid lg:grid-cols-2 lg:min-h-[calc(100vh-4rem)]">
+    <AuthShell>
+    <div className="grid lg:grid-cols-2 lg:min-h-[calc(100vh-7.5rem)]">
       <aside className="ink-band relative hidden flex-col justify-center gap-10 overflow-hidden p-10 text-primary-foreground lg:flex xl:p-16">
         <div className="max-w-md">
           <p className="text-meta font-medium text-primary-foreground/70">For Webflow & Framer studios</p>
@@ -179,6 +179,6 @@ function SignIn() {
       </div>
       </div>
     </div>
-    </SiteShell>
+    </AuthShell>
   );
 }

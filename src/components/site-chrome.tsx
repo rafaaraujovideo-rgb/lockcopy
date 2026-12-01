@@ -103,3 +103,31 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+/**
+ * Chrome for authentication pages (sign in / create account). Someone who
+ * arrived here already decided to enter, so the marketing menu and the full
+ * footer only offer exits. Logo at the top, one quiet legal line at the bottom.
+ */
+export function AuthShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-border/60">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-6">
+          <Link to="/" aria-label="Lockcopy home"><Logo className="text-lg" /></Link>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t border-border/60">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-xs text-muted-foreground">
+          <span>© {new Date().getFullYear()} Lockcopy</span>
+          <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link to="/privacy" className={fl}>Privacy</Link>
+            <Link to="/terms" className={fl}>Terms</Link>
+            <Link to="/dpa" className={fl}>Data processing</Link>
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
