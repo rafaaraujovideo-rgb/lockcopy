@@ -4,7 +4,7 @@ import { useState } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Link2, Ruler, Download } from "lucide-react";
-import portalShot from "@/assets/client_portal_screen.webp.asset.json";
+import portalShot from "@/assets/client_portal_halden.webp.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
 
@@ -49,7 +49,7 @@ function Landing() {
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
           <figure className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)] md:mt-16">
-            <img src={portalShot.url} alt="Lockcopy client portal: a request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
+            <img src={portalShot.url} alt="Lockcopy client portal: an architecture studio website request with page tabs, an approved headline and a cover photo" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
           </figure>
         </div>
       </section>
