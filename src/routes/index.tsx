@@ -196,6 +196,10 @@ function HeroField() {
       <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
       <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
       <p className="text-meta mt-2">Too long for the layout. Shorten by 6 characters.</p>
+      <div className="mt-3 border-t border-border pt-3">
+        <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />58 / 100 · Locked</p></div>
+        <div className="mt-2 rounded-md border border-seal/40 bg-accent/50 px-3 py-2 text-sm text-foreground">Homes and studios designed around light, timber and stone.</div>
+      </div>
     </div>
   );
 }
