@@ -38,24 +38,19 @@ function Landing() {
       <SiteHeader />
 
       <section className="hero-wash overflow-hidden border-b border-border">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-14">
-          <div className="min-w-0">
+        <div className="mx-auto max-w-6xl px-6 pt-14 md:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
-            <h1 className="text-display mt-4 max-w-[15ch]">{HEADLINE}</h1>
-            <p className="text-body mt-6 max-w-md text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <h1 className="text-display mx-auto mt-4 max-w-[18ch]">{HEADLINE}</h1>
+            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <div className="relative min-w-0 lg:-mr-28">
-            <div className="bezel rounded-2xl p-2 md:p-3">
-              <figure className="overflow-hidden rounded-xl border border-border bg-card [box-shadow:var(--shadow-window)]">
-                <img src={portalShot.url} alt="Lockcopy client portal: an architecture studio website request with page tabs, an approved headline and a cover photo" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
-              </figure>
-            </div>
-            <HeroField />
+          <div className="mt-12 md:mt-16">
+            <HeroPortal />
           </div>
         </div>
       </section>
@@ -190,15 +185,45 @@ function Tile({ v, className, big }: { v: Value; className?: string; big?: boole
   );
 }
 
-function HeroField() {
+function HeroPortal() {
   return (
-    <div aria-hidden className="surface-sheet relative mx-auto -mt-6 w-[min(20rem,90%)] rounded-xl border border-border p-4 md:absolute md:-bottom-10 md:-left-8 md:mt-0 md:w-80">
-      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
-      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
-      <p className="text-meta mt-2">Too long for the layout. Shorten by 6 characters.</p>
-      <div className="mt-3 border-t border-border pt-3">
-        <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />58 / 100 · Locked</p></div>
-        <div className="mt-2 rounded-md border border-seal/40 bg-accent/50 px-3 py-2 text-sm text-foreground">Homes and studios designed around light, timber and stone.</div>
+    <div aria-hidden className="bezel -mb-px rounded-t-2xl p-2 pb-0 md:p-3 md:pb-0">
+      <div className="overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)]">
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3 md:px-6">
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">N</span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">Halden Architects website</p>
+            <p className="text-meta truncate">Northfold Studio · sample request</p>
+          </div>
+          <div className="ml-auto hidden items-center gap-3 sm:flex">
+            <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted"><div className="h-full w-2/3 rounded-full bg-seal" /></div>
+            <span className="text-meta tabular-nums">67%</span>
+          </div>
+        </div>
+        <div className="grid md:grid-cols-[13rem_minmax(0,1fr)]">
+          <nav className="hidden border-r border-border p-3 md:block">
+            {[["Home", "2 left"], ["Studio", "Done"], ["Contact", "Done"]].map(([n, st], i) => (
+              <div key={n} className={`flex items-center justify-between rounded-md px-3 py-2 text-sm ${i === 0 ? "bg-muted font-medium" : "text-ink-soft"}`}>
+                <span>{n}</span><span className={`text-meta ${st === "Done" ? "text-accent-foreground" : ""}`}>{st}</span>
+              </div>
+            ))}
+          </nav>
+          <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
+            <div className="md:col-span-2">
+              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40 · Too long</p></div>
+              <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
+              <p className="text-meta mt-1.5">Your designer set 40 characters for this line. Shorten by 6.</p>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />58 / 100 · Locked</p></div>
+              <div className="mt-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-sm text-ink-soft">Homes and studios designed around light, timber and stone.</div>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Cover photo</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />WebP · 380 KB</p></div>
+              <img src={portalShot.url} alt="" width={2200} height={1240} decoding="async" fetchPriority="high" className="mt-2 block aspect-[16/7] w-full rounded-md border border-border object-cover object-right" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
