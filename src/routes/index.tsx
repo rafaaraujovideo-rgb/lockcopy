@@ -142,7 +142,7 @@ function Landing() {
       </section>
 
       <section className="hero-wash border-t border-border">
-        <div className="mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
+        <div className="cell bg-transparent! mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
           <h2 className="text-title">Use Lockcopy for your next client's website.</h2>
           <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -168,7 +168,7 @@ type Value = (typeof VALUE)[number];
 function Tile({ v, className, big }: { v: Value; className?: string; big?: boolean }) {
   const { k, t, d, pts, Snip } = v;
   return (
-    <article className={"cell grid min-w-0 gap-6 p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
+    <article style={{ ["--fit" as string]: big ? "62%" : "38%" }} className={"cell grid min-w-0 gap-6 p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
       <div className="min-w-0">
         <p className="text-meta font-semibold text-primary">{k}</p>
         <h3 className={(big ? "text-title" : "text-section") + " mt-2"}>{t}</h3>

@@ -264,5 +264,9 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
 @utility bezel { background: color-mix(in oklch, var(--muted) 70%, var(--background)); box-shadow: inset 0 0 0 1px oklch(0.2 0.018 260 / 8%), inset 0 1px 0 oklch(1 0 0 / 70%); }
 /* Joined sheet: cells share 1px hairlines inside one framed panel instead of floating rounded cards. */
 @utility sheet-grid { gap: 1px; background: var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 0 0 1px var(--border), var(--shadow-window); }
-@utility cell { background: var(--card); }
-@utility cell-lead { background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 5%, var(--card)), var(--card) 60%); box-shadow: inset 0 3px 0 var(--primary); }
+@utility cell { position: relative; background: var(--card);
+  /* Signature "limit line": a sage fill that stops at the fit point, with a tick — the product's core idea used as the brand mark. */
+  &::before { content: ""; position: absolute; top: 0; left: 0; height: 2px; width: var(--fit, 38%); background: var(--seal); }
+  &::after { content: ""; position: absolute; top: 0; left: var(--fit, 38%); width: 1px; height: 10px; background: var(--seal); }
+}
+@utility cell-lead { background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 5%, var(--card)), var(--card) 60%); --fit: 100%; }
