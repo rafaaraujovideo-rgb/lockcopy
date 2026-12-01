@@ -116,27 +116,27 @@
 /* Lockcopy: editorial tool — warm paper, ink, sage seal, hairline structure */
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.972 0.009 82);
+  --background: oklch(0.987 0.003 95);
   --foreground: oklch(0.2 0.018 260);
-  --card: oklch(0.998 0.002 85);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.018 260);
-  --popover: oklch(0.997 0.002 85);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.018 260);
-  --primary: oklch(0.24 0.035 260);
+  --primary: oklch(0.23 0.05 262);
   --primary-foreground: oklch(0.985 0.004 85);
-  --secondary: oklch(0.955 0.007 85);
+  --secondary: oklch(0.965 0.004 95);
   --secondary-foreground: oklch(0.2 0.018 260);
-  --muted: oklch(0.948 0.01 82);
-  --muted-foreground: oklch(0.5 0.014 260);
-  --accent: oklch(0.93 0.042 155);
-  --accent-foreground: oklch(0.38 0.075 155);
+  --muted: oklch(0.962 0.004 95);
+  --muted-foreground: oklch(0.5 0.018 262);
+  --accent: oklch(0.95 0.05 162);
+  --accent-foreground: oklch(0.42 0.1 162);
   --destructive: oklch(0.56 0.16 30);
-  --border: oklch(0.885 0.011 82);
-  --input: oklch(0.88 0.008 85);
+  --border: oklch(0.91 0.005 95);
+  --input: oklch(0.89 0.006 95);
   --ring: oklch(0.55 0.07 258);
   --warn: oklch(0.95 0.045 82);
   --warn-foreground: oklch(0.44 0.085 70);
-  --seal: oklch(0.5 0.095 155);
+  --seal: oklch(0.55 0.12 162);
   --over: oklch(0.58 0.16 42);
   --ink-soft: oklch(0.3 0.03 260);
   --shadow-card: 0 0 0 1px oklch(0.2 0.018 260 / 3%), 0 1px 2px oklch(0.2 0.018 260 / 5%);
@@ -145,13 +145,13 @@
   --shadow-btn: inset 0 1px 0 oklch(1 0 0 / 16%), inset 0 -1px 0 oklch(0 0 0 / 22%), 0 0 0 1px oklch(0.2 0.035 260), 0 1px 2px oklch(0.2 0.018 260 / 28%);
   --shadow-quiet: inset 0 1px 0 oklch(1 0 0 / 90%), 0 0 0 1px oklch(0.2 0.018 260 / 12%), 0 1px 1px oklch(0.2 0.018 260 / 6%);
   --shadow-field: inset 0 1px 1px oklch(0.2 0.018 260 / 5%);
-  --sidebar: oklch(0.968 0.006 85);
+  --sidebar: oklch(0.975 0.003 95);
   --sidebar-foreground: oklch(0.3 0.02 260);
-  --sidebar-primary: oklch(0.24 0.035 260);
+  --sidebar-primary: oklch(0.23 0.05 262);
   --sidebar-primary-foreground: oklch(0.985 0.004 85);
-  --sidebar-accent: oklch(0.997 0.002 85);
+  --sidebar-accent: oklch(1 0 0);
   --sidebar-accent-foreground: oklch(0.2 0.018 260);
-  --sidebar-border: oklch(0.9 0.008 85);
+  --sidebar-border: oklch(0.91 0.005 95);
   --sidebar-ring: oklch(0.55 0.07 258);
 }
 @theme inline {
@@ -258,7 +258,7 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
 @utility surface-sheet { background: var(--card); box-shadow: var(--shadow-window); }
 
 /* Landing finish: soft top wash, inked band depth, tinted canvas for product snippets */
-@utility hero-wash { background: radial-gradient(60rem 28rem at 50% -6rem, color-mix(in oklch, var(--primary) 9%, transparent), transparent 70%); }
+@utility hero-wash { background: radial-gradient(40rem 22rem at 20% -6rem, color-mix(in oklch, var(--seal) 10%, transparent), transparent 70%), radial-gradient(48rem 26rem at 80% -8rem, color-mix(in oklch, var(--primary) 8%, transparent), transparent 70%); }
 @utility ink-band { background: radial-gradient(48rem 24rem at 50% 0%, color-mix(in oklch, var(--primary-foreground) 9%, transparent), transparent 70%), var(--primary); }
 @utility snippet-canvas { background: linear-gradient(160deg, color-mix(in oklch, var(--muted) 85%, var(--background)), color-mix(in oklch, var(--accent) 55%, var(--background))); box-shadow: inset 0 0 0 1px oklch(0.2 0.018 260 / 6%); }
 @utility bezel { background: color-mix(in oklch, var(--muted) 70%, var(--background)); box-shadow: inset 0 0 0 1px oklch(0.2 0.018 260 / 8%), inset 0 1px 0 oklch(1 0 0 / 70%); }
