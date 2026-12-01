@@ -188,8 +188,8 @@ function Landing() {
 }
 
 const VALUE = [
-  { k: "Collect", pts: ["Works on any phone", "Shows your logo and colors"], t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
-  { k: "Fit", pts: ["Live character count per field", "Photos resized to WebP"], t: "Limits that fit your layout", d: "Each field has the character limit your design allows, and images are converted to WebP before they reach you.", Snip: LimitSnip },
+  { k: "Collect", pts: ["Works on any phone", "See which project waits on what"], t: "One link, no client login", d: "Your client opens a private link and fills in each page, saving as they type. You see at a glance which projects wait on the client and which are ready to review.", Snip: LinkSnip },
+  { k: "Fit", pts: ["Live character count per field", "Photos resized to WebP"], t: "Your client knows how much to write", d: "Each field shows the limit your design allows, so clients write to fit the first time. No more guessing, no rewrites. Images are converted to WebP before they reach you.", Snip: LimitSnip },
   { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
 
@@ -280,15 +280,19 @@ function LinkSnip() {
           <Link to="/demo" className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Try it</Link>
         </div>
       </div>
-      <div aria-hidden className="mt-5 grid grid-cols-3 gap-2 text-sm">
-        {[["Home", "Done"], ["Studio", "Done"], ["Contact", "2 left"]].map(([pg, st]) => (
-          <div key={pg} className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
-            <p className="font-medium break-words">{pg}</p>
-            <p className={"text-meta truncate " + (st === "Done" ? "text-seal" : "text-foreground")}>{st}</p>
-          </div>
-        ))}
+      <div aria-hidden className="mt-6">
+        <p className="text-meta mb-2">Your requests · example</p>
+        <ul className="divide-y divide-border rounded-md border border-border bg-background text-sm">
+          {([["Halden Architects", "Due Dec 12", 8, 12, "Waiting on client"], ["Reed Dental Clinic", "Due Dec 9", 14, 14, "To review"], ["Marlow Bakery", "Due Nov 28", 20, 20, "Approved"]] as const).map(([c, due, d, t, st]) => (
+            <li key={c} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_6rem_7rem_8rem]">
+              <span className="min-w-0 truncate font-medium">{c}</span>
+              <span className="text-meta hidden tabular-nums sm:block">{due}</span>
+              <span className="hidden items-center gap-2 sm:flex"><span className="h-1.5 w-14 overflow-hidden rounded-full bg-muted"><span className={"block h-full rounded-full " + (st === "Approved" ? "bg-seal" : "bg-primary")} style={{ width: `${(d / t) * 100}%` }} /></span><span className="text-meta tabular-nums">{d}/{t}</span></span>
+              <span className={"text-meta justify-self-end whitespace-nowrap " + (st === "Approved" ? "text-seal" : st === "To review" ? "font-medium text-foreground" : "")}>{st}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p aria-hidden className="text-meta mt-4 inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Saved a few seconds ago</p>
     </Sheet>
   );
 }

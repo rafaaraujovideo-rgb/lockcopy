@@ -28,6 +28,7 @@ import { Route as AppNewRouteImport } from './routes/app/new'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppTeamRouteImport } from './routes/app/team'
 import { Route as CTokenRouteImport } from './routes/c/$token'
+import { Route as CompareBrieflassoRouteImport } from './routes/compare/brieflasso'
 import { Route as CompareContentSnareRouteImport } from './routes/compare/content-snare'
 import { Route as CompareFileRequestProRouteImport } from './routes/compare/file-request-pro'
 import { Route as CompareGoogleDocsRouteImport } from './routes/compare/google-docs'
@@ -135,6 +136,11 @@ const CTokenRoute = CTokenRouteImport.update({
   path: '/c/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareBrieflassoRoute = CompareBrieflassoRouteImport.update({
+  id: '/compare/brieflasso',
+  path: '/compare/brieflasso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareContentSnareRoute = CompareContentSnareRouteImport.update({
   id: '/compare/content-snare',
   path: '/compare/content-snare',
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/c/$token': typeof CTokenRoute
+  '/compare/brieflasso': typeof CompareBrieflassoRoute
   '/compare/content-snare': typeof CompareContentSnareRoute
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/c/$token': typeof CTokenRoute
+  '/compare/brieflasso': typeof CompareBrieflassoRoute
   '/compare/content-snare': typeof CompareContentSnareRoute
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
   '/c/$token': typeof CTokenRoute
+  '/compare/brieflasso': typeof CompareBrieflassoRoute
   '/compare/content-snare': typeof CompareContentSnareRoute
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/team'
     | '/c/$token'
+    | '/compare/brieflasso'
     | '/compare/content-snare'
     | '/compare/file-request-pro'
     | '/compare/google-docs'
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/team'
     | '/c/$token'
+    | '/compare/brieflasso'
     | '/compare/content-snare'
     | '/compare/file-request-pro'
     | '/compare/google-docs'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/team'
     | '/c/$token'
+    | '/compare/brieflasso'
     | '/compare/content-snare'
     | '/compare/file-request-pro'
     | '/compare/google-docs'
@@ -403,6 +415,7 @@ export interface RootRouteChildren {
   TemplatesRoute: typeof TemplatesRoute
   TermsRoute: typeof TermsRoute
   CTokenRoute: typeof CTokenRoute
+  CompareBrieflassoRoute: typeof CompareBrieflassoRoute
   CompareContentSnareRoute: typeof CompareContentSnareRoute
   CompareFileRequestProRoute: typeof CompareFileRequestProRoute
   CompareGoogleDocsRoute: typeof CompareGoogleDocsRoute
@@ -550,6 +563,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare/brieflasso': {
+      id: '/compare/brieflasso'
+      path: '/compare/brieflasso'
+      fullPath: '/compare/brieflasso'
+      preLoaderRoute: typeof CompareBrieflassoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare/content-snare': {
       id: '/compare/content-snare'
       path: '/compare/content-snare'
@@ -666,6 +686,7 @@ const rootRouteChildren: RootRouteChildren = {
   TemplatesRoute: TemplatesRoute,
   TermsRoute: TermsRoute,
   CTokenRoute: CTokenRoute,
+  CompareBrieflassoRoute: CompareBrieflassoRoute,
   CompareContentSnareRoute: CompareContentSnareRoute,
   CompareFileRequestProRoute: CompareFileRequestProRoute,
   CompareGoogleDocsRoute: CompareGoogleDocsRoute,

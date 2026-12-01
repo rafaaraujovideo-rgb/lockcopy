@@ -26,10 +26,10 @@ export const Route = createFileRoute("/compare/content-snare")({
 });
 
 const rows = (c: Currency): [string, string, string][] => [
-  ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Plans start at higher price points"],
+  ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Basic $35/month billed yearly or $42 monthly, for 20 active requests and 2 users"],
   ["Character limits", "Enforced: the client cannot type past the limit", "Not confirmed in our review"],
   ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not confirmed in our review"],
-  ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with reminders"],
+  ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with unlimited reminders"],
   ["Send to Webflow", "Creates CMS drafts directly via the Webflow API, or CSV", "Generic exports; Webflow via integration"],
   ["Export to Framer", "JSON ready to paste into Framer", "Not a focus of the product"],
   ["Organized ZIP", "Files grouped by page and field", "File download per request"],
@@ -83,7 +83,7 @@ function Comparar() {
           If you need a more mature product, with more generic integrations, more client languages and a larger support
           team, Content Snare is a solid, proven choice.
         </p>
-        <p className="text-xs">Comparison based on public information available in November 2026; confirm current prices and features on the respective sites.</p>
+        <p className="text-xs">Comparison based on public information available in December 2026 (Content Snare help center, plans and limits); confirm current prices and features on the respective sites.</p>
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
