@@ -115,7 +115,7 @@ function Landing() {
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0"><h2 className="text-title">Pricing</h2><p className="text-body mt-2 text-ink-soft">Two plans. Same features, different team size.</p></div>
-          <div className="relative inline-grid grid-cols-2 rounded-md border border-border bg-muted p-1 text-sm">
+          <div className="segmented relative inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
               <button key={b} onClick={() => setBilling(b)} className={"relative rounded px-4 py-1.5 font-medium transition-colors " + (billing === b ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{b === "month" ? "Monthly" : "Yearly"}</button>

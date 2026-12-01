@@ -119,12 +119,12 @@ function Portal() {
 
   return (
     <div className="min-h-screen" style={brandStyle}>
-      <header className="sticky top-0 z-10 border-b border-border bg-card">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto max-w-3xl px-6 py-3">
           <div className="flex items-center gap-2">{logo && <img src={logo} alt={p.request.agency_name} className="h-6 max-w-[120px] object-contain" />}<p className="text-meta truncate">{p.request.agency_name} · for {p.request.client_name} · due {fmtDate(p.request.due_date)}{daysLeft(p.request.due_date)}</p></div>
           <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
             <h1 className="truncate text-section">{p.request.title || `Website content for ${p.request.agency_name}`}</h1>
-            <div className="hidden h-1 flex-1 rounded-full bg-muted sm:block"><div className="h-1 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
+            <div className="segmented hidden h-1.5 flex-1 rounded-full sm:block"><div className="h-1.5 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
             <span className="text-meta tabular-nums text-foreground">{pct}% done</span>
           </div>
         </div>
@@ -146,13 +146,13 @@ function Portal() {
         </nav>
         </HScroll>
         {sec && (
-          <Card key={sec.id}>
+          <Card key={sec.id} className="rounded-xl border-0 p-6 [box-shadow:var(--shadow-window)] sm:p-8">
             <h2 className="text-title">{sec.title}</h2>
             {sec.description && <p className="mt-1 text-body text-muted-foreground">{sec.description}</p>}
             {(sec.fields ?? []).map((f) => <FieldInput key={f.id} token={token} field={f} sub={subs.get(f.id)} />)}
             {baseId && (
               <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-                <button disabled={repBusy} onClick={() => repeatAction(() => portalAddRepeat({ data: { token, sectionId: baseId } }), (ids) => { const fresh = qc.getQueryData<typeof p>(["portal", token]); const i = (fresh?.sections ?? []).findIndex((x) => x.id === ids[0]); if (i >= 0) { setTab(i); window.scrollTo(0, 0); } })} className="press rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50">{repBusy ? "Working…" : `+ Add another ${baseTitle}`}</button>
+                <button disabled={repBusy} onClick={() => repeatAction(() => portalAddRepeat({ data: { token, sectionId: baseId } }), (ids) => { const fresh = qc.getQueryData<typeof p>(["portal", token]); const i = (fresh?.sections ?? []).findIndex((x) => x.id === ids[0]); if (i >= 0) { setTab(i); window.scrollTo(0, 0); } })} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{repBusy ? "Working…" : `+ Add another ${baseTitle}`}</button>
                 {isCopy && <button disabled={repBusy} onClick={() => repeatAction(() => portalRemoveRepeat({ data: { token, sectionId: sec.id } }), () => setTab(Math.max(0, cur - 1)))} className="text-sm text-muted-foreground hover:underline disabled:opacity-50">Remove this page</button>}
                 {repError && <p className="w-full text-sm text-destructive">{repError}</p>}
               </div>
@@ -160,7 +160,7 @@ function Portal() {
           </Card>
         )}
         <div className="flex justify-between gap-3">
-          <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="press rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-40">← Previous</button>
+          <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
           {cur < p.sections.length - 1
             ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
             : <button

@@ -63,3 +63,4 @@ use the editor.
 - Pricing lists only what differs per plan and states shared features once; FAQ answers stay visible (no accordion) — design-guard bans the old checkmark list and accordion.
 - Brand art direction is "content has a measure": the landing hero is LayoutBench (src/components/layout-bench.tsx), a live website section that reacts to client copy; SpecLabel/Ruler annotations stay off the landing page — the user found them drafty and unappealing there.
 - The landing keeps one interactive demo (LayoutBench) and no extra gadget sections (no ROI calculator, fake email before/after, second simulator or defensive captions) — the user found the stacked widgets AI-generic; HeroStage stays only on comparison pages.
+- Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.

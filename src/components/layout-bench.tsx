@@ -85,10 +85,10 @@ export function LayoutBench() {
   const state = mode === "limits" ? measureState(text.length, LIMIT) : over ? "over" : "within";
 
   return (
-    <div className="overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-card">
+    <div className="surface-sheet overflow-hidden rounded-xl">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-muted/50 px-4 py-2.5">
         <p className="min-w-0 truncate text-xs"><span className="font-medium">Halden Architects</span><span className="text-muted-foreground"> · Home · Hero section</span></p>
-        <div role="group" aria-label="How the copy arrives" className="relative grid grid-cols-2 rounded-md border border-border bg-background p-0.5 text-xs">
+        <div role="group" aria-label="How the copy arrives" className="segmented relative grid grid-cols-2 rounded-md p-0.5 text-xs">
           <span aria-hidden className="pill absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded bg-card shadow-card" style={{ transform: mode === "email" ? "translateX(100%)" : "none" }} />
           {(["limits", "email"] as const).map((m) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => switchMode(m)} className={"relative rounded px-3 py-1 font-medium transition-colors " + (mode === m ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>

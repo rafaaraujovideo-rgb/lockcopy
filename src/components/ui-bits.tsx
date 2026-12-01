@@ -7,8 +7,8 @@ export function Btn({ variant = "primary", className, ...p }: ButtonHTMLAttribut
       {...p}
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-50",
-        variant === "primary" && "bg-primary text-primary-foreground shadow-btn hover:bg-ink-soft",
-        variant === "outline" && "border border-border bg-card shadow-card hover:bg-muted",
+        variant === "primary" && "btn-primary",
+        variant === "outline" && "btn-quiet",
         variant === "ghost" && "hover:bg-muted",
         className,
       )}
