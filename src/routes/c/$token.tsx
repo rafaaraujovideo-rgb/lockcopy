@@ -120,16 +120,16 @@ function Portal() {
     <div className="min-h-screen" style={brandStyle}>
       <header className="sticky top-0 z-10 border-b border-border bg-card">
         <div className="mx-auto max-w-3xl px-5 py-3">
-          <div className="flex items-center gap-2">{logo && <img src={logo} alt={p.request.agency_name} className="h-6 max-w-[120px] object-contain" />}<p className="text-xs text-muted-foreground">{p.request.agency_name} · for {p.request.client_name} · due {fmtDate(p.request.due_date)}{daysLeft(p.request.due_date)}</p></div>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="font-display text-lg font-semibold">{p.request.title || `Website content for ${p.request.agency_name}`}</h1>
-            <div className="h-2 flex-1 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
-            <span className="text-xs">{pct}%</span>
+          <div className="flex items-center gap-2">{logo && <img src={logo} alt={p.request.agency_name} className="h-6 max-w-[120px] object-contain" />}<p className="text-meta truncate">{p.request.agency_name} · for {p.request.client_name} · due {fmtDate(p.request.due_date)}{daysLeft(p.request.due_date)}</p></div>
+          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
+            <h1 className="truncate text-section">{p.request.title || `Website content for ${p.request.agency_name}`}</h1>
+            <div className="hidden h-1 flex-1 rounded-full bg-muted sm:block"><div className="h-1 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
+            <span className="text-meta tabular-nums text-foreground">{pct}% done</span>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-5 px-5 py-8">
-        <p className="text-sm text-muted-foreground">Autosaved as you type. Come back anytime with this link.</p>
+        <p className="text-meta">Autosaved as you type. Come back anytime with this link.</p>
         <HScroll className="border-b border-border pb-px">
         <nav aria-label="Pages" className="flex gap-1">
           {p.sections.map((s, i) => {
@@ -138,7 +138,7 @@ function Portal() {
             const complete = fs.length > 0 && d === fs.length;
             return (
               <button key={s.id} onClick={() => setTab(i)} className={"-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm " + (i === cur ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                {complete && <Check className="h-3.5 w-3.5 text-seal" />}{s.title}<span className="font-mono text-[10px] text-muted-foreground">{d}/{fs.length}</span>
+                {complete && <Check className="h-3.5 w-3.5 text-seal" />}{s.title}<span className="text-xs tabular-nums text-muted-foreground">{d}/{fs.length}</span>
               </button>
             );
           })}
@@ -146,12 +146,12 @@ function Portal() {
         </HScroll>
         {sec && (
           <Card key={sec.id}>
-            <h2 className="font-display text-2xl font-semibold">{sec.title}</h2>
-            {sec.description && <p className="text-sm text-muted-foreground">{sec.description}</p>}
+            <h2 className="text-title">{sec.title}</h2>
+            {sec.description && <p className="mt-1 text-body text-muted-foreground">{sec.description}</p>}
             {(sec.fields ?? []).map((f) => <FieldInput key={f.id} token={token} field={f} sub={subs.get(f.id)} />)}
             {baseId && (
               <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-                <button disabled={repBusy} onClick={() => repeatAction(() => portalAddRepeat({ data: { token, sectionId: baseId } }), (ids) => { const fresh = qc.getQueryData<typeof p>(["portal", token]); const i = (fresh?.sections ?? []).findIndex((x) => x.id === ids[0]); if (i >= 0) { setTab(i); window.scrollTo(0, 0); } })} className="rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium shadow-card hover:bg-muted disabled:opacity-50">{repBusy ? "Working…" : `+ Add another ${baseTitle}`}</button>
+                <button disabled={repBusy} onClick={() => repeatAction(() => portalAddRepeat({ data: { token, sectionId: baseId } }), (ids) => { const fresh = qc.getQueryData<typeof p>(["portal", token]); const i = (fresh?.sections ?? []).findIndex((x) => x.id === ids[0]); if (i >= 0) { setTab(i); window.scrollTo(0, 0); } })} className="press rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-muted disabled:opacity-50">{repBusy ? "Working…" : `+ Add another ${baseTitle}`}</button>
                 {isCopy && <button disabled={repBusy} onClick={() => repeatAction(() => portalRemoveRepeat({ data: { token, sectionId: sec.id } }), () => setTab(Math.max(0, cur - 1)))} className="text-sm text-muted-foreground hover:underline disabled:opacity-50">Remove this page</button>}
                 {repError && <p className="w-full text-sm text-destructive">{repError}</p>}
               </div>
@@ -159,7 +159,7 @@ function Portal() {
           </Card>
         )}
         <div className="flex justify-between gap-3">
-          <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="rounded-md border border-border bg-card px-4 py-2 text-sm shadow-card disabled:opacity-40">← Previous</button>
+          <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="press rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-40">← Previous</button>
           {cur < p.sections.length - 1
             ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn">Next page →</button>
             : <button
@@ -178,19 +178,19 @@ function Portal() {
         )}
         {sendError && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{sendError}</p>}
         {sent === "sent" && (
-          <Card className="text-center">
-            <Check className="mx-auto h-6 w-6 text-seal" />
-            <p className="mt-2 font-display text-lg font-semibold">Sent to {p.request.agency_name}</p>
+          <Card className="border-l-2 border-l-seal">
+            <Check className="h-5 w-5 text-seal" />
+            <p className="mt-2 text-section">Sent to {p.request.agency_name}</p>
             <p className="mt-1 text-sm text-muted-foreground">They'll go through each page and tell you here if anything needs a tweak.</p>
           </Card>
         )}
       </main>
-      <footer className="mx-auto max-w-3xl px-5 pb-10 text-center">
+      <footer className="mx-auto max-w-3xl border-t border-border px-5 py-6">
         <a
           href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
           target="_blank"
           rel="noopener"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+          className="text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
         >
           Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers
         </a>
@@ -308,12 +308,12 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
   const accept = (field.allowed_mime ?? []).join(",") || undefined;
 
   return (
-    <div className="border-t border-border py-4 first-of-type:border-0">
-      <div className="flex items-center justify-between gap-2">
-        <label className="font-medium" htmlFor={field.id}>{field.label}{field.is_required && <span className="text-destructive"> *</span>}</label>
+    <div className="border-t border-border py-5 first-of-type:border-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <label className="min-w-0 font-semibold tracking-[-0.01em]" htmlFor={field.id}>{field.label}{field.is_required && <span className="text-destructive"> *</span>}</label>
         <span className="flex items-center gap-2 text-xs text-muted-foreground">{saved}<Badge s={answerLabel(status)} /></span>
       </div>
-      {field.help_text && <p className="text-xs text-muted-foreground">{field.help_text}</p>}
+      {field.help_text && <p className="mt-0.5 text-meta">{field.help_text}</p>}
       {status === "rejected" && sub?.rejection_note && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm text-destructive">The agency asks: {sub.rejection_note}</p>}
       {locked && <p className="mt-1 text-xs text-muted-foreground">Approved by the agency. You don't need to change anything here.</p>}
       {field.field_type === "textarea" && <textarea id={field.id} aria-label={field.label} disabled={locked} rows={4} maxLength={field.char_limit ?? 20000} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
@@ -321,24 +321,24 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
       {isFileField(field.field_type) && (
         <div className="mt-2 space-y-2">
           {!locked && (
-            <label className="flex cursor-pointer flex-col items-center rounded-md border-2 border-dashed border-border p-5 text-sm text-muted-foreground hover:border-primary">
+            <label className="flex cursor-pointer flex-col items-center rounded-md border border-dashed border-foreground/25 bg-muted/40 p-6 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-muted">
               Choose files (several at once)
-              <span className="text-xs">JPG, PNG, WebP, HEIC, SVG, GIF, PDF · up to 50 MB</span>
+              <span className="mt-1 text-xs font-normal text-muted-foreground">JPG, PNG, WebP, HEIC, SVG, GIF, PDF · up to 50 MB</span>
               <input id={field.id} aria-label={`Upload files for ${field.label}`} type="file" multiple accept={accept} className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
             </label>
           )}
           {uploads.map((n) => <p key={n} className="text-xs text-muted-foreground">Uploading {n}…</p>)}
-          <ul className="space-y-1 text-sm">{files.map((x) => <li key={x.id} className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-xs text-muted-foreground">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
+          <ul className="divide-y divide-border rounded-md border border-border text-sm empty:hidden">{files.map((x) => <li key={x.id} className="flex items-center gap-2 px-3 py-2"><span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-xs text-muted-foreground">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
         </div>
       )}
-      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <p className={"mt-1 text-right font-mono text-[11px] " + (text.length > field.char_limit * 0.9 ? "text-destructive" : "text-muted-foreground")}>{text.length}/{field.char_limit}</p>}
+      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <p className={"mt-1 text-right text-xs tabular-nums " + (text.length > field.char_limit * 0.9 ? "text-destructive" : "text-muted-foreground")}>{text.length}/{field.char_limit}</p>}
       {!locked && (note === null && !savedNote ? (
         <button type="button" onClick={() => setNote("")} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Ask the agency a question about this</button>
       ) : (
         <div className="mt-2">
           <label className="text-xs text-muted-foreground" htmlFor={`${field.id}-note`}>Question or note for the agency</label>
           <textarea id={`${field.id}-note`} rows={2} maxLength={2000} className={inputClass + " mt-1"} placeholder="e.g. What size should this photo be?" value={note ?? savedNote} onChange={(e) => { setNote(e.target.value); setNoteState(""); }} onBlur={saveNote} autoFocus={note === "" && !savedNote} />
-          {noteState && <p className="text-[11px] text-muted-foreground">{noteState === "saving" ? "Saving…" : "Sent to the agency."}</p>}
+          {noteState && <p className="mt-1 text-xs text-muted-foreground">{noteState === "saving" ? "Saving…" : "Sent to the agency."}</p>}
         </div>
       ))}
       {errors.map((e) => <p key={e} className="mt-1 text-xs text-destructive">{e}</p>)}
