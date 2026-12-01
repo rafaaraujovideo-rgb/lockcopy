@@ -54,3 +54,5 @@ use the editor.
 - Deleting an account is refused while the user's agency has teammates or a paid plan is running; agencies they run alone are deleted with their files — no orphaned agencies or billed subscriptions.
 - Account deletion removes the agency row before its storage files — a failed delete never leaves a live agency with missing client files.
 - Choosing Solo is refused (Billing UI and startCheckout) while teammates or pending invites exceed 1 seat — teams never keep working on the cheaper plan, and nobody is removed automatically.
+- Headings and meta text use the type-scale utilities in src/styles.css and src/test/design-guard.test.ts bans rejected AI-default patterns — keeps one designed system instead of ad-hoc sizes drifting back.
+- Scroll reveal never hides content (transform only) — screenshots, link previews and slow devices always see the full page.

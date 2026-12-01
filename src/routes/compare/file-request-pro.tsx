@@ -81,10 +81,10 @@ function CompareFileRequestPro() {
         <p className="text-xs">Comparison based on public information available in November 2026; confirm current prices and features on the respective sites.</p>
       </section>
 
-      <div className="mt-12 rounded-lg bg-primary px-8 py-10 text-primary-foreground shadow-float">
+      <div className="mt-16 border-t border-foreground pt-8">
         <h2 className="text-2xl font-bold">Try it with no commitment</h2>
-        <p className="mt-2 text-sm opacity-80">14-day trial. Nothing is charged during the trial.</p>
-        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-background shadow-btn px-6 py-3 text-sm font-semibold text-foreground hover:opacity-90">
+        <p className="mt-2 text-sm text-muted-foreground">14-day trial. Nothing is charged during the trial.</p>
+        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial
         </Link>
       </div>

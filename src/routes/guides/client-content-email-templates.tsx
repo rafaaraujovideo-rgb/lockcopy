@@ -70,10 +70,10 @@ function EmailTemplates() {
         <p>Each email works better when it links to one place that lists every missing item. Need the questions themselves? Use the <Link to="/guides/seo-website-questionnaire" className="font-medium text-foreground underline underline-offset-4">SEO & website content questionnaire</Link>.</p>
       </section>
 
-      <div className="mt-12 rounded-lg bg-primary px-8 py-10 text-primary-foreground shadow-float">
+      <div className="mt-16 border-t border-foreground pt-8">
         <h2 className="text-2xl font-bold">Stop sending these by hand</h2>
-        <p className="mt-2 text-sm opacity-80">Lockcopy sends one link with character limits, saves progress and reminds the client for you. 14-day trial, no card.</p>
-        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-background shadow-btn px-6 py-3 text-sm font-semibold text-foreground hover:opacity-90">
+        <p className="mt-2 text-sm text-muted-foreground">Lockcopy sends one link with character limits, saves progress and reminds the client for you. 14-day trial, no card.</p>
+        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial
         </Link>
       </div>

@@ -100,13 +100,13 @@ function TemplatePage() {
           </p>
         )}
 
-        <div className="mt-12 rounded-lg bg-primary px-8 py-10 text-primary-foreground shadow-float">
+        <div className="mt-16 border-t border-foreground pt-8">
           <h2 className="text-2xl font-bold">Send this as a link, with the limits enforced</h2>
-          <p className="mt-2 max-w-xl text-sm opacity-80">
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             In Lockcopy the client fills it without an account, cannot go over the character limits, and photos arrive as WebP.
             You approve field by field and send it to Webflow CMS. 14-day trial.
           </p>
-          <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-background shadow-btn px-6 py-3 text-sm font-semibold text-foreground hover:opacity-90">
+          <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
             Use this template
           </Link>
         </div>

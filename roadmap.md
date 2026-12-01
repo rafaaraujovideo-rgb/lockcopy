@@ -41,3 +41,10 @@
 - [x] Arquivar/filtrar pedidos e "Approve all".
 - [x] "Send to agency" no portal + email à agência (SQL em 0010).
 - [x] Acabamento visual (emojis, loading do portal).
+
+## Redesenho por fases (plano 2026-12-01)
+- [x] Fase 0 — Sistema base: escala de texto, ritmo, secções sempre visíveis, tema escuro não usado removido, verificação automática de padrões rejeitados, fecho escuro removido das comparações/guias/modelos.
+- [ ] Fase 1 — Página inicial bloco a bloco (espera revisão da Fase 0 pelo Rafael).
+- [ ] Fase 2 — Comparações, guias, modelos (tabela sem "Check their current features").
+- [ ] Fase 3 — Portal do cliente.
+- [ ] Fase 4 — Área da agência.
