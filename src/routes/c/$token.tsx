@@ -161,7 +161,7 @@ function Portal() {
         <div className="flex justify-between gap-3">
           <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="press rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-40">← Previous</button>
           {cur < p.sections.length - 1
-            ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn">Next page →</button>
+            ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
             : <button
                 disabled={sent !== "idle" || done === 0}
                 onClick={async () => {
@@ -169,7 +169,7 @@ function Portal() {
                   try { await portalSendToAgency({ data: { token } }); setSent("sent"); window.scrollTo(0, 0); }
                   catch (e) { setSendError(friendlyError(e)); setSent("idle"); }
                 }}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn disabled:opacity-50"
+                className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
                 style={brand ? { background: brand } : undefined}
               >{sent === "sending" ? "Sending…" : sent === "sent" ? "Sent" : "Send to agency"}</button>}
         </div>

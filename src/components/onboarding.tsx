@@ -116,7 +116,7 @@ export function Onboarding({ org, email }: { org: Org; email: string }) {
                   <div className="space-y-3">
                     <p className="text-sm text-muted-foreground">Approve a field or ask for a change, exactly as you will with real clients. You can also open the portal to see their side: no account, autosave, uploads per field.</p>
                     <div className="flex flex-wrap gap-2">
-                      <Link to="/app/requests/$id" params={{ id: sampleId }} onClick={() => { setOpened(true); void qc.invalidateQueries({ queryKey: ["requests"] }); }} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">
+                      <Link to="/app/requests/$id" params={{ id: sampleId }} onClick={() => { setOpened(true); void qc.invalidateQueries({ queryKey: ["requests"] }); }} className="btn-primary inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium">
                         Review the answers
                       </Link>
                       <a href={portal} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-input bg-card px-4 py-2 text-sm font-medium hover:bg-muted">

@@ -76,7 +76,7 @@ function AppLayout() {
             <Crumb />
             <div className="ml-auto"><CommandMenu onFeedback={() => setFeedbackOpen(true)} /></div>
 {path !== "/app/new" && (
-            <Link to="/app/new" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90">
+            <Link to="/app/new" className="btn-primary inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium hover:opacity-90">
               <Plus className="h-3.5 w-3.5" /> New request
             </Link>
             )}

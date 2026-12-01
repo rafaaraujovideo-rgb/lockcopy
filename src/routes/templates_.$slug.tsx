@@ -106,7 +106,7 @@ function TemplatePage() {
             In Lockcopy the client fills it without an account, cannot go over the character limits, and photos arrive as WebP.
             You approve field by field and send it to Webflow CMS. 14-day trial.
           </p>
-          <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
+          <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold">
             Use this template
           </Link>
         </div>

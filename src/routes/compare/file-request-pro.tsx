@@ -84,7 +84,7 @@ function CompareFileRequestPro() {
       <div className="mt-16 border-t border-foreground pt-8">
         <h2 className="text-title">Try it with no commitment</h2>
         <p className="mt-2 text-sm text-muted-foreground">14-day trial. Nothing is charged during the trial.</p>
-        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
+        <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold">
           Start the trial
         </Link>
       </div>

@@ -42,7 +42,7 @@ function Modelos() {
             <p className="mt-3 text-xs text-muted-foreground">{t.rows.length} fields · CSV (Excel / Google Sheets)</p>
             <button
               onClick={() => downloadTemplate(t)}
-              className="mt-5 w-full rounded-md bg-primary shadow-btn py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+              className="btn-primary mt-5 w-full rounded-md py-2.5 text-sm font-medium hover:opacity-90"
             >
               Download CSV
             </button>
@@ -63,7 +63,7 @@ function Modelos() {
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           In Lockcopy these templates become a portal with a link, a deadline and automatic reminders, and you can export every answer.
         </p>
-        <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">
+        <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold hover:opacity-90">
           Try 14 days
         </Link>
       </div>

@@ -123,7 +123,7 @@ function NewRequest() {
     <Card className="mx-auto max-w-lg space-y-3 p-6">
       <h1 className="font-display text-section">{alert.kind === "expired" ? "Your 14-day trial has ended" : "Your plan is inactive"}</h1>
       <p className="text-sm text-muted-foreground">Choose a plan to start collecting content for new clients. Your open requests, answers and exports stay exactly where they are.</p>
-      <Link to="/app/billing" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-btn hover:opacity-90">Choose a plan</Link>
+      <Link to="/app/billing" className="btn-primary inline-flex h-9 items-center rounded-md px-4 text-sm font-medium hover:opacity-90">Choose a plan</Link>
     </Card>
   );
   if (templates.error) return <Card><p className="text-sm text-destructive">{friendlyError(templates.error)}</p></Card>;

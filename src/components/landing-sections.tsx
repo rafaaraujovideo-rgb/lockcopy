@@ -123,7 +123,7 @@ export function SampleExport() {
         <p className="mt-1.5 max-w-md text-sm text-muted-foreground">These are the files you get: a Webflow CSV, a Framer JSON file and WebP images sorted by page.</p>
         <div className="mt-3 flex flex-wrap gap-2 font-mono text-micro">{["webflow.csv", "framer.json", "home/…/facade.webp", "README.txt"].map((x) => <span key={x} className="rounded-md border border-border bg-background px-2 py-1">{x}</span>)}</div>
       </div>
-      <button onClick={get} disabled={busy} className="press inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft disabled:opacity-60">
+      <button onClick={get} disabled={busy} className="btn-primary inline-flex shrink-0 items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-medium disabled:opacity-60">
         <Download className="h-4 w-4" />{busy ? "Preparing…" : "Download sample ZIP"}
       </button>
     </div>
@@ -221,14 +221,14 @@ const FAQS: Array<[string, string]> = [
 
 export function Faq() {
   return (
-    <div className="divide-y divide-border border-y border-border">
+    <dl className="divide-y divide-border border-y border-border">
       {FAQS.map(([q, a]) => (
-        <details key={q} className="group py-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold tracking-[-0.01em]">{q}<span className="font-mono text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground group-open:animate-lc-in">{a}</p>
-        </details>
+        <div key={q} className="grid gap-2 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-8">
+          <dt className="text-base font-semibold">{q}</dt>
+          <dd className="text-sm leading-relaxed text-muted-foreground">{a}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
 

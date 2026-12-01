@@ -55,7 +55,7 @@ function Landing() {
             <div className="md:pb-2">
               <p className="text-base leading-relaxed text-ink-soft md:text-lg">Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
+                <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
                 <a href="#features" className="text-sm font-medium text-foreground underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground">See how it works</a>
               </div>
               <p className="mt-4 text-xs text-muted-foreground">14 days free on the Agency plan. No credit card.</p>
@@ -137,24 +137,27 @@ function Landing() {
             ))}
           </div>
         </div>
-        <Reveal><div className="mt-10 grid gap-5 md:grid-cols-2">
+        <Reveal><div className="mt-10 grid overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2" style={{ gap: 1 }}>
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className={"rounded-lg border bg-card p-8 shadow-card " + (k === "agency" ? "border-foreground/70" : "border-border")}>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-medium">{p.name}</h3>
-                  {k === "agency" && <span className="text-xs text-muted-foreground">For teams</span>}
+              <div key={k} className="flex flex-col bg-card p-8">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-section">{p.name}</h3>
+                  <span className="text-meta">{k === "agency" ? "For studios with a team" : "For freelancers"}</span>
                 </div>
-                <p className="mt-4"><span className="text-display">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
-                <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-                  {[`${p.requests} active requests`, `${p.users} ${p.users > 1 ? "users" : "user"}`, `${p.storageGb} GB of files`, "Field-by-field approval & lock", "Automatic WebP conversion", "Webflow CSV, Framer JSON & ZIP", "Your logo and color on the portal"].map((f) => <li key={f} className="flex gap-2"><span className="text-seal">✓</span>{f}</li>)}
-                </ul>
-                <Link to="/login" search={{ mode: "signup" }} className={"press mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "bg-primary text-primary-foreground shadow-btn hover:bg-ink-soft" : "border border-border hover:bg-muted")}>Try 14 days</Link>
+                <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
+                  {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
+                    <div key={l}><dt className="text-meta">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
+                  ))}
+                </dl>
+                <Link to="/login" search={{ mode: "signup" }} className={"mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link>
               </div>
             );
           })}
         </div></Reveal>
+        <p className="text-body mt-6 max-w-3xl text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
         <p className="text-meta mt-5 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. Add a card only if you want to continue. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
@@ -169,7 +172,7 @@ function Landing() {
             <h2 className="text-title max-w-2xl">Use Lockcopy for your next client's website.</h2>
             <p className="mt-3 text-sm text-muted-foreground">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           </div>
-          <Link to="/login" search={{ mode: "signup" }} className="press w-fit shrink-0 rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
+          <Link to="/login" search={{ mode: "signup" }} className="btn-primary w-fit shrink-0 rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
         </div>
       </section>
 

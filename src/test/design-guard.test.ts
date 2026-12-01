@@ -12,6 +12,8 @@ const BANNED: { name: string; re: RegExp }[] = [
   { name: "numbered feature cards", re: /n="0\d"/ },
   { name: "ad-hoc pixel font size (use the type scale)", re: /\btext-\[\d+(\.\d+)?(px|rem)\]/ },
   { name: "fake browser traffic lights", re: /rounded-full bg-(red|yellow|green)-\d/ },
+  { name: "repeated checkmark feature list", re: /<span className="text-seal">✓<\/span>/ },
+  { name: "generic FAQ accordion (answers stay visible)", re: /group-open:rotate-45/ },
 ];
 
 function files(dir: string): string[] {

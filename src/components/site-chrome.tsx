@@ -25,7 +25,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-2 text-sm md:flex">
           <Link to="/login" className="px-3 py-1.5 text-muted-foreground hover:text-foreground">Sign in</Link>
-          <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-3.5 py-1.5 font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Try for free</Link>
+          <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-3.5 py-1.5 font-medium">Try for free</Link>
         </div>
         <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)} className="rounded-lg p-2 md:hidden">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -39,7 +39,7 @@ export function SiteHeader() {
             <Link to="/compare/content-snare" className="py-2">Compare</Link>
             <div className="mt-3 flex gap-2">
               <Link to="/login" className="flex-1 rounded-md border border-border py-2 text-center">Sign in</Link>
-              <Link to="/login" search={{ mode: "signup" }} className="flex-1 rounded-md bg-primary py-2 text-center font-medium text-primary-foreground shadow-btn">Try for free</Link>
+              <Link to="/login" search={{ mode: "signup" }} className="btn-primary flex-1 rounded-md py-2 text-center font-medium">Try for free</Link>
             </div>
           </nav>
         </div>
