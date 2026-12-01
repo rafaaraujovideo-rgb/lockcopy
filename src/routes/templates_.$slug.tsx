@@ -38,7 +38,7 @@ export const Route = createFileRoute("/templates_/$slug")({
     };
   },
   notFoundComponent: () => (
-    <SiteShell><div className="mx-auto max-w-3xl px-6 py-24"><h1 className="text-title">Template not found</h1>
+    <SiteShell><div className="page-read page-y"><h1 className="text-title">Template not found</h1>
       <Link to="/templates" className="mt-4 inline-block text-sm underline">See all templates</Link></div></SiteShell>
   ),
   component: TemplatePage,
@@ -50,7 +50,7 @@ function TemplatePage() {
   const others = SEO_TEMPLATES.filter((x) => x.slug !== t.slug);
   return (
     <SiteShell>
-      <div className="mx-auto max-w-4xl px-6 py-16">
+      <div className="page-article page-y">
         <p className="text-sm text-muted-foreground">
           <Link to="/templates" className="hover:text-foreground">Templates</Link> · Free
         </p>

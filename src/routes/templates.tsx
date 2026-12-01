@@ -27,7 +27,7 @@ export const Route = createFileRoute("/templates")({
 function Modelos() {
   return (
     <SiteShell>
-    <div className="mx-auto max-w-5xl px-6 py-16">
+    <div className="page page-y">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Free resources</p>
       <h1 className="mt-3 text-title">Content checklist templates</h1>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">

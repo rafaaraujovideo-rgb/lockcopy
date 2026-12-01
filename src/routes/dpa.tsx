@@ -69,7 +69,7 @@ const sections: [string, string[]][] = [
 function Dpa() {
   return (
     <SiteShell>
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <div className="page-read page-y">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Legal document</p>
       <h1 className="mt-3 font-display text-4xl font-bold">Data processing agreement</h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated: 21 November 2026</p>

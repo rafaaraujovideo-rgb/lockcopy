@@ -55,7 +55,7 @@ const steps: { title: string; body: string }[] = [
 function Guide() {
   return (
     <SiteShell>
-    <div className="mx-auto max-w-4xl px-6 py-16">
+    <div className="page-article page-y">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
       <h1 className="mt-3 text-title">How to collect website content from clients</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-24">November 24, 2026</time></p>

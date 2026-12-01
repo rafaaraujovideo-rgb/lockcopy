@@ -61,7 +61,7 @@ function AppLayout() {
     return (
       <div className="min-h-screen">
         <header className="border-b border-border px-5 py-3"><Link to="/"><Logo className="text-base" markClassName="h-6 w-6" /></Link></header>
-        <main className="mx-auto max-w-6xl px-5 py-10">{body}</main>
+        <main className="page page-y">{body}</main>
       </div>
     );
   }
@@ -82,7 +82,7 @@ function AppLayout() {
             )}
           </header>
           <PlanBanner alert={planAlert(org)} />
-          <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">{body}</main>
+          <main className="page py-8 sm:py-10">{body}</main>
         </SidebarInset>
       </div>
       <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} email={session?.user?.email ?? ""} />

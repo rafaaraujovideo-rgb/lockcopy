@@ -48,7 +48,7 @@ function NewPassword() {
 
   return (
     <SiteShell>
-    <div className="flex min-h-[60vh] items-center justify-center px-5 py-16">
+    <div className="flex min-h-[60vh] items-center justify-center px-6 page-y">
       <Card className="w-full max-w-sm space-y-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight">Set a new password</h1>

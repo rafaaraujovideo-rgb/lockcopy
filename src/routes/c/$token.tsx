@@ -119,7 +119,7 @@ function Portal() {
   return (
     <div className="min-h-screen" style={brandStyle}>
       <header className="sticky top-0 z-10 border-b border-border bg-card">
-        <div className="mx-auto max-w-3xl px-5 py-3">
+        <div className="mx-auto max-w-3xl px-6 py-3">
           <div className="flex items-center gap-2">{logo && <img src={logo} alt={p.request.agency_name} className="h-6 max-w-[120px] object-contain" />}<p className="text-meta truncate">{p.request.agency_name} · for {p.request.client_name} · due {fmtDate(p.request.due_date)}{daysLeft(p.request.due_date)}</p></div>
           <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
             <h1 className="truncate text-section">{p.request.title || `Website content for ${p.request.agency_name}`}</h1>
@@ -128,7 +128,7 @@ function Portal() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-5 px-5 py-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
         <p className="text-meta">Autosaved as you type. Come back anytime with this link.</p>
         <HScroll className="border-b border-border pb-px">
         <nav aria-label="Pages" className="flex gap-1">
@@ -185,7 +185,7 @@ function Portal() {
           </Card>
         )}
       </main>
-      <footer className="mx-auto max-w-3xl border-t border-border px-5 py-6">
+      <footer className="mx-auto max-w-3xl border-t border-border px-6 py-6">
         <a
           href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
           target="_blank"

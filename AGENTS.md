@@ -58,3 +58,4 @@ use the editor.
 - Scroll reveal never hides content (transform only) — screenshots, link previews and slow devices always see the full page.
 - Font sizes come only from the type scale (text-display/title/section/body/meta/micro and Tailwind steps); design-guard bans arbitrary text-[px|rem] — prevents ad-hoc sizes drifting back.
 - Focus-visible outline is set once in src/styles.css for all interactive elements — every control gets the same visible keyboard state.
+- Page containers use the page/page-read/page-article + page-y utilities in src/styles.css (72rem grid, 1.5rem gutter) — every page's content starts on the same left edge as the header logo.

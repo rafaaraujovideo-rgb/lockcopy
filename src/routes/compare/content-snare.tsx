@@ -41,7 +41,7 @@ function Comparar() {
   const currency = useCurrency();
   return (
     <SiteShell>
-    <div className="mx-auto max-w-4xl px-6 py-16">
+    <div className="page-article page-y">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
       <h1 className="mt-3 text-title">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">

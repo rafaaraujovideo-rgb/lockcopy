@@ -127,7 +127,7 @@ function SignIn() {
         </div>
         <p className="font-mono text-micro text-muted-foreground">14-day trial · no credit card required · cancel anytime</p>
       </aside>
-      <div className="flex items-center justify-center px-5 py-12">
+      <div className="flex items-center justify-center px-6 page-y">
       <div className="w-full max-w-sm space-y-5">
         <h1 className="text-xl font-bold tracking-tight">{forgot ? "Reset your Lockcopy password" : mode === "signin" ? "Sign in to Lockcopy" : "Create your Lockcopy account"}</h1>
         <Card className="space-y-4">

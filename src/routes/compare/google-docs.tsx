@@ -48,7 +48,7 @@ function GoogleDocsComparison() {
   return (
     <SiteShell>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
+        <div className="page page-y">
           <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
           <h1 className="mt-4 max-w-3xl text-title leading-tight md:text-5xl">Google Docs alternative for website content collection</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Google Docs is great for writing together. Lockcopy is for collecting the final copy and photos for a website: one client link, limits that protect your layout, and a clear approval status for every field.</p>
@@ -61,7 +61,7 @@ function GoogleDocsComparison() {
       </section>
 
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-12">
+        <div className="page page-y">
           <h2 className="text-section">Google Docs + Drive vs Lockcopy</h2>
           <p className="mt-4 max-w-2xl text-body text-ink-soft">Compare the workflow, not just the subscription. Docs and Drive can work well; the difference is how much checking, chasing and preparation you handle yourself.</p>
           <div className="mt-6 overflow-hidden rounded-md border border-border">
@@ -76,7 +76,7 @@ function GoogleDocsComparison() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-6 py-12">
+      <div className="page page-y">
         <div className="grid gap-10 md:grid-cols-2">
           <section>
             <h2 className="text-section">Keep Docs for drafting</h2>

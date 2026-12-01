@@ -39,10 +39,10 @@ describe("Portal text autosave", () => {
     api.load.mockResolvedValueOnce(payload()).mockResolvedValue(payload("submitted", "Ready to publish"));
     api.save.mockResolvedValue({ status: "submitted" });
     const client = openPortal();
-    expect(await screen.findByText("0%" )).toBeInTheDocument();
+    expect(await screen.findByText("0% done")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to agency" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "Ready to publish" } });
-    await screen.findByText("100%", {}, { timeout: 3000 });
+    await screen.findByText("100% done", {}, { timeout: 3000 });
     expect(api.save).toHaveBeenCalledWith({ data: {
       token: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", fieldId: "field", text: "Ready to publish",
     } });
@@ -59,7 +59,7 @@ describe("Portal text autosave", () => {
     await waitFor(() => expect(api.save).toHaveBeenCalled(), { timeout: 3000 });
     await screen.findByText("error saving");
     expect(api.load).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByText("0% done")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to agency" })).toBeDisabled();
     client.clear();
   });

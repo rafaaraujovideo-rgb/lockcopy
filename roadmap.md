@@ -47,6 +47,6 @@
 - [x] Fase 1 — Página inicial: escala aplicada, cabeçalhos divididos, funcionalidades assimétricas, preços alinhados à esquerda, perguntas em duas colunas.
 - [x] Revisão da Fase 1.
 - [x] Fase 2 — Comparações, guias, modelos: escala aplicada, células vazias da tabela trocadas por "Not confirmed in our review".
-- [ ] Revisão da Fase 2 pelo Rafael antes da Fase 3.
-- [ ] Fase 3 — Portal do cliente.
-- [ ] Fase 4 — Área da agência.
+- [x] Fase 3 — Portal do cliente.
+- [x] Fase 4 — Área da agência.
+- [x] Grelha e espaçamento únicos em páginas públicas, portal e app.

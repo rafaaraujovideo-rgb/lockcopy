@@ -53,7 +53,7 @@ function Join() {
   const next = `/join/${token}`;
   return (
     <SiteShell>
-    <div className="grid min-h-[60vh] place-items-center px-5 py-16">
+    <div className="grid min-h-[60vh] place-items-center px-6 page-y">
       <Card className="w-full max-w-sm space-y-4">
         {info === undefined && <div className="h-16 animate-pulse rounded-md bg-muted" />}
         {info === null && <p className="text-sm">This invite link doesn't exist.</p>}

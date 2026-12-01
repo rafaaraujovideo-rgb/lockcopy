@@ -49,7 +49,7 @@ const groups: { title: string; items: [string, string][] }[] = [{"title": "Busin
 function SeoQuestionnaire() {
   return (
     <SiteShell>
-    <div className="mx-auto max-w-4xl px-6 py-16">
+    <div className="page-article page-y">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
       <h1 className="mt-3 text-title">SEO &amp; website content questionnaire</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time></p>
