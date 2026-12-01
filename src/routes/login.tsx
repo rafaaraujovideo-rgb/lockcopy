@@ -99,37 +99,37 @@ function SignIn() {
   return (
     <SiteShell>
     <div className="grid lg:grid-cols-2 lg:min-h-[calc(100vh-4rem)]">
-      <aside className="relative hidden flex-col justify-center gap-10 border-r border-border bg-muted/50 p-10 lg:flex">
+      <aside className="ink-band relative hidden flex-col justify-center gap-10 overflow-hidden p-10 text-primary-foreground lg:flex xl:p-16">
         <div className="max-w-md">
-          <p className="eyebrow">For web agencies</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight">Every page's content, approved, before you start building.</h2>
-          <p className="mt-4 text-sm text-muted-foreground">One link per client. Autosave, uploads per field, review field by field, export to Webflow or Framer.</p>
+          <p className="text-meta font-medium text-primary-foreground/70">For Webflow & Framer studios</p>
+          <h2 className="mt-3 text-title">Every page approved <span className="text-primary-foreground/60">before you start building.</span></h2>
+          <p className="mt-4 text-body text-primary-foreground/75">One link per client. Limits that fit your layout, review field by field, export when it's done.</p>
         </div>
-        <div className="max-w-md rounded-lg border border-border bg-card p-5 shadow-card" aria-hidden="true">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold">Norte Studio · Website content</p>
-              <p className="text-micro text-muted-foreground">client: hello@alvaro-cafe.pt</p>
+        <div className="surface-sheet max-w-md rounded-xl p-5 text-card-foreground shadow-float" aria-hidden="true">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">Halden Architects · Website</p>
+              <p className="text-meta">Example request</p>
             </div>
             <span className="rounded-full bg-accent px-2 py-0.5 text-micro font-medium text-accent-foreground">Ready to export</span>
           </div>
-          <div className="mt-4 space-y-2.5">
-            {[["Homepage", "4/4"], ["About", "3/3"], ["Menu", "6/6"]].map(([page, n], i) => (
-              <div key={page} className="flex items-center gap-3 text-sm" style={{ animation: `lc-in .5s ${0.15 + i * 0.12}s both` }}>
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-seal/15 text-seal"><Check className="h-3 w-3" /></span>
+          <div className="bezel mt-4 divide-y divide-border rounded-lg">
+            {[["Home", "4/4"], ["Studio", "3/3"], ["Projects", "6/6"]].map(([page, n], i) => (
+              <div key={page} className="flex items-center gap-3 px-3 py-2.5 text-sm" style={{ animation: `lc-in .5s ${0.15 + i * 0.12}s both` }}>
+                <Check className="h-3.5 w-3.5 shrink-0 text-seal" />
                 <span className="flex-1">{page}</span>
                 <span className="text-micro tabular-nums text-muted-foreground">{n} approved</span>
               </div>
             ))}
           </div>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-seal" style={{ animation: "lc-bar 1.2s .3s both" }} /></div>
-          <div className="mt-3 flex gap-2 font-mono text-micro text-muted-foreground"><span className="rounded border border-border px-1.5 py-0.5">webflow.csv</span><span className="rounded border border-border px-1.5 py-0.5">framer.json</span><span className="rounded border border-border px-1.5 py-0.5">assets.zip</span></div>
+          <div className="mt-4 flex flex-wrap gap-2">{["CSV", "JSON", "ZIP"].map((f) => <span key={f} className="file-chip">{f}</span>)}</div>
         </div>
-        <p className="text-micro text-muted-foreground">14-day trial · no credit card required · cancel anytime</p>
+        <p className="text-meta text-primary-foreground/60">14-day trial · no credit card required · cancel anytime</p>
       </aside>
       <div className="flex items-center justify-center px-6 page-y">
       <div className="w-full max-w-sm space-y-5">
-        <h1 className="text-xl font-bold tracking-tight">{forgot ? "Reset your Lockcopy password" : mode === "signin" ? "Sign in to Lockcopy" : "Create your Lockcopy account"}</h1>
+        <h1 className="text-section">{forgot ? "Reset your Lockcopy password" : mode === "signin" ? "Sign in to Lockcopy" : "Create your Lockcopy account"}</h1>
         <Card className="space-y-4">
           <div className="relative grid grid-cols-2 gap-1 rounded-md border border-border bg-muted p-1 text-sm">
             <span aria-hidden="true" className="absolute inset-y-1 left-1 w-[calc(50%-6px)] rounded bg-card shadow-card transition-transform duration-300 ease-[cubic-bezier(.3,1.3,.5,1)]" style={{ transform: mode === "signup" ? "translateX(calc(100% + 4px))" : "none" }} />
