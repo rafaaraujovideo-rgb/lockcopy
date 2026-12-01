@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Card, inputClass } from "@/components/ui-bits";
 import { HScroll } from "@/components/h-scroll";
+import { SiteShell } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/demo")({
   staticData: { sitemap: true },
@@ -52,14 +53,14 @@ function Demo() {
   const go = (i: number) => { setTab(i); window.scrollTo(0, 0); };
 
   return (
-    <div className="min-h-screen">
+    <SiteShell>
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-6 py-2 text-sm">
           <p className="min-w-0">Demo portal. This is what your client sees. Nothing you type is saved.</p>
           <Link to="/login" search={{ mode: "signup" }} className="shrink-0 font-medium underline underline-offset-2">Start free trial</Link>
         </div>
       </div>
-      <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="border-b border-border bg-muted/30">
         <div className="mx-auto max-w-3xl px-6 py-3">
           <p className="text-meta truncate">Northfold Studio · for Halden Architects · sample request</p>
           <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
@@ -68,8 +69,8 @@ function Demo() {
             <span className="text-meta tabular-nums text-foreground">{pct}% done</span>
           </div>
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
+      </div>
+      <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
         {sent ? (
           <Card className="border-l-2 border-l-seal">
             <Check className="h-5 w-5 text-seal" />
@@ -106,11 +107,18 @@ function Demo() {
               : <button disabled={done === 0} onClick={() => { setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
           </div>
         </>)}
-      </main>
-      <footer className="mx-auto max-w-3xl border-t border-border px-6 py-6">
-        <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers</Link>
-      </footer>
-    </div>
+      </div>
+      <div className="mx-auto max-w-3xl border-t border-border px-6 py-6">
+        <a
+          href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
+          target="_blank"
+          rel="noopener"
+          className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers
+        </a>
+      </div>
+    </SiteShell>
   );
 }
 
