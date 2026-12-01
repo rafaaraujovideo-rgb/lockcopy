@@ -37,22 +37,25 @@ function Landing() {
     <div className="min-h-screen">
       <SiteHeader />
 
-      <section className="hero-wash border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 pt-14 md:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-meta mx-auto mb-6 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-foreground shadow-card">Built for Webflow and Framer studios</p>
-            <h1 className="text-display mx-auto max-w-[16ch]">{HEADLINE}</h1>
-            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+      <section className="hero-wash overflow-hidden border-b border-border">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-14">
+          <div className="min-w-0">
+            <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
+            <h1 className="text-display mt-4 max-w-[15ch]">{HEADLINE}</h1>
+            <p className="text-body mt-6 max-w-md text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <div className="bezel mx-auto mt-14 max-w-5xl rounded-t-2xl p-2 pb-0 md:mt-16 md:p-3 md:pb-0">
-          <figure className="overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)]">
-            <img src={portalShot.url} alt="Lockcopy client portal: an architecture studio website request with page tabs, an approved headline and a cover photo" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
-          </figure>
+          <div className="relative min-w-0 lg:-mr-28">
+            <div className="bezel rounded-2xl p-2 md:p-3">
+              <figure className="overflow-hidden rounded-xl border border-border bg-card [box-shadow:var(--shadow-window)]">
+                <img src={portalShot.url} alt="Lockcopy client portal: an architecture studio website request with page tabs, an approved headline and a cover photo" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
+              </figure>
+            </div>
+            <HeroField />
           </div>
         </div>
       </section>
@@ -63,24 +66,14 @@ function Landing() {
 
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-title">Stop chasing website content by email</h2>
-            <p className="text-body mt-3 text-ink-soft">Everything your client needs to send, in one place, in the size your design expects.</p>
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+            <h2 className="text-title max-w-[18ch]">Stop chasing website content by email</h2>
+            <p className="text-body max-w-md text-ink-soft md:justify-self-end">Everything your client needs to send, in one place, in the size your design expects.</p>
           </div>
-          <div className="mt-16 space-y-16 md:space-y-24">
-            {VALUE.map(({ k, t, d, pts, Snip }, i) => (
-              <div key={t} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
-                <div className={"min-w-0 " + (i % 2 ? "md:order-2" : "")}>
-                  <p className="text-meta font-semibold text-primary">{k}</p>
-                  <h3 className="text-title mt-2">{t}</h3>
-                  <p className="text-body mt-4 max-w-md text-ink-soft">{d}</p>
-                  <ul className="mt-6 space-y-2 text-sm">
-                    {pts.map((x) => <li key={x} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
-                  </ul>
-                </div>
-                <div className="snippet-canvas min-w-0 rounded-2xl p-5 sm:p-8 md:p-10"><Snip /></div>
-              </div>
-            ))}
+          <div className="mt-12 grid gap-4 md:grid-cols-12">
+            <Tile v={VALUE[1]!} className="md:col-span-12" big />
+            <Tile v={VALUE[0]!} className="md:col-span-6" />
+            <Tile v={VALUE[2]!} className="md:col-span-6" />
           </div>
         </div>
       </section>
@@ -176,6 +169,37 @@ const VALUE = [
   { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
 
+type Value = (typeof VALUE)[number];
+
+function Tile({ v, className, big }: { v: Value; className?: string; big?: boolean }) {
+  const { k, t, d, pts, Snip } = v;
+  return (
+    <article className={"snippet-canvas grid min-w-0 gap-6 rounded-2xl p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
+      <div className="min-w-0">
+        <p className="text-meta font-semibold text-primary">{k}</p>
+        <h3 className={(big ? "text-title" : "text-section") + " mt-2"}>{t}</h3>
+        <p className="text-body mt-3 max-w-md text-ink-soft">{d}</p>
+        {big && (
+          <ul className="mt-5 space-y-2 text-sm">
+            {pts.map((x) => <li key={x} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
+          </ul>
+        )}
+      </div>
+      <div className="min-w-0"><Snip /></div>
+    </article>
+  );
+}
+
+function HeroField() {
+  return (
+    <div aria-hidden className="surface-sheet relative mx-auto -mt-6 w-[min(20rem,90%)] rounded-xl border border-border p-4 md:absolute md:-bottom-10 md:-left-8 md:mt-0 md:w-80">
+      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
+      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
+      <p className="text-meta mt-2">Too long for the layout. Shorten by 6 characters.</p>
+    </div>
+  );
+}
+
 function Sheet({ children, live }: { children: ReactNode; live?: boolean }) {
   return <div aria-hidden={live ? undefined : true} className="surface-sheet rounded-xl border border-border p-5 md:p-6">{children}</div>;
 }
@@ -214,9 +238,9 @@ function LinkSnip() {
 function LimitSnip() {
   return (
     <Sheet>
-      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
-      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
-      <p className="text-meta mt-2">Shorten by 6 characters to fit the layout.</p>
+      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Studio intro</p><p className="text-meta tabular-nums text-destructive">104 / 90</p></div>
+      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm leading-relaxed">We design homes and workplaces around light, timber and stone, for clients who plan to stay <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">for decades.</span></div>
+      <p className="text-meta mt-2">Shorten by 14 characters to fit the layout.</p>
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4 text-sm">
         <span className="min-w-0 truncate"><span className="text-muted-foreground line-through">cover.jpg · 4.2 MB</span> <span className="mx-1 text-muted-foreground">→</span> cover.webp</span>
         <span className="shrink-0 tabular-nums font-medium">380 KB</span>
