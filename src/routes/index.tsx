@@ -1,6 +1,6 @@
 import { Testimonials } from "@/components/testimonials";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Download, Check, Lock, MessageSquare } from "lucide-react";
@@ -57,6 +57,13 @@ function Landing() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-8"><StackBar /></div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 section-y">
+          <p className="text-display max-w-[22ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
+          <p className="text-body mt-6 max-w-xl text-ink-soft">Lockcopy shows the limit while they type, so copy arrives ready to paste — not a week of back-and-forth before launch.</p>
+        </div>
       </section>
 
       <section id="features" className="scroll-mt-16 border-b border-border">
@@ -205,11 +212,7 @@ function HeroPortal() {
             ))}
           </nav>
           <div className="grid gap-4 p-4 md:grid-cols-2 md:p-6">
-            <div className="md:col-span-2">
-              <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40 · Too long</p></div>
-              <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
-              <p className="text-meta mt-1.5">Your designer set 40 characters for this line. Shorten by 6.</p>
-            </div>
+            <HeadlineField />
             <div className="min-w-0">
               <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Subhead</p><p className="text-meta inline-flex items-center gap-1 tabular-nums text-accent-foreground"><Lock className="size-3" aria-hidden />58 / 100 · Locked</p></div>
               <div className="mt-2 rounded-md border border-border bg-muted/40 px-3 py-2.5 text-sm text-ink-soft">Homes and studios designed around light, timber and stone.</div>
@@ -250,7 +253,7 @@ function LinkSnip() {
       <div aria-hidden className="mt-5 grid grid-cols-3 gap-2 text-sm">
         {[["Home", "Done"], ["Studio", "Done"], ["Contact", "2 left"]].map(([pg, st]) => (
           <div key={pg} className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
-            <p className="truncate font-medium">{pg}</p>
+            <p className="font-medium break-words">{pg}</p>
             <p className={"text-meta truncate " + (st === "Done" ? "text-seal" : "text-foreground")}>{st}</p>
           </div>
         ))}
@@ -332,5 +335,50 @@ function AgencyReview() {
       </div>
       <figcaption className="sr-only">Example of the agency review screen: approved fields lock, one field over its limit gets a change request, then approved content exports to Webflow, Framer or a ZIP.</figcaption>
     </figure>
+  );
+}
+
+const FULL = "Quiet buildings, made to last for generations.";
+const FIT = "Quiet buildings, made to last.";
+const LIMIT = 40;
+
+// Plays once when the window scrolls into view: the over-limit words are trimmed, then the field locks. Reduced motion keeps the first state.
+function HeadlineField() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [text, setText] = useState(FULL);
+  const [locked, setLocked] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      let n = FULL.length - 1;
+      const step = () => {
+        if (n > FIT.length - 1) { setText(FULL.slice(0, n) ); n--; timer = window.setTimeout(step, 45); }
+        else { setText(FIT); timer = window.setTimeout(() => setLocked(true), 500); }
+      };
+      timer = window.setTimeout(step, 1400);
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); window.clearTimeout(timer); };
+  }, []);
+  const len = text.length;
+  const over = len > LIMIT;
+  const keep = Math.min(len, LIMIT);
+  return (
+    <div ref={ref} className="md:col-span-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-medium">Hero headline</p>
+        <p className={"text-meta inline-flex items-center gap-1 tabular-nums transition-colors " + (over ? "text-destructive" : "text-seal")}>
+          {locked && <Lock className="size-3" aria-hidden />}{len} / {LIMIT} · {over ? "Too long" : locked ? "Approved" : "Fits"}
+        </p>
+      </div>
+      <div className={"mt-2 rounded-md border px-3 py-2.5 text-sm transition-colors duration-300 " + (over ? "border-destructive/50 bg-background" : locked ? "border-seal/40 bg-seal/5" : "border-border bg-background")}>
+        {text.slice(0, keep)}{over && <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">{text.slice(keep)}</span>}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-pulse" />}
+      </div>
+      <p className="text-meta mt-1.5">{over ? `Your designer set ${LIMIT} characters for this line. Shorten by ${len - LIMIT}.` : locked ? "Approved by Northfold Studio · locked" : "Fits the layout."}</p>
+    </div>
   );
 }
