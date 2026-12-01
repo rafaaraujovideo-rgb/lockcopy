@@ -31,6 +31,10 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
+const HEADLINE = "Collect client website content on time, fitted to your design.";
+// The headline sits inside its own character limit — the same rule Lockcopy gives clients.
+const HEADLINE_LIMIT = 70;
+
 function Landing() {
   const [billing, setBilling] = useState<"month" | "year">("month");
   const currency = useCurrency();
@@ -41,9 +45,15 @@ function Landing() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-14 md:pb-20 md:pt-20">
           <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
-            <h1 className="text-display">Collect client website content on time, fitted to your design.</h1>
+            <div>
+              <h1 className="text-display">{HEADLINE}</h1>
+              <div className="mt-5 flex max-w-md items-center gap-3" aria-hidden>
+                <span className="h-px flex-1 bg-border"><span className="block h-px bg-seal" style={{ width: `${(HEADLINE.length / HEADLINE_LIMIT) * 100}%` }} /></span>
+                <span className="text-micro tabular-nums text-muted-foreground">{HEADLINE.length} / {HEADLINE_LIMIT} characters</span>
+              </div>
+            </div>
             <div className="md:pb-2">
-              <p className="text-base leading-relaxed text-ink-soft md:text-[1.0625rem]">Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.</p>
+              <p className="text-base leading-relaxed text-ink-soft md:text-lg">Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link to="/login" search={{ mode: "signup" }} className="press rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft">Start your free trial</Link>
                 <a href="#features" className="text-sm font-medium text-foreground underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground">See how it works</a>
@@ -74,10 +84,10 @@ function Landing() {
           <h2 className="text-title max-w-2xl">Client onboarding for website content, built for Webflow and Framer</h2>
           <Reveal><div className="stagger mt-12 grid overflow-hidden rounded-lg border border-border bg-border md:grid-cols-6" style={{ gap: 1 }}>
             <Feature className="md:col-span-4" t="Per-page templates" d="Templates for a business site, landing page, online store and rebrand. Each page lists the text and files you need.">
-              <div className="space-y-1.5 font-mono text-[11px]">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
+              <div className="space-y-1.5 font-mono text-micro">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
             </Feature>
             <Feature className="md:col-span-2" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later.">
-              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 font-mono text-[10px] text-seal">● Saved</p></div>
+              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 font-mono text-micro text-seal">● Saved</p></div>
             </Feature>
             <Feature className="md:col-span-2" t="Field-by-field review" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
               <LockToggle />

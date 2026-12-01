@@ -84,7 +84,7 @@ function Client({ fields, st, set, onSend }: { fields: F[]; st: Record<string, S
             const d = fs.filter((f) => done(st[f.id])).length;
             return (
               <button key={p} type="button" onClick={() => setTab(i)} className={"-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm " + (i === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                {d === fs.length && <Check className="h-3.5 w-3.5 text-seal" />}{p}<span className="font-mono text-[10px] text-muted-foreground">{d}/{fs.length}</span>
+                {d === fs.length && <Check className="h-3.5 w-3.5 text-seal" />}{p}<span className="font-mono text-micro text-muted-foreground">{d}/{fs.length}</span>
               </button>
             );
           })}
@@ -93,17 +93,17 @@ function Client({ fields, st, set, onSend }: { fields: F[]; st: Record<string, S
           const locked = st[f.id] === "approved";
           return (
             <div key={f.id} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2"><label htmlFor={`demo-${f.id}`} className="text-sm font-medium">{f.label}</label>{locked ? <span className="inline-flex items-center gap-1 text-[11px] text-seal"><Lock className="h-3 w-3" />Approved — locked</span> : st[f.id] === "sent" && <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-seal"><span key={f.value} aria-hidden className="demo-save-dot h-1.5 w-1.5 rounded-full bg-seal" />saved</span>}</div>
+              <div className="flex items-center justify-between gap-2"><label htmlFor={`demo-${f.id}`} className="text-sm font-medium">{f.label}</label>{locked ? <span className="inline-flex items-center gap-1 text-micro text-seal"><Lock className="h-3 w-3" />Approved — locked</span> : st[f.id] === "sent" && <span className="inline-flex items-center gap-1.5 font-mono text-micro text-seal"><span key={f.value} aria-hidden className="demo-save-dot h-1.5 w-1.5 rounded-full bg-seal" />saved</span>}</div>
               {f.kind === "text" ? (
                 <div>
                   <input id={`demo-${f.id}`} className={inputClass} disabled={locked} maxLength={f.limit} value={f.value} placeholder="Type here. It saves automatically." onChange={(e) => set(f.id, e.target.value)} />
                   {f.limit && <div className={"mt-2 flex items-center gap-3 transition-colors duration-200 " + (f.value.length === f.limit ? "text-destructive" : f.value.length >= f.limit * 0.9 ? "text-warn-foreground" : "text-seal")}>
                     <div aria-hidden className="h-0.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="demo-limit-bar h-full rounded-full bg-current" style={{ width: `${f.value.length / f.limit * 100}%` }} /></div>
-                    <span className="flex w-32 shrink-0 justify-end gap-1 font-mono text-[10px] tabular-nums"><span key={f.value.length} className="demo-count inline-block">{f.value.length}</span>/{f.limit}{f.value.length === f.limit && <Lock aria-label="Character limit reached" className="h-3 w-3" />}</span>
+                    <span className="flex w-32 shrink-0 justify-end gap-1 font-mono text-micro tabular-nums"><span key={f.value.length} className="demo-count inline-block">{f.value.length}</span>/{f.limit}{f.value.length === f.limit && <Lock aria-label="Character limit reached" className="h-3 w-3" />}</span>
                   </div>}
                 </div>
               ) : f.value ? (
-                <div role="status" className="demo-photo-ready flex min-h-16 items-center gap-2 rounded-md border border-seal/30 bg-accent/40 px-3 py-2 text-xs"><Check aria-hidden className="h-4 w-4 shrink-0 text-seal" /><div className="min-w-0"><p className="break-words">{f.value}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">Sample photo</p></div></div>
+                <div role="status" className="demo-photo-ready flex min-h-16 items-center gap-2 rounded-md border border-seal/30 bg-accent/40 px-3 py-2 text-xs"><Check aria-hidden className="h-4 w-4 shrink-0 text-seal" /><div className="min-w-0"><p className="break-words">{f.value}</p><p className="mt-1 font-mono text-micro text-muted-foreground">Sample photo</p></div></div>
               ) : (
                 <Button id={`demo-${f.id}`} type="button" variant="outline" disabled={busy !== null} onClick={() => setBusy(f.id)} className="relative h-16 w-full overflow-hidden whitespace-normal border-dashed bg-card px-3 text-xs text-muted-foreground hover:border-primary hover:text-foreground disabled:border-primary disabled:opacity-100">{busy === f.id ? <><span role="status" className="text-foreground">Converting sample to WebP…</span><span aria-hidden className="demo-conversion-bar absolute bottom-0 left-0 h-0.5 bg-seal" /></> : <><Upload aria-hidden />Click to upload a sample photo</>}</Button>
               )}
@@ -131,7 +131,7 @@ function Studio({ fields, st, review }: { fields: F[]; st: Record<string, St>; r
         <div>
           <p className="text-xs text-muted-foreground">← Requests</p>
           <p className="font-display text-xl font-semibold tracking-[-0.03em]">Bloom Bakery</p>
-          <p className="font-mono text-[11px] text-muted-foreground">New website content · {n}/{fields.length} fields · {approved} approved</p>
+          <p className="font-mono text-micro text-muted-foreground">New website content · {n}/{fields.length} fields · {approved} approved</p>
         </div>
         {PAGES.map((p, i) => (
           <div key={p} className="rounded-lg border border-border p-3">
@@ -140,11 +140,11 @@ function Studio({ fields, st, review }: { fields: F[]; st: Record<string, St>; r
               const s = st[f.id] ?? "empty";
               return (
                 <div key={f.id} data-approved={s === "approved"} className="demo-review-row flex min-h-16 flex-wrap items-center gap-2 border-t border-border py-2 first:border-t-0">
-                  <div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{f.label}</p><p className="truncate text-sm">{f.value || <span className="text-muted-foreground">Not sent yet</span>}</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-micro text-muted-foreground">{f.label}</p><p className="truncate text-sm">{f.value || <span className="text-muted-foreground">Not sent yet</span>}</p></div>
                   {s === "sent" ? (
                     <div className="flex gap-1.5">
-                      <button type="button" onClick={() => review(f.id, "adjust")} className="rounded-md border border-border px-2 py-1 text-[11px] hover:bg-muted">Request change</button>
-                      <Button type="button" size="sm" onClick={() => review(f.id, "approved")} className="press h-7 px-2 text-[11px] shadow-btn"><Check aria-hidden className="h-3 w-3" />Approve</Button>
+                      <button type="button" onClick={() => review(f.id, "adjust")} className="rounded-md border border-border px-2 py-1 text-micro hover:bg-muted">Request change</button>
+                      <Button type="button" size="sm" onClick={() => review(f.id, "approved")} className="press h-7 px-2 text-micro shadow-btn"><Check aria-hidden className="h-3 w-3" />Approve</Button>
                     </div>
                   ) : s === "approved" ? (
                     <Button type="button" variant="ghost" size="sm" onClick={() => review(f.id, "sent")} aria-label={`Unlock ${f.label}`} title="Unlock" className="demo-lock-stamp h-7 px-1"><Badge s="approved" /></Button>
@@ -158,12 +158,12 @@ function Studio({ fields, st, review }: { fields: F[]; st: Record<string, St>; r
       <aside className="space-y-3">
         <div className="space-y-2 rounded-lg border border-border p-3">
           <div className="flex items-center justify-between"><p className="text-xs font-medium">Client link</p><Badge s="active" /></div>
-          <p className="break-all rounded bg-muted p-2 font-mono text-[10px]">{LINK}</p>
+          <p className="break-all rounded bg-muted p-2 font-mono text-micro">{LINK}</p>
           <button type="button" onClick={() => setCopied(true)} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-card py-1.5 text-xs shadow-card hover:bg-muted">{copied ? <><Check className="h-3 w-3" />Copied</> : <><Copy className="h-3 w-3" />Copy</>}</button>
         </div>
         <div className="space-y-1.5 rounded-lg border border-border p-3">
           <p className="text-xs font-medium">Export</p>
-          {["Webflow CMS (API)", "ZIP (WebP)", "Webflow CSV", "Framer JSON"].map((x) => <p key={x} className="rounded-md border border-border px-2 py-1 font-mono text-[10px] text-muted-foreground">{x}</p>)}
+          {["Webflow CMS (API)", "ZIP (WebP)", "Webflow CSV", "Framer JSON"].map((x) => <p key={x} className="rounded-md border border-border px-2 py-1 font-mono text-micro text-muted-foreground">{x}</p>)}
         </div>
       </aside>
     </div>

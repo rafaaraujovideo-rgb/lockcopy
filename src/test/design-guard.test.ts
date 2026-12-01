@@ -10,6 +10,7 @@ const BANNED: { name: string; re: RegExp }[] = [
   { name: "dark rounded CTA card", re: /rounded-(lg|xl|2xl)[^"]*bg-primary[^"]*px-8[^"]*py-10/ },
   { name: "mono uppercase label", re: /font-mono[^"]*uppercase|uppercase[^"]*font-mono/ },
   { name: "numbered feature cards", re: /n="0\d"/ },
+  { name: "ad-hoc pixel font size (use the type scale)", re: /\btext-\[\d+(\.\d+)?(px|rem)\]/ },
   { name: "fake browser traffic lights", re: /rounded-full bg-(red|yellow|green)-\d/ },
 ];
 

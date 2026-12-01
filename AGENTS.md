@@ -56,3 +56,5 @@ use the editor.
 - Choosing Solo is refused (Billing UI and startCheckout) while teammates or pending invites exceed 1 seat — teams never keep working on the cheaper plan, and nobody is removed automatically.
 - Headings and meta text use the type-scale utilities in src/styles.css and src/test/design-guard.test.ts bans rejected AI-default patterns — keeps one designed system instead of ad-hoc sizes drifting back.
 - Scroll reveal never hides content (transform only) — screenshots, link previews and slow devices always see the full page.
+- Font sizes come only from the type scale (text-display/title/section/body/meta/micro and Tailwind steps); design-guard bans arbitrary text-[px|rem] — prevents ad-hoc sizes drifting back.
+- Focus-visible outline is set once in src/styles.css for all interactive elements — every control gets the same visible keyboard state.

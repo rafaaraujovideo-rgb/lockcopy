@@ -109,23 +109,23 @@ function SignIn() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold">Norte Studio · Website content</p>
-              <p className="font-mono text-[11px] text-muted-foreground">client: hello@alvaro-cafe.pt</p>
+              <p className="font-mono text-micro text-muted-foreground">client: hello@alvaro-cafe.pt</p>
             </div>
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">Ready to export</span>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-micro font-medium text-accent-foreground">Ready to export</span>
           </div>
           <div className="mt-4 space-y-2.5">
             {[["Homepage", "4/4"], ["About", "3/3"], ["Menu", "6/6"]].map(([page, n], i) => (
               <div key={page} className="flex items-center gap-3 text-sm" style={{ animation: `lc-in .5s ${0.15 + i * 0.12}s both` }}>
                 <span className="grid h-5 w-5 place-items-center rounded-full bg-seal/15 text-seal"><Check className="h-3 w-3" /></span>
                 <span className="flex-1">{page}</span>
-                <span className="font-mono text-[11px] text-muted-foreground">{n} approved</span>
+                <span className="font-mono text-micro text-muted-foreground">{n} approved</span>
               </div>
             ))}
           </div>
           <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-seal" style={{ animation: "lc-bar 1.2s .3s both" }} /></div>
-          <div className="mt-3 flex gap-2 font-mono text-[11px] text-muted-foreground"><span className="rounded border border-border px-1.5 py-0.5">webflow.csv</span><span className="rounded border border-border px-1.5 py-0.5">framer.json</span><span className="rounded border border-border px-1.5 py-0.5">assets.zip</span></div>
+          <div className="mt-3 flex gap-2 font-mono text-micro text-muted-foreground"><span className="rounded border border-border px-1.5 py-0.5">webflow.csv</span><span className="rounded border border-border px-1.5 py-0.5">framer.json</span><span className="rounded border border-border px-1.5 py-0.5">assets.zip</span></div>
         </div>
-        <p className="font-mono text-[11px] text-muted-foreground">14-day trial · no credit card required · cancel anytime</p>
+        <p className="font-mono text-micro text-muted-foreground">14-day trial · no credit card required · cancel anytime</p>
       </aside>
       <div className="flex items-center justify-center px-5 py-12">
       <div className="w-full max-w-sm space-y-5">

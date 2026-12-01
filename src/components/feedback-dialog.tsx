@@ -67,7 +67,7 @@ export function FeedbackDialog({ open, onOpenChange, orgId }: { open: boolean; o
               placeholder={KINDS.find((k) => k.id === kind)?.hint} className={inputClass + " resize-none"} aria-label="Message" />
             {error && <p className="text-xs text-destructive">{error}</p>}
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-muted-foreground">Sent with your account email and current page.</span>
+              <span className="text-micro text-muted-foreground">Sent with your account email and current page.</span>
               <Btn onClick={submit} disabled={busy}>{busy ? "Sending…" : "Send"}</Btn>
             </div>
           </>

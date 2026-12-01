@@ -31,7 +31,7 @@ export function CommandMenu({ onFeedback }: { onFeedback?: () => void }) {
   return (
     <>
       <button type="button" aria-label="Search requests or navigate" onClick={() => setOpen(true)} className="hidden h-8 items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted-foreground hover:text-foreground sm:inline-flex">
-        Search <kbd className="font-mono text-[10px]">⌘K</kbd>
+        Search <kbd className="font-mono text-micro">⌘K</kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Search requests or jump to a page…" />

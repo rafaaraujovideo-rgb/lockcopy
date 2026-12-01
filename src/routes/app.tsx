@@ -60,7 +60,7 @@ function AppLayout() {
   if (!org) {
     return (
       <div className="min-h-screen">
-        <header className="border-b border-border px-5 py-3"><Link to="/"><Logo className="text-[15px]" markClassName="h-6 w-6" /></Link></header>
+        <header className="border-b border-border px-5 py-3"><Link to="/"><Logo className="text-base" markClassName="h-6 w-6" /></Link></header>
         <main className="mx-auto max-w-6xl px-5 py-10">{body}</main>
       </div>
     );

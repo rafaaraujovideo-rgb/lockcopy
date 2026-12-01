@@ -134,7 +134,7 @@ function Dashboard() {
               return (
                 <Link key={r.id} to="/app/requests/$id" params={{ id: r.id }} className={`group relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 ${compact ? "py-1.5" : "py-3"} outline-hidden transition-colors duration-150 last:border-b-0 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:origin-center before:scale-y-0 before:bg-primary before:transition-transform before:duration-200 hover:bg-muted/50 hover:before:scale-y-100 focus-visible:bg-muted/50 focus-visible:before:scale-y-100 sm:grid-cols-[1fr_9rem_10rem_7rem] motion-reduce:before:transition-none`}>
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-semibold tracking-tight">{r.client_name}</p>
+                    <p className="truncate text-base font-semibold tracking-tight">{r.client_name}</p>
                     {!compact && <p className="truncate text-xs text-muted-foreground">{r.title}</p>}
                   </div>
                   <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">{fmtDate(r.due_date)}</span>

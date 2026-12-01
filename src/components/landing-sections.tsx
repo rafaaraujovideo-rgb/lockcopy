@@ -29,7 +29,7 @@ export function BeforeAfter() {
               <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{m.from} · <span className="font-normal text-muted-foreground">{m.s}</span></p>
-                {m.n && <p className="mt-1 flex items-center gap-1 font-mono text-[11px] text-muted-foreground"><Paperclip className="h-3 w-3" />{m.n}</p>}
+                {m.n && <p className="mt-1 flex items-center gap-1 font-mono text-micro text-muted-foreground"><Paperclip className="h-3 w-3" />{m.n}</p>}
               </div>
               {m.w && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warn-foreground" />}
             </li>
@@ -121,7 +121,7 @@ export function SampleExport() {
         <p className="eyebrow">See the output</p>
         <h3 className="mt-2 text-xl font-bold tracking-tight">Download a sample export.</h3>
         <p className="mt-1.5 max-w-md text-sm text-muted-foreground">These are the files you get: a Webflow CSV, a Framer JSON file and WebP images sorted by page.</p>
-        <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">{["webflow.csv", "framer.json", "home/…/facade.webp", "README.txt"].map((x) => <span key={x} className="rounded-md border border-border bg-background px-2 py-1">{x}</span>)}</div>
+        <div className="mt-3 flex flex-wrap gap-2 font-mono text-micro">{["webflow.csv", "framer.json", "home/…/facade.webp", "README.txt"].map((x) => <span key={x} className="rounded-md border border-border bg-background px-2 py-1">{x}</span>)}</div>
       </div>
       <button onClick={get} disabled={busy} className="press inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-btn hover:bg-ink-soft disabled:opacity-60">
         <Download className="h-4 w-4" />{busy ? "Preparing…" : "Download sample ZIP"}
@@ -201,7 +201,7 @@ export function LockToggle() {
 export function ExportPeek() {
   const [f, setF] = useState<"csv" | "json">("csv");
   return (
-    <div className="rounded-md border border-border bg-background text-[11px]">
+    <div className="rounded-md border border-border bg-background text-micro">
       <div className="relative grid w-fit grid-cols-2 border-b border-border">
         <span aria-hidden className="pill absolute inset-y-0 left-0 w-1/2 bg-card shadow-card" style={{ transform: f === "json" ? "translateX(100%)" : "none" }} />
         {(["csv", "json"] as const).map((k) => <button key={k} type="button" onClick={() => setF(k)} className={"relative px-3 py-1.5 font-mono transition-colors " + (f === k ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{k === "csv" ? "webflow.csv" : "framer.json"}</button>)}
@@ -256,7 +256,7 @@ export function WebpTry() {
       {r ? (
         <div className="flex items-center gap-3 animate-lc-in">
           <img src={r.url} alt="Your photo converted to WebP" className="h-12 w-12 rounded object-cover" />
-          <div className="font-mono text-[11px]"><p className="text-muted-foreground line-through">{kb(r.a)}</p><p className="font-medium text-seal">{kb(r.b)} WebP · −{Math.max(0, Math.round((1 - r.b / r.a) * 100))}%</p></div>
+          <div className="font-mono text-micro"><p className="text-muted-foreground line-through">{kb(r.a)}</p><p className="font-medium text-seal">{kb(r.b)} WebP · −{Math.max(0, Math.round((1 - r.b / r.a) * 100))}%</p></div>
         </div>
       ) : (
         <p className="text-muted-foreground"><span className="font-medium text-foreground">{busy ? "Converting…" : "Pick a photo"}</span>. It's converted right here, never uploaded.</p>

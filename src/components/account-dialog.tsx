@@ -80,7 +80,7 @@ export function AccountDialog({ open, onOpenChange, email }: { open: boolean; on
               <input type="password" autoComplete="new-password" aria-label="Repeat new password" className={inputClass} value={pw2} placeholder="Repeat new password" onChange={(e) => setPw2(e.target.value)} />
               <Btn variant="outline" disabled={busy !== "" || !pw || !pw2} onClick={savePw}>{busy === "pw" ? "Saving…" : "Update"}</Btn>
             </div>
-            {!methods.includes("email") && methods.length > 0 && <span className="block text-[11px] text-muted-foreground">Setting a password lets you also sign in with your email.</span>}
+            {!methods.includes("email") && methods.length > 0 && <span className="block text-micro text-muted-foreground">Setting a password lets you also sign in with your email.</span>}
           </label>
           <div className="border-t border-border pt-4">
             {!danger ? (

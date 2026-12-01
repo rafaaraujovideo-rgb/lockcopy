@@ -39,7 +39,7 @@ export function HScroll({ children, className, hint, fade = "from-background", l
         <div aria-hidden className={cn(edge, fade, "right-0 rounded-r-lg", at.end ? "opacity-0" : "opacity-100")} />
         {left && <div aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-lg bg-gradient-to-r to-transparent transition-opacity duration-300", fade, at.start ? "opacity-0" : "opacity-100")} />}
       </div>
-      {hint && <p className="mt-3 font-mono text-[11px] text-muted-foreground sm:hidden">{hint}</p>}
+      {hint && <p className="mt-3 font-mono text-micro text-muted-foreground sm:hidden">{hint}</p>}
     </div>
   );
 }
