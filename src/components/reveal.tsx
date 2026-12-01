@@ -23,7 +23,7 @@ export function ReminderTimeline() {
     { d: "Mar 16", t: "Still waiting · 2 days late", s: "Scheduled" },
   ];
   return (
-    <ol className="space-y-1.5 font-mono text-micro">
+    <ol className="space-y-1.5 text-micro tabular-nums">
       {steps.map((x) => (
         <li key={x.d} className="flex items-center gap-3 rounded-md border border-border bg-background px-2.5 py-1.5">
           <span className="w-12 text-muted-foreground">{x.d}</span>

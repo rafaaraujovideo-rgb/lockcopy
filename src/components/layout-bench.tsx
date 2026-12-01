@@ -24,7 +24,6 @@ export function LayoutBench() {
   const [text, setText] = useState(FIT);
   const [phase, setPhase] = useState<Phase>("editing");
   const [lines, setLines] = useState(2);
-  const [boxW, setBoxW] = useState(0);
   const head = useRef<HTMLParagraphElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -45,7 +44,6 @@ export function LayoutBench() {
     const measure = () => {
       const lh = parseFloat(getComputedStyle(el).lineHeight) || 1;
       setLines(Math.max(1, Math.round(el.scrollHeight / lh)));
-      setBoxW(Math.round(b.getBoundingClientRect().width));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -150,7 +148,7 @@ export function LayoutBench() {
               <div className="bench-col min-w-0">
                 <p className="text-micro text-muted-foreground">Residential architecture · Lisbon</p>
                 <div ref={box} className="bench-box relative mt-7" data-state={over ? "over" : phase === "approved" ? "approved" : "fits"}>
-                  <span aria-hidden className="bench-dim font-mono text-micro tabular-nums">{boxW ? `${boxW} px` : "…"} · {Math.min(lines, 99)} / {MAX_LINES} lines</span>
+                  <span aria-hidden className="bench-dim font-mono text-micro tabular-nums">{Math.min(lines, 99)} / {MAX_LINES} lines</span>
                   <p ref={head} aria-live="polite" className="bench-head font-bold">{text || "\u00a0"}</p>
                   {phase === "approved" && <span className="demo-lock-stamp absolute -right-1 -top-3 inline-flex items-center gap-1 rounded bg-seal px-1.5 py-0.5 text-micro font-medium text-primary-foreground"><Lock aria-hidden className="h-3 w-3" />Approved</span>}
                 </div>

@@ -67,7 +67,7 @@ function Dashboard() {
       {q.isLoading ? (
         <div className="space-y-4" aria-busy="true" aria-label="Loading requests">
           <div className="h-4 w-80 max-w-full animate-pulse rounded bg-muted" />
-          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-window">
+          <div className="overflow-hidden rounded-xl bg-card shadow-window">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-border px-4 py-3 last:border-b-0 sm:grid-cols-[1fr_9rem_10rem_7rem]">
                 <div className="space-y-1.5"><div className="h-3.5 w-36 animate-pulse rounded bg-muted" /><div className="h-2.5 w-24 animate-pulse rounded bg-muted/70" /></div>
@@ -99,7 +99,7 @@ function Dashboard() {
           </dl>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input className={inputClass + " sm:max-w-xs"} type="search" placeholder="Search client or request" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search requests" />
-            <div className="flex flex-wrap gap-1" role="tablist">
+            <div className="segmented flex flex-wrap gap-0.5 rounded-md p-0.5" role="tablist">
               {TABS.map(([k, label]) => (
                 <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-md px-2.5 py-1 text-xs transition-colors ${tab === k ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"}`}>
                   {label} <span className="tabular-nums opacity-60">{all.filter((r) => tabMatch(k, r)).length}</span>
@@ -107,15 +107,15 @@ function Dashboard() {
               ))}
             </div>
             <div className="flex items-center gap-2 sm:ml-auto">
-              <select aria-label="Sort requests" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-8 rounded-md border border-border bg-card px-2 text-xs shadow-card">
+              <select aria-label="Sort requests" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="btn-quiet h-8 rounded-md px-2 text-xs">
                 <option value="recent">Newest first</option>
                 <option value="due">Due soonest</option>
                 <option value="progress">Least complete</option>
               </select>
-              <button type="button" onClick={toggleDensity} aria-pressed={compact} className="h-8 rounded-md border border-border bg-card px-2.5 text-xs shadow-card hover:bg-muted">{compact ? "Comfortable view" : "Compact view"}</button>
+              <button type="button" onClick={toggleDensity} aria-pressed={compact} className="btn-quiet h-8 rounded-md px-2.5 text-xs">{compact ? "Comfortable view" : "Compact view"}</button>
             </div>
           </div>
-          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-window">
+          <div className="overflow-hidden rounded-xl bg-card shadow-window">
             {rows.length === 0 && (
               <div className="flex flex-col items-start gap-2 px-4 py-8">
                 <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground"><SearchX className="h-4 w-4" /></span>

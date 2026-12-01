@@ -67,8 +67,11 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
             <div className="min-w-0"><h2 className="text-title max-w-xl">Still chasing clients for website copy and photos by email? You're probably still waiting for some of it.</h2></div>
-            <p className="text-body text-ink-soft md:pb-1">Answers arrive across emails, attachments and chat. Lockcopy turns them into one checklist per page, with nothing left out.</p>
+            <p className="text-body text-ink-soft md:pb-1">Answers arrive across emails, attachments and chat. Lockcopy turns them into one checklist per page, with nothing left out. This is the page your client opens.</p>
           </div>
+          <Reveal><figure className="mt-12 overflow-hidden rounded-xl [box-shadow:var(--shadow-window)]">
+            <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
+          </figure></Reveal>
         </div>
       </section>
 
@@ -94,15 +97,6 @@ function Landing() {
               <ExportPeek />
             </Step>
           </ol>
-        </div>
-      </section>
-
-      <section>
-        <div className="mx-auto max-w-6xl px-6 section-y">
-          <h2 className="text-title max-w-xl">What your client sees when they open the link</h2>
-          <Reveal><figure className="mt-10 overflow-hidden rounded-lg border border-border bg-card shadow-card">
-            <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
-                      </figure></Reveal>
         </div>
       </section>
 
