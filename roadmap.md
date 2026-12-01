@@ -55,5 +55,5 @@
 - [x] Fase B — Botões e campos com relevo (btn-primary / btn-quiet / shadow-field) em todo o site.
 - [x] Fase C (parte) — Preços sem lista de vistos repetida; FAQ aberta em vez de acordeão; testes a bloquear o regresso.
 - [ ] Fase A — Fichas por ecrã com capturas antes/depois.
-- [ ] Fase C (resto) — Topo da página inicial e funcionalidades como fluxo real.
+- [x] Fase C (resto) — Funcionalidades contadas como fluxo real (enviar → preencher → lembrar → rever → exportar).
 - [ ] Fases D, E, F — Portal, área da agência (confirmar com sessão iniciada) e verificação final.

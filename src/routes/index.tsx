@@ -82,26 +82,25 @@ function Landing() {
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <h2 className="text-title max-w-2xl">Client onboarding for website content, built for Webflow and Framer</h2>
-          <Reveal><div className="stagger mt-12 grid overflow-hidden rounded-lg border border-border bg-border md:grid-cols-6" style={{ gap: 1 }}>
-            <Feature className="md:col-span-4" t="Per-page templates" d="Templates for a business site, landing page, online store and rebrand. Each page lists the text and files you need.">
-              <div className="space-y-1.5 font-mono text-micro">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
-            </Feature>
-            <Feature className="md:col-span-2" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later.">
-              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 font-mono text-micro text-seal">● Saved</p></div>
-            </Feature>
-            <Feature className="md:col-span-2" t="Field-by-field review" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
-              <LockToggle />
-            </Feature>
-            <Feature className="md:col-span-4" t="Exports for your site builder" d="A ZIP with a folder per page, a CSV for the Webflow CMS and a JSON file for Framer. Images are converted to WebP.">
-              <ExportPeek />
-            </Feature>
-            <Feature className="md:col-span-3" t="Smaller images" d="Images your client uploads are converted to WebP. You can try it here with one of your photos.">
-              <WebpTry />
-            </Feature>
-            <Feature className="md:col-span-3" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
+          <p className="text-body mt-3 max-w-xl text-ink-soft">One request, from the first link to the files in your site builder.</p>
+          <ol className="mt-12 border-t border-border">
+            <Step stage="You send" t="A checklist per page" d="Start from a template for a business site, landing page, online store or rebrand. Each page lists the text and files you need, with a limit that fits your layout.">
+              <div className="space-y-1.5 text-xs">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
+            </Step>
+            <Step stage="Client fills" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later. Images are converted to WebP.">
+              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 text-micro text-seal">● Saved</p></div>
+              <div className="mt-3"><WebpTry /></div>
+            </Step>
+            <Step stage="Lockcopy reminds" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
               <ReminderTimeline />
-            </Feature>
-          </div></Reveal>
+            </Step>
+            <Step stage="You review" t="Approve field by field" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
+              <LockToggle />
+            </Step>
+            <Step stage="You export" t="Straight into your site builder" d="A ZIP with a folder per page, a CSV for the Webflow CMS and a JSON file for Framer.">
+              <ExportPeek />
+            </Step>
+          </ol>
         </div>
       </section>
 
@@ -181,11 +180,12 @@ function Landing() {
   );
 }
 
-function Feature({ t, d, children, className = "" }: { t: string; d: string; children: React.ReactNode; className?: string }) {
+function Step({ stage, t, d, children }: { stage: string; t: string; d: string; children: React.ReactNode }) {
   return (
-    <div className={"flex flex-col gap-6 bg-card p-8 " + className}>
-      <div><h3 className="text-section">{t}</h3><p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{d}</p></div>
-      <div className="mt-auto">{children}</div>
-    </div>
+    <li className="grid gap-6 border-b border-border py-10 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+      <p className="text-meta flex items-center gap-2 md:items-start md:pt-1"><span className="size-1.5 shrink-0 rounded-full bg-seal" aria-hidden />{stage}</p>
+      <div className="min-w-0"><h3 className="text-section">{t}</h3><p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{d}</p></div>
+      <div className="min-w-0">{children}</div>
+    </li>
   );
 }
