@@ -37,9 +37,10 @@ function Landing() {
     <div className="min-h-screen">
       <SiteHeader />
 
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 pt-16 md:pt-24">
+      <section className="hero-wash border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 pt-14 md:pt-20">
           <div className="mx-auto max-w-3xl text-center">
+            <p className="text-meta mx-auto mb-6 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-foreground shadow-card">Built for Webflow and Framer studios</p>
             <h1 className="text-display mx-auto max-w-[16ch]">{HEADLINE}</h1>
             <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
@@ -48,9 +49,11 @@ function Landing() {
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <figure className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)] md:mt-16">
+          <div className="bezel mx-auto mt-14 max-w-5xl rounded-t-2xl p-2 pb-0 md:mt-16 md:p-3 md:pb-0">
+          <figure className="overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)]">
             <img src={portalShot.url} alt="Lockcopy client portal: an architecture studio website request with page tabs, an approved headline and a cover photo" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
           </figure>
+          </div>
         </div>
       </section>
 
@@ -65,20 +68,24 @@ function Landing() {
             <p className="text-body mt-3 text-ink-soft">Everything your client needs to send, in one place, in the size your design expects.</p>
           </div>
           <div className="mt-16 space-y-16 md:space-y-24">
-            {VALUE.map(({ t, d, Snip }, i) => (
+            {VALUE.map(({ k, t, d, pts, Snip }, i) => (
               <div key={t} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
                 <div className={"min-w-0 " + (i % 2 ? "md:order-2" : "")}>
-                  <h3 className="text-title">{t}</h3>
+                  <p className="text-meta font-semibold text-primary">{k}</p>
+                  <h3 className="text-title mt-2">{t}</h3>
                   <p className="text-body mt-4 max-w-md text-ink-soft">{d}</p>
+                  <ul className="mt-6 space-y-2 text-sm">
+                    {pts.map((x) => <li key={x} className="flex items-center gap-2"><Check className="size-4 shrink-0 text-primary" aria-hidden />{x}</li>)}
+                  </ul>
                 </div>
-                <div className="min-w-0"><Snip /></div>
+                <div className="snippet-canvas min-w-0 rounded-2xl p-5 sm:p-8 md:p-10"><Snip /></div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how" className="scroll-mt-16 bg-primary text-primary-foreground">
+      <section id="how" className="ink-band scroll-mt-16 text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-title">How it works</h2>
@@ -86,9 +93,12 @@ function Landing() {
           </div>
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map(({ t, d }, i) => (
-              <li key={t} className="min-w-0 border-t border-primary-foreground/30 pt-6">
-                <p className="text-meta tabular-nums text-primary-foreground/60">Step {i + 1}</p>
-                <h3 className="text-section mt-2">{t}</h3>
+              <li key={t} className="relative min-w-0">
+                <div className="flex items-center gap-4">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-foreground text-sm font-semibold tabular-nums text-primary">{i + 1}</span>
+                  {i < STEPS.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-primary-foreground/25 md:block" />}
+                </div>
+                <h3 className="text-section mt-5">{t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{d}</p>
               </li>
             ))}
@@ -114,11 +124,12 @@ function Landing() {
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className={"flex flex-col rounded-lg border bg-card p-8 " + (k === "agency" ? "border-foreground" : "border-border")}>
+              <div key={k} className={"relative flex flex-col rounded-2xl p-8 " + (k === "agency" ? "surface-sheet ring-2 ring-primary" : "border border-border bg-card")}>
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="text-section">{p.name}</h3>
                   <span className="text-meta">{k === "agency" ? "For studios with a team" : "For freelancers"}</span>
                 </div>
+                {k === "agency" && <span className="text-meta absolute -top-3 left-8 rounded-full bg-primary px-3 py-0.5 font-medium text-primary-foreground">Included in your trial</span>}
                 <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
@@ -141,11 +152,14 @@ function Landing() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-2xl px-6 section-y text-center">
+      <section className="px-6 pb-16 md:pb-24">
+        <div className="hero-wash surface-sheet mx-auto max-w-5xl rounded-3xl px-6 py-16 text-center md:py-24">
           <h2 className="text-title">Use Lockcopy for your next client's website.</h2>
           <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
-          <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-8 inline-block rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
+            <a href="#pricing" className="btn-quiet rounded-md px-6 py-3 text-sm font-medium">Compare plans</a>
+          </div>
         </div>
       </section>
 
@@ -155,9 +169,9 @@ function Landing() {
 }
 
 const VALUE = [
-  { t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
-  { t: "Limits that fit your layout", d: "Each field has the character limit your design allows, and images are converted to WebP before they reach you.", Snip: LimitSnip },
-  { t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
+  { k: "Collect", pts: ["Works on any phone", "Reminders before the deadline"], t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
+  { k: "Fit", pts: ["Live character count per field", "Photos resized to WebP"], t: "Limits that fit your layout", d: "Each field has the character limit your design allows, and images are converted to WebP before they reach you.", Snip: LimitSnip },
+  { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
 
 function Sheet({ children }: { children: ReactNode }) {
