@@ -1,9 +1,9 @@
 import { Testimonials } from "@/components/testimonials";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
-import { Link2, Ruler, Download, Check, Lock, MessageSquare } from "lucide-react";
+import { Download, Check, Lock, MessageSquare } from "lucide-react";
 import portalShot from "@/assets/client_portal_halden.webp.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
@@ -64,30 +64,32 @@ function Landing() {
             <h2 className="text-title">Stop chasing website content by email</h2>
             <p className="text-body mt-3 text-ink-soft">Everything your client needs to send, in one place, in the size your design expects.</p>
           </div>
-          <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            {VALUE.map(({ icon: Icon, t, d }) => (
-              <div key={t} className="min-w-0">
-                <span className="inline-flex size-10 items-center justify-center rounded-md border border-border bg-card text-foreground"><Icon className="size-5" aria-hidden /></span>
-                <h3 className="text-section mt-5">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+          <div className="mt-16 space-y-16 md:space-y-24">
+            {VALUE.map(({ t, d, Snip }, i) => (
+              <div key={t} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+                <div className={"min-w-0 " + (i % 2 ? "md:order-2" : "")}>
+                  <h3 className="text-title">{t}</h3>
+                  <p className="text-body mt-4 max-w-md text-ink-soft">{d}</p>
+                </div>
+                <div className="min-w-0"><Snip /></div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how" className="scroll-mt-16 border-b border-border bg-card">
+      <section id="how" className="scroll-mt-16 bg-primary text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-title">How it works</h2>
-            <p className="text-body mt-3 text-ink-soft">From the first link to the files in your site builder.</p>
+            <p className="text-body mt-3 text-primary-foreground/70">From the first link to the files in your site builder.</p>
           </div>
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map(({ t, d }, i) => (
-              <li key={t} className="min-w-0 border-t border-foreground pt-6">
-                <p className="text-meta tabular-nums">Step {i + 1}</p>
+              <li key={t} className="min-w-0 border-t border-primary-foreground/30 pt-6">
+                <p className="text-meta tabular-nums text-primary-foreground/60">Step {i + 1}</p>
                 <h3 className="text-section mt-2">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{d}</p>
               </li>
             ))}
           </ol>
@@ -153,10 +155,64 @@ function Landing() {
 }
 
 const VALUE = [
-  { icon: Link2, t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can finish later." },
-  { icon: Ruler, t: "Limits that fit your layout", d: "Set a character limit per field and get images converted to WebP, so nothing breaks your design." },
-  { icon: Download, t: "Export in one click", d: "Approve field by field, then export a CSV for the Webflow CMS, a JSON file for Framer or a ZIP." },
+  { t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
+  { t: "Limits that fit your layout", d: "Each field has the character limit your design allows, and images are converted to WebP before they reach you.", Snip: LimitSnip },
+  { t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
+
+function Sheet({ children }: { children: ReactNode }) {
+  return <div aria-hidden className="surface-sheet rounded-xl border border-border p-5 md:p-6">{children}</div>;
+}
+
+function LinkSnip() {
+  return (
+    <Sheet>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5">
+        <span className="min-w-0 truncate text-sm tabular-nums text-ink-soft">lockcopy.com/c/<span className="text-foreground">k7f2q9-halden</span></span>
+        <span className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Copy link</span>
+      </div>
+      <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
+        {[["Home", "Done"], ["Studio", "Done"], ["Contact", "2 left"]].map(([pg, st]) => (
+          <div key={pg} className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
+            <p className="truncate font-medium">{pg}</p>
+            <p className={"text-meta truncate " + (st === "Done" ? "" : "text-foreground")}>{st}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-meta mt-4 inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Saved a few seconds ago</p>
+    </Sheet>
+  );
+}
+
+function LimitSnip() {
+  return (
+    <Sheet>
+      <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
+      <div className="mt-2 rounded-md border border-destructive/50 bg-background px-3 py-2.5 text-sm">Quiet buildings, made to last for <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">generations.</span></div>
+      <p className="text-meta mt-2">Shorten by 6 characters to fit the layout.</p>
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4 text-sm">
+        <span className="min-w-0 truncate"><span className="text-muted-foreground line-through">cover.jpg · 4.2 MB</span> <span className="mx-1 text-muted-foreground">→</span> cover.webp</span>
+        <span className="shrink-0 tabular-nums font-medium">380 KB</span>
+      </div>
+    </Sheet>
+  );
+}
+
+function ExportSnip() {
+  return (
+    <Sheet>
+      <p className="text-meta">12 of 12 fields approved</p>
+      <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-background text-sm">
+        {[["Webflow CMS", "halden-home.csv"], ["Framer", "halden-home.json"], ["All files", "halden-assets.zip"]].map(([k, f]) => (
+          <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
+            <span className="min-w-0 truncate"><span className="font-medium">{k}</span> <span className="text-muted-foreground tabular-nums">{f}</span></span>
+            <Download className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
 
 const STEPS = [
   { t: "Send a checklist", d: "Start from a template for a business site, landing page, store or rebrand, and send the link." },
@@ -172,7 +228,7 @@ const REVIEW = [
 
 function AgencyReview() {
   return (
-    <figure className="surface-sheet mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background [box-shadow:var(--shadow-window)]">
+    <figure className="mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background text-foreground [box-shadow:var(--shadow-window)]">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-3">
         <p className="min-w-0 truncate text-sm font-medium">Example request · Halden Architects, home page</p>
         <span className="text-meta shrink-0 tabular-nums">2 of 3 approved</span>
