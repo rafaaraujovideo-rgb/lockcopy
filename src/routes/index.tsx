@@ -286,7 +286,7 @@ function ExportSnip() {
       <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-background text-sm">
         {[["Webflow CMS", "halden-home.csv"], ["Framer", "halden-home.json"], ["All files", "halden-assets.zip"]].map(([k, f]) => (
           <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
-            <span className="flex min-w-0 items-center gap-3"><span className="file-chip shrink-0">{f.split(".").pop()!.toUpperCase()}</span><span className="min-w-0 truncate"><span className="font-medium">{k}</span> <span className="text-muted-foreground tabular-nums">{f}</span></span></span>
+            <span className="flex min-w-0 items-center gap-3"><span className="file-chip shrink-0">{(f ?? "").split(".").pop()?.toUpperCase()}</span><span className="min-w-0 truncate"><span className="font-medium">{k}</span> <span className="text-muted-foreground tabular-nums">{f}</span></span></span>
             <Download className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           </li>
         ))}
