@@ -71,7 +71,7 @@ function Termos() {
   return (
     <SiteShell>
     <div className="page-read page-y">
-      <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="h-px w-6 bg-border" />Legal document</p>
+      <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Legal document</p>
       <h1 className="mt-3 text-title">Terms of service</h1>
       <p className="mt-2 text-sm text-muted-foreground">Last updated: 21 November 2026</p>
       <div className="mt-10 space-y-10">

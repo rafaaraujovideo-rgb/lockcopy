@@ -60,7 +60,7 @@ function Dashboard() {
       {checkout === "cancel" && <Card className="text-sm text-muted-foreground">No card was added. Nothing was charged.</Card>}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div><p className="spec-label">Workspace</p><h1 className="mt-1 font-display text-title">Requests</h1></div>
+          <div><h1 className="font-display text-title">Requests</h1></div>
           <p className="mt-1 text-xs tabular-nums text-muted-foreground">{active} / {limit} active requests on your plan</p>
         </div>
       </div>
