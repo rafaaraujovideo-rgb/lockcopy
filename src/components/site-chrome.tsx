@@ -49,38 +49,39 @@ export function SiteHeader() {
 }
 
 const fl = "transition-colors hover:text-foreground";
+const flDark = "transition-colors hover:text-primary-foreground";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
+    <footer className="ink-band border-t border-primary-foreground/10 text-primary-foreground">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-14 md:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
         <div className="min-w-0">
-          <Logo className="text-lg" />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">Collect, approve and lock client content. Built for web freelancers and agencies.</p>
-          <a href="mailto:support@lockcopy.com" className="mt-5 inline-block text-sm font-medium underline decoration-border underline-offset-[6px] transition-colors hover:decoration-foreground">support@lockcopy.com</a>
+          <Logo className="text-lg" inverse />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-primary-foreground/65">Collect, approve and lock client content. Built for web freelancers and agencies.</p>
+          <a href="mailto:support@lockcopy.com" className="mt-5 inline-block text-sm font-medium underline decoration-primary-foreground/30 underline-offset-[6px] transition-colors hover:decoration-primary-foreground">support@lockcopy.com</a>
         </div>
         <div className="grid gap-10 sm:grid-cols-3">
           <FooterCol title="Product">
-            {nav.map((n) => <li key={n.hash}><Link to="/" hash={n.hash} className={fl}>{n.label}</Link></li>)}
-            <li><Link to="/login" className={fl}>Sign in</Link></li>
-            <li><Link to="/login" search={{ mode: "signup" }} className={fl}>Start 14-day trial</Link></li>
+            {nav.map((n) => <li key={n.hash}><Link to="/" hash={n.hash} className={flDark}>{n.label}</Link></li>)}
+            <li><Link to="/login" className={flDark}>Sign in</Link></li>
+            <li><Link to="/login" search={{ mode: "signup" }} className={flDark}>Start 14-day trial</Link></li>
           </FooterCol>
           <FooterCol title="Resources">
-            <li><Link to="/templates" className={fl}>Free templates</Link></li>
-            <li><Link to="/guides/collect-website-content" className={fl}>How to collect client content</Link></li>
-            <li><Link to="/compare/content-snare" className={fl}>Lockcopy vs Content Snare</Link></li>
-            <li><Link to="/compare/brieflasso" className={fl}>Lockcopy vs BriefLasso</Link></li>
-            <li><Link to="/compare/file-request-pro" className={fl}>Lockcopy vs File Request Pro</Link></li>
-            <li><Link to="/compare/google-docs" className={fl}>Google Docs alternative</Link></li>
+            <li><Link to="/templates" className={flDark}>Free templates</Link></li>
+            <li><Link to="/guides/collect-website-content" className={flDark}>How to collect client content</Link></li>
+            <li><Link to="/compare/content-snare" className={flDark}>Lockcopy vs Content Snare</Link></li>
+            <li><Link to="/compare/brieflasso" className={flDark}>Lockcopy vs BriefLasso</Link></li>
+            <li><Link to="/compare/file-request-pro" className={flDark}>Lockcopy vs File Request Pro</Link></li>
+            <li><Link to="/compare/google-docs" className={flDark}>Google Docs alternative</Link></li>
           </FooterCol>
           <FooterCol title="Legal">
-            <li><Link to="/privacy" className={fl}>Privacy</Link></li>
-            <li><Link to="/terms" className={fl}>Terms</Link></li>
-            <li><Link to="/dpa" className={fl}>Data processing</Link></li>
+            <li><Link to="/privacy" className={flDark}>Privacy</Link></li>
+            <li><Link to="/terms" className={flDark}>Terms</Link></li>
+            <li><Link to="/dpa" className={flDark}>Data processing</Link></li>
           </FooterCol>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-6"><div className="border-t border-border py-6 text-xs text-muted-foreground">© {new Date().getFullYear()} Lockcopy</div></div>
+      <div className="mx-auto max-w-6xl px-6"><div className="border-t border-primary-foreground/10 py-6 text-xs text-primary-foreground/60">© {new Date().getFullYear()} Lockcopy</div></div>
     </footer>
   );
 }
@@ -88,8 +89,8 @@ export function SiteFooter() {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="text-sm font-semibold text-foreground">{title}</h4>
-      <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">{children}</ul>
+      <h4 className="text-sm font-semibold text-primary-foreground">{title}</h4>
+      <ul className="mt-4 space-y-2.5 text-sm text-primary-foreground/60">{children}</ul>
     </div>
   );
 }
