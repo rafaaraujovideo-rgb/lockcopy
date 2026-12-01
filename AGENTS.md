@@ -61,4 +61,4 @@ use the editor.
 - Page containers use the page/page-read/page-article + page-y utilities in src/styles.css (72rem grid, 1.5rem gutter) — every page's content starts on the same left edge as the header logo.
 - Primary and secondary actions use the btn-primary / btn-quiet utilities in src/styles.css (also behind Button default/outline) — one tactile control style instead of flat ad-hoc fills.
 - Pricing lists only what differs per plan and states shared features once; FAQ answers stay visible (no accordion) — design-guard bans the old checkmark list and accordion.
-- Brand art direction is "content has a measure" (spec-sheet): limits are shown with SpecLabel, Ruler, LimitCounter and OverflowMark from src/components/spec.tsx and the --over token — one shared limit language across landing, portal and app.
+- Brand art direction is "content has a measure": the landing hero is LayoutBench (src/components/layout-bench.tsx), a live website section that reacts to client copy; SpecLabel/Ruler annotations stay off the landing page — the user found them drafty and unappealing there.

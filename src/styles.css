@@ -234,3 +234,22 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
 /* Spec-sheet language: "content has a measure". Labels, cuts and tick marks shared by landing, portal and app. */
 @utility spec-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.6875rem; line-height: 1.4; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted-foreground); }
 @utility overflow-cut { text-decoration: line-through; text-decoration-color: var(--over); text-decoration-thickness: 2px; color: var(--over); background: color-mix(in oklch, var(--over) 10%, transparent); }
+
+/* Layout bench: the live website that reacts to client copy (landing hero). */
+.bench-col { container-type: inline-size; }
+.bench-box { outline: 1px dashed color-mix(in oklch, var(--seal) 55%, transparent); outline-offset: 4px; transition: outline-color .25s; }
+.bench-box[data-state="over"] { outline-color: var(--over); }
+.bench-box[data-state="approved"] { outline-style: solid; outline-color: var(--seal); }
+.bench-head { font-size: 9.2cqw; line-height: 1.08; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.bench-box { height: calc(3 * 1.08 * 9.2cqw); }
+.bench-box[data-state="over"] .bench-head { color: var(--over); background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--over) 12%, transparent) 0 6px, transparent 6px 12px); }
+.bench-dim { position: absolute; left: 0; top: -1.35rem; color: var(--muted-foreground); }
+.bench-box[data-state="over"] .bench-dim { color: var(--over); }
+.bench-cursor { transform: translate(-2px, -2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .bench-cursor { transition: left .85s cubic-bezier(.22,.9,.24,1), top .85s cubic-bezier(.22,.9,.24,1); }
+  .bench-count { display: inline-block; animation: bench-tick .22s cubic-bezier(.3,1.6,.5,1); }
+  .bench-nudge { animation: bench-nudge .24s cubic-bezier(.3,1.6,.5,1); }
+}
+@keyframes bench-tick { from { transform: translateY(-2px) scale(1.12); } to { transform: none; } }
+@keyframes bench-nudge { 25% { transform: translateX(-4px); } 60% { transform: translateX(3px); } 100% { transform: none; } }
