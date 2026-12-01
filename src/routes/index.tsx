@@ -61,14 +61,14 @@ function Landing() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <p className="text-display max-w-[22ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
+          <p className="text-title max-w-[24ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
           <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
         </div>
       </section>
 
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <h2 className="text-title max-w-[32ch]">Stop chasing website content by email. <span className="text-muted-foreground">Your client sees what's missing, gets reminded before the deadline, and sends copy sized for your design.</span></h2>
+          <h2 className="text-title max-w-[30ch]">Stop chasing content by email. <span className="text-muted-foreground">Your client sees what's missing and what's due.</span></h2>
           <div className="sheet-grid mt-12 grid md:grid-cols-12">
             <Tile v={VALUE[1]!} className="md:col-span-12" big />
             <Tile v={VALUE[0]!} className="md:col-span-6" />
@@ -80,13 +80,13 @@ function Landing() {
       <section id="how" className="ink-band scroll-mt-16 text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="max-w-2xl">
-            <h2 className="text-display">How it works</h2>
+            <h2 className="text-title">How it works</h2>
             <p className="text-body mt-3 text-primary-foreground/70">From the first link to the files in your site builder.</p>
           </div>
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map(({ t, d }, i) => (
               <li key={t} className="relative min-w-0">
-                <p aria-hidden className="text-display border-t border-primary-foreground/20 pt-6 tabular-nums text-primary-foreground/35">{i + 1}</p>
+                <p aria-hidden className="text-title border-t border-primary-foreground/20 pt-6 tabular-nums text-primary-foreground/35">{i + 1}</p>
                 <h3 className="text-section mt-4">{t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{d}</p>
               </li>
@@ -118,7 +118,7 @@ function Landing() {
                   <h3 className="text-section">{p.name}</h3>
                   <span className={"text-meta" + (k === "agency" ? " font-medium text-primary" : "")}>{k === "agency" ? "Included in your trial" : "For freelancers"}</span>
                 </div>
-                                <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                                <p className="mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
                 <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
@@ -172,7 +172,7 @@ function Tile({ v, className, big }: { v: Value; className?: string; big?: boole
       <div className={"min-w-0 " + (big ? "md:grid md:grid-cols-2 md:items-end md:gap-12" : "")}>
         <div className="min-w-0">
         <p className="text-meta font-semibold text-primary">{k}</p>
-        <h3 className={(big ? "text-title" : "text-section") + " mt-2"}>{t}</h3>
+        <h3 className="text-section mt-2">{t}</h3>
         <p className="text-body mt-3 max-w-md text-ink-soft">{d}</p>
         </div>
         {big && (
