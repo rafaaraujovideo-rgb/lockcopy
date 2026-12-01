@@ -221,10 +221,10 @@ const FAQS: Array<[string, string]> = [
 
 export function Faq() {
   return (
-    <div className="divide-y divide-border rounded-lg border border-border bg-card shadow-card">
+    <div className="divide-y divide-border border-y border-border">
       {FAQS.map(([q, a]) => (
-        <details key={q} className="group px-5 py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold">{q}<span className="font-mono text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
+        <details key={q} className="group py-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold tracking-[-0.01em]">{q}<span className="font-mono text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground group-open:animate-lc-in">{a}</p>
         </details>
       ))}
