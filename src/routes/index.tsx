@@ -42,7 +42,7 @@ function Landing() {
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
             <h1 className="text-display mx-auto mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
+            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Send one private link with a checklist per page and limits that match your layout, approve each answer, and export to Webflow, Framer or a ZIP.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
@@ -62,7 +62,7 @@ function Landing() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <p className="text-display max-w-[22ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
-          <p className="text-body mt-6 max-w-xl text-ink-soft">Lockcopy shows the limit while they type, so copy arrives ready to paste — not a week of back-and-forth before launch.</p>
+          <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
         </div>
       </section>
 
@@ -70,7 +70,7 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
             <h2 className="text-title max-w-[18ch]">Stop chasing website content by email</h2>
-            <p className="text-body max-w-md text-ink-soft md:justify-self-end">Everything your client needs to send, in one place, in the size your design expects.</p>
+            <p className="text-body max-w-md text-ink-soft md:justify-self-end">Your client sees what's missing, gets reminded before the deadline, and sends everything in the size your design expects.</p>
           </div>
           <div className="sheet-grid mt-12 grid md:grid-cols-12">
             <Tile v={VALUE[1]!} className="md:col-span-12" big />
@@ -147,7 +147,7 @@ function Landing() {
 
       <section className="hero-wash border-t border-border">
         <div className="mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
-          <h2 className="text-title">Use Lockcopy for your next client's website.</h2>
+          <h2 className="text-title">Launch your next client's site on schedule.</h2>
           <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
