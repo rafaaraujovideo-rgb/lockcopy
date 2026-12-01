@@ -54,6 +54,7 @@
 ## Redesign consolidado (plano 2026-12-01, referências de designers)
 - [x] Fase B — Botões e campos com relevo (btn-primary / btn-quiet / shadow-field) em todo o site.
 - [x] Fase C (parte) — Preços sem lista de vistos repetida; FAQ aberta em vez de acordeão; testes a bloquear o regresso.
-- [ ] Fase A — Fichas por ecrã com capturas antes/depois.
+- [x] Fase A — Fichas por ecrã (Files › Design Audit).
 - [x] Fase C (resto) — Funcionalidades contadas como fluxo real (enviar → preencher → lembrar → rever → exportar).
-- [ ] Fases D, E, F — Portal, área da agência (confirmar com sessão iniciada) e verificação final.
+- [x] Fases D, E, F — Contagens da agência em linha compacta; verificação final feita nas páginas públicas.
+- [ ] Confirmar portal e área da agência com sessão iniciada (utilizador).

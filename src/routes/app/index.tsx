@@ -66,9 +66,7 @@ function Dashboard() {
       </div>
       {q.isLoading ? (
         <div className="space-y-4" aria-busy="true" aria-label="Loading requests">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-card sm:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => <div key={i} className="bg-card px-4 py-3"><div className="h-2.5 w-16 animate-pulse rounded bg-muted" /><div className="mt-2.5 h-6 w-8 animate-pulse rounded bg-muted" /></div>)}
-          </div>
+          <div className="h-4 w-80 max-w-full animate-pulse rounded bg-muted" />
           <div className="overflow-hidden rounded-lg border border-border bg-card shadow-window">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-border px-4 py-3 last:border-b-0 sm:grid-cols-[1fr_9rem_10rem_7rem]">
@@ -86,19 +84,19 @@ function Dashboard() {
         <Onboarding org={ws.data.org} email={session?.user.email ?? ""} />
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-card sm:grid-cols-4">
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm">
             {[
               ["Active", active],
               ["Waiting on client", (q.data ?? []).filter((r) => (r.status === "sent" || r.status === "in_progress") && r.fieldsDone < r.fieldsTotal).length],
               ["To review", (q.data ?? []).filter((r) => r.fieldsTotal > 0 && r.fieldsDone === r.fieldsTotal && r.status !== "completed").length],
               ["Approved", (q.data ?? []).filter((r) => r.status === "completed").length],
             ].map(([k, v]) => (
-              <div key={String(k)} className="bg-card px-4 py-3">
-                <p className="eyebrow">{k}</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.03em]">{v}</p>
+              <div key={String(k)} className="flex items-baseline gap-1.5">
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="order-first font-semibold tabular-nums">{v}</dd>
               </div>
             ))}
-          </div>
+          </dl>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input className={inputClass + " sm:max-w-xs"} type="search" placeholder="Search client or request" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search requests" />
             <div className="flex flex-wrap gap-1" role="tablist">
