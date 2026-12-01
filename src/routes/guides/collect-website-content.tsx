@@ -56,7 +56,7 @@ function Guide() {
   return (
     <SiteShell>
     <div className="page-article page-y">
-      <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
+      <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="h-px w-6 bg-border" />Guides</p>
       <h1 className="mt-3 text-title">How to collect website content from clients</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-24">November 24, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">

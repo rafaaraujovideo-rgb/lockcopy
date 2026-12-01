@@ -1,3 +1,4 @@
+import { Ruler, LimitCounter } from "@/components/spec";
 import { useEffect, useState } from "react";
 import { Check, Copy, Lock, Upload } from "lucide-react";
 import { Badge, inputClass } from "@/components/ui-bits";
@@ -97,9 +98,9 @@ function Client({ fields, st, set, onSend }: { fields: F[]; st: Record<string, S
               {f.kind === "text" ? (
                 <div>
                   <input id={`demo-${f.id}`} className={inputClass} disabled={locked} maxLength={f.limit} value={f.value} placeholder="Type here. It saves automatically." onChange={(e) => set(f.id, e.target.value)} />
-                  {f.limit && <div className={"mt-2 flex items-center gap-3 transition-colors duration-200 " + (f.value.length === f.limit ? "text-destructive" : f.value.length >= f.limit * 0.9 ? "text-warn-foreground" : "text-seal")}>
-                    <div aria-hidden className="h-0.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="demo-limit-bar h-full rounded-full bg-current" style={{ width: `${f.value.length / f.limit * 100}%` }} /></div>
-                    <span className="flex w-32 shrink-0 justify-end gap-1 font-mono text-micro tabular-nums"><span key={f.value.length} className="demo-count inline-block">{f.value.length}</span>/{f.limit}{f.value.length === f.limit && <Lock aria-label="Character limit reached" className="h-3 w-3" />}</span>
+                  {f.limit && <div className="mt-2 flex items-end gap-3">
+                    <Ruler count={f.value.length} limit={f.limit} className="flex-1" />
+                    <span className="flex shrink-0 items-center gap-1"><LimitCounter count={f.value.length} limit={f.limit} />{f.value.length === f.limit && <Lock aria-label="Character limit reached" className="h-3 w-3 text-warn-foreground" />}</span>
                   </div>}
                 </div>
               ) : f.value ? (

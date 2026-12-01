@@ -49,8 +49,8 @@ function GoogleDocsComparison() {
     <SiteShell>
       <section className="border-b border-border">
         <div className="page page-y">
-          <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
-          <h1 className="mt-4 max-w-3xl text-title leading-tight md:text-5xl">Google Docs alternative for website content collection</h1>
+          <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="h-px w-6 bg-border" />Comparisons</p>
+          <h1 className="mt-4 max-w-3xl text-title">Google Docs alternative for website content collection</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Google Docs is great for writing together. Lockcopy is for collecting the final copy and photos for a website: one client link, limits that protect your layout, and a clear approval status for every field.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button asChild><Link to="/login" search={{ mode: "signup" }}>Start your free trial <ArrowRight /></Link></Button>

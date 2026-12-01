@@ -105,7 +105,7 @@ function Billing() {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="font-display text-title">Billing</h1>
+        <div><p className="spec-label">Workspace</p><h1 className="mt-1 font-display text-title">Billing</h1></div>
         <p className="mt-1 text-sm text-muted-foreground">Your plan, usage and payment details.</p>
       </div>
 

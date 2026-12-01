@@ -115,7 +115,7 @@ function Team() {
   return (
     <div className="max-w-2xl space-y-5">
       <div>
-        <h1 className="font-display text-title">Team</h1>
+        <div><p className="spec-label">Workspace</p><h1 className="mt-1 font-display text-title">Team</h1></div>
         <p className="mt-1 text-sm text-muted-foreground">People who can review client content with you.</p>
       </div>
 

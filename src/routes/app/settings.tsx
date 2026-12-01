@@ -108,7 +108,7 @@ function Settings() {
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-title">Brand</h1>
+          <div><p className="spec-label">Workspace</p><h1 className="mt-1 font-display text-title">Brand</h1></div>
           <p className="mt-1 text-sm text-muted-foreground">What your clients see on every request link.</p>
         </div>
         <Card className="space-y-5">

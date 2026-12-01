@@ -28,7 +28,7 @@ function Modelos() {
   return (
     <SiteShell>
     <div className="page page-y">
-      <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Free resources</p>
+      <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="h-px w-6 bg-border" />Free resources</p>
       <h1 className="mt-3 text-title">Content checklist templates</h1>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Ready-to-use checklists for requesting texts and images from clients, in the same format Lockcopy exports to Webflow.

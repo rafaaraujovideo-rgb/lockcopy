@@ -131,7 +131,7 @@ function NewRequest() {
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="space-y-4">
-        <h1 className="font-display text-title">New request</h1>
+        <div><p className="spec-label">Workspace</p><h1 className="mt-1 font-display text-title">New request</h1></div>
         <div className="grid grid-cols-2 gap-2">
           {list.map((x) => (
             <div key={x.id} className="relative">

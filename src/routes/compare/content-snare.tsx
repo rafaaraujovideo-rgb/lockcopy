@@ -42,7 +42,7 @@ function Comparar() {
   return (
     <SiteShell>
     <div className="page-article page-y">
-      <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
+      <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="h-px w-6 bg-border" />Comparisons</p>
       <h1 className="mt-3 text-title">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
