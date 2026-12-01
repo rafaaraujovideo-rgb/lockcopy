@@ -61,6 +61,6 @@ use the editor.
 - Page containers use the page/page-read/page-article + page-y utilities in src/styles.css (72rem grid, 1.5rem gutter) — every page's content starts on the same left edge as the header logo.
 - Primary and secondary actions use the btn-primary / btn-quiet utilities in src/styles.css (also behind Button default/outline) — one tactile control style instead of flat ad-hoc fills.
 - Pricing lists only what differs per plan and states shared features once; FAQ answers stay visible (no accordion) — design-guard bans the old checkmark list and accordion.
-- Brand art direction is "content has a measure": the landing hero is LayoutBench (src/components/layout-bench.tsx), a live website section that reacts to client copy; SpecLabel/Ruler annotations stay off the landing page — the user found them drafty and unappealing there.
-- The landing keeps one interactive demo (LayoutBench) and no extra gadget sections (no ROI calculator, fake email before/after, second simulator or defensive captions) — the user found the stacked widgets AI-generic; HeroStage stays only on comparison pages.
+- The landing uses a classic SaaS structure: centred hero with the real client-portal screenshot, three value blocks, three steps, pricing, FAQ, CTA — the user rejected the LayoutBench simulator and spec-sheet experiments as unappealing.
+- No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.

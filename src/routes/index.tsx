@@ -1,15 +1,12 @@
 import { Testimonials } from "@/components/testimonials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import type React from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
-import { Lock } from "lucide-react";
+import { Link2, Ruler, Download } from "lucide-react";
 import portalShot from "@/assets/client_portal_screen.webp.asset.json";
-import { LayoutBench } from "@/components/layout-bench";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
-import { Reveal, ReminderTimeline } from "@/components/reveal";
-import { SampleExport, StackBar, Faq, LockToggle, ExportPeek } from "@/components/landing-sections";
+import { StackBar, Faq } from "@/components/landing-sections";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -41,21 +38,19 @@ function Landing() {
       <SiteHeader />
 
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 pb-16 pt-14 md:pb-20 md:pt-20">
-          <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
-            <div>
-              <h1 className="text-display">{HEADLINE}</h1>
+        <div className="mx-auto max-w-6xl px-6 pt-16 md:pt-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-display mx-auto max-w-[16ch]">{HEADLINE}</h1>
+            <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
+              <a href="#how" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">See how it works</a>
             </div>
-            <div className="md:pb-2">
-              <p className="text-base leading-relaxed text-ink-soft md:text-lg">Send clients one private link with page-by-page checklists and strict character limits. No client login. Approve each answer and export it to the Webflow CMS, Framer or a ZIP.</p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
-                <a href="#features" className="text-sm font-medium text-foreground underline decoration-border decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground">See how it works</a>
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">14 days free on the Agency plan. No credit card.</p>
-            </div>
+            <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
-          <div className="mt-14 md:mt-16"><LayoutBench /></div>
+          <figure className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-t-xl border border-b-0 border-border bg-card [box-shadow:var(--shadow-window)] md:mt-16">
+            <img src={portalShot.url} alt="Lockcopy client portal: a request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} decoding="async" fetchPriority="high" className="block aspect-[110/62] h-auto w-full" />
+          </figure>
         </div>
       </section>
 
@@ -63,64 +58,60 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-6 py-8"><StackBar /></div>
       </section>
 
-      <section className="border-b border-border">
+      <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
-            <div className="min-w-0"><h2 className="text-title max-w-xl">Still chasing clients for website copy and photos by email? You're probably still waiting for some of it.</h2></div>
-            <p className="text-body text-ink-soft md:pb-1">Answers arrive across emails, attachments and chat. Lockcopy turns them into one checklist per page, with nothing left out. This is the page your client opens.</p>
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-title">Stop chasing website content by email</h2>
+            <p className="text-body mt-3 text-ink-soft">Everything your client needs to send, in one place, in the size your design expects.</p>
           </div>
-          <Reveal><figure className="mt-12 overflow-hidden rounded-xl [box-shadow:var(--shadow-window)]">
-            <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
-          </figure></Reveal>
+          <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            {VALUE.map(({ icon: Icon, t, d }) => (
+              <div key={t} className="min-w-0">
+                <span className="inline-flex size-10 items-center justify-center rounded-md border border-border bg-card text-foreground"><Icon className="size-5" aria-hidden /></span>
+                <h3 className="text-section mt-5">{t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section id="features" className="scroll-mt-16 border-b border-border bg-card">
+      <section id="how" className="scroll-mt-16 border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          
-          <h2 className="text-title max-w-2xl">Client onboarding for website content, built for Webflow and Framer</h2>
-          <p className="text-body mt-3 max-w-xl text-ink-soft">One request, from the first link to the files in your site builder.</p>
-          <ol className="mt-12 border-t border-border">
-            <Step stage="You send" t="A checklist per page" d="Start from a template for a business site, landing page, online store or rebrand. Each page lists the text and files you need, with a limit that fits your layout.">
-              <div className="space-y-1.5 text-xs">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
-            </Step>
-            <Step stage="Client fills" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later. Images are converted to WebP.">
-              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Quiet homes, built around daylight<span className="animate-caret">|</span></p><p className="mt-2 text-micro text-seal">● Saved</p></div>
-            </Step>
-            <Step stage="Lockcopy reminds" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
-              <ReminderTimeline />
-            </Step>
-            <Step stage="You review" t="Approve field by field" d="Approve each answer or ask for a change with a note. Approved answers are locked and can't be edited.">
-              <LockToggle />
-            </Step>
-            <Step stage="You export" t="Straight into your site builder" d="A ZIP with a folder per page, a CSV for the Webflow CMS and a JSON file for Framer.">
-              <ExportPeek />
-            </Step>
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-title">How it works</h2>
+            <p className="text-body mt-3 text-ink-soft">From the first link to the files in your site builder.</p>
+          </div>
+          <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            {STEPS.map(({ t, d }, i) => (
+              <li key={t} className="min-w-0 border-t border-foreground pt-6">
+                <p className="text-meta tabular-nums">Step {i + 1}</p>
+                <h3 className="text-section mt-2">{t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              </li>
+            ))}
           </ol>
         </div>
-      </section>
-
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 pb-16 md:pb-24"><Reveal><SampleExport /></Reveal></div>
       </section>
 
       <Testimonials />
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0"><h2 className="text-title">Pricing</h2><p className="text-body mt-2 text-ink-soft">Two plans. Same features, different team size.</p></div>
-          <div className="segmented relative inline-grid grid-cols-2 rounded-md p-1 text-sm">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-title">Simple pricing</h2>
+          <p className="text-body mt-3 text-ink-soft">Two plans. Same features, different team size.</p>
+          <div className="segmented relative mt-6 inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
               <button key={b} onClick={() => setBilling(b)} className={"relative rounded px-4 py-1.5 font-medium transition-colors " + (billing === b ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{b === "month" ? "Monthly" : "Yearly"}</button>
             ))}
           </div>
         </div>
-        <Reveal><div className="mt-10 grid overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2" style={{ gap: 1 }}>
+        <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className="flex flex-col bg-card p-8">
+              <div key={k} className={"flex flex-col rounded-lg border bg-card p-8 " + (k === "agency" ? "border-foreground" : "border-border")}>
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="text-section">{p.name}</h3>
                   <span className="text-meta">{k === "agency" ? "For studios with a team" : "For freelancers"}</span>
@@ -135,23 +126,23 @@ function Landing() {
               </div>
             );
           })}
-        </div></Reveal>
-        <p className="text-body mt-6 max-w-3xl text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
-        <p className="text-meta mt-5 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. Add a card only if you want to continue. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
+        </div>
+        <p className="text-body mx-auto mt-8 max-w-3xl text-center text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
+        <p className="text-meta mx-auto mt-4 max-w-2xl text-center">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
-      <section id="faq" className="scroll-mt-16 mx-auto grid max-w-6xl gap-8 px-6 pb-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-14">
-        <div className="min-w-0"><h2 className="text-title md:sticky md:top-24">Questions before you sign up</h2></div>
-        <Reveal><Faq /></Reveal>
+      <section id="faq" className="scroll-mt-16 border-t border-border">
+        <div className="mx-auto max-w-3xl px-6 section-y">
+          <h2 className="text-title text-center">Questions before you sign up</h2>
+          <div className="mt-10"><Faq /></div>
+        </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="grid gap-6 border-t border-foreground pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div className="min-w-0">
-            <h2 className="text-title max-w-2xl">Use Lockcopy for your next client's website.</h2>
-            <p className="mt-3 text-sm text-muted-foreground">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
-          </div>
-          <Link to="/login" search={{ mode: "signup" }} className="btn-primary w-fit shrink-0 rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
+      <section className="border-t border-border bg-card">
+        <div className="mx-auto max-w-2xl px-6 section-y text-center">
+          <h2 className="text-title">Use Lockcopy for your next client's website.</h2>
+          <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
+          <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-8 inline-block rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
         </div>
       </section>
 
@@ -160,12 +151,14 @@ function Landing() {
   );
 }
 
-function Step({ stage, t, d, children }: { stage: string; t: string; d: string; children: React.ReactNode }) {
-  return (
-    <li className="grid gap-6 border-b border-border py-10 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
-      <p className="text-meta flex items-center gap-2 md:items-start md:pt-1"><span className="size-1.5 shrink-0 rounded-full bg-seal" aria-hidden />{stage}</p>
-      <div className="min-w-0"><h3 className="text-section">{t}</h3><p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{d}</p></div>
-      <div className="min-w-0">{children}</div>
-    </li>
-  );
-}
+const VALUE = [
+  { icon: Link2, t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can finish later." },
+  { icon: Ruler, t: "Limits that fit your layout", d: "Set a character limit per field and get images converted to WebP, so nothing breaks your design." },
+  { icon: Download, t: "Export in one click", d: "Approve field by field, then export a CSV for the Webflow CMS, a JSON file for Framer or a ZIP." },
+];
+
+const STEPS = [
+  { t: "Send a checklist", d: "Start from a template for a business site, landing page, store or rebrand, and send the link." },
+  { t: "Your client fills it in", d: "Lockcopy emails a reminder 3 days before the deadline, on the day and 2 days after." },
+  { t: "Approve and export", d: "Approve each answer or ask for a change. Approved answers lock, then go straight to your site builder." },
+];
