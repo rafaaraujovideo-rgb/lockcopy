@@ -1,5 +1,9 @@
 # Roadmap — Lockcopy
 
+## Correções SEO (2026-12-01)
+- [x] Dar nomes acessíveis aos campos de agência, email e palavra-passe no login/registo.
+- [x] Confirmar e corrigir a ligação de criação de contas usada pelos CTAs de teste gratuito.
+
 ## Estado
 - Camada visual completa e a funcionar (landing com demo, checkout, painel, portal, revisão, exportações).
 - SQL do Supabase próprio escrito em `db/`, executado por ordem e validado com 41 verificações funcionais.

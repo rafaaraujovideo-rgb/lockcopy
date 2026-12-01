@@ -76,7 +76,8 @@ function SignIn() {
         const name = agency.trim();
         if (!joining && name.length >= 2) {
           if (data.session) {
-            await supabase.from("organizations").insert({ name, slug: orgSlug(name, Math.random().toString(36).slice(2, 6)) });
+            const { error: orgError } = await supabase.from("organizations").insert({ name, slug: orgSlug(name, Math.random().toString(36).slice(2, 6)) });
+            if (orgError) throw orgError;
           } else {
             try { localStorage.setItem("lc_pending_agency", name); } catch { /* ignore */ }
           }
@@ -154,13 +155,22 @@ function SignIn() {
               )}
               <form key={forgot ? "forgot" : mode} onSubmit={submit} className="space-y-3" style={{ animation: "lc-in .28s both" }}>
                 {mode === "signup" && !forgot && !joining && (
-                  <input className={inputClass} placeholder="Agency name (e.g. Norte Studio)" value={agency} maxLength={120} onChange={(e) => setAgency(e.target.value)} required minLength={2} />
+                  <div className="space-y-1.5">
+                    <label htmlFor="agency-name" className="text-xs font-medium text-foreground">Agency name</label>
+                    <input id="agency-name" name="agency" className={inputClass} autoComplete="organization" placeholder="e.g. Norte Studio" value={agency} maxLength={120} onChange={(e) => setAgency(e.target.value)} required minLength={2} />
+                  </div>
                 )}
-                <input className={inputClass} type="email" autoComplete="email" placeholder="Work email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <div className="space-y-1.5">
+                  <label htmlFor="work-email" className="text-xs font-medium text-foreground">Work email</label>
+                  <input id="work-email" name="email" className={inputClass} type="email" autoComplete="email" placeholder="you@agency.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
                 {!forgot && (
-                  <div className="relative">
-                    <input className={inputClass + " pr-10"} type={show ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signup" ? "Password (min. 8 characters)" : "Password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
-                    <button type="button" onClick={() => setShow((v) => !v)} className="absolute inset-y-0 right-1.5 my-auto grid h-7 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+                  <div className="space-y-1.5">
+                    <label htmlFor="account-password" className="text-xs font-medium text-foreground">Password</label>
+                    <div className="relative">
+                      <input id="account-password" name="password" className={inputClass + " pr-10"} type={show ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signup" ? "Minimum 8 characters" : "Your password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
+                      <button type="button" onClick={() => setShow((v) => !v)} className="absolute inset-y-0 right-1.5 my-auto grid h-7 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+                    </div>
                   </div>
                 )}
                 {mode === "signin" && (
