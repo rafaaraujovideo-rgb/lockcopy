@@ -5,9 +5,9 @@ describe("emergency error page", () => {
   const html = renderErrorPage();
 
   it("uses the Lockcopy palette, not generic greys", () => {
-    expect(html).toContain("oklch(0.982 0.005 85)"); // marfim
-    expect(html).toContain("oklch(0.24 0.035 260)"); // azul-tinta
-    expect(html).toContain("oklch(0.52 0.085 155)"); // verde-sálvia
+    expect(html).toContain("oklch(0.987 0.003 95)"); // marfim
+    expect(html).toContain("oklch(0.23 0.05 262)"); // azul-tinta
+    expect(html).toContain("oklch(0.55 0.12 162)"); // verde-sálvia
     expect(html).not.toMatch(/#fafafa|#111\b|#d1d5db|#4b5563/);
   });
 

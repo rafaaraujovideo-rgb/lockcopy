@@ -15,15 +15,15 @@ export function renderErrorPage(): string {
     />
     <style>
       :root {
-        --paper: oklch(0.982 0.005 85);
-        --card: oklch(0.997 0.002 85);
+        --paper: oklch(0.987 0.003 95);
+        --card: oklch(1 0 0);
         --ink: oklch(0.2 0.018 260);
         --ink-soft: oklch(0.3 0.03 260);
-        --muted: oklch(0.5 0.014 260);
-        --primary: oklch(0.24 0.035 260);
+        --muted: oklch(0.5 0.018 262);
+        --primary: oklch(0.23 0.05 262);
         --primary-foreground: oklch(0.985 0.004 85);
-        --border: oklch(0.9 0.008 85);
-        --seal: oklch(0.52 0.085 155);
+        --border: oklch(0.91 0.005 95);
+        --seal: oklch(0.55 0.12 162);
         --grid-line: oklch(0.2 0.018 260 / 5%);
       }
       * { box-sizing: border-box; }
@@ -88,9 +88,9 @@ export function renderErrorPage(): string {
         color: var(--primary-foreground);
         box-shadow: inset 0 1px 0 oklch(1 0 0 / 14%), 0 1px 2px oklch(0.2 0.018 260 / 25%);
       }
-      .primary:hover { background: oklch(0.3 0.035 260); }
+      .primary:hover { background: oklch(0.3 0.05 262); }
       .secondary { background: var(--card); color: var(--ink-soft); border-color: var(--border); }
-      .secondary:hover { background: oklch(0.955 0.007 85); }
+      .secondary:hover { background: oklch(0.965 0.004 95); }
       a:focus-visible, button:focus-visible { outline: 2px solid oklch(0.55 0.07 258); outline-offset: 2px; }
       @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
     </style>
@@ -99,10 +99,10 @@ export function renderErrorPage(): string {
     <div class="card">
       <span class="mark">
         <svg viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="oklch(0.24 0.035 260)" />
+          <rect width="32" height="32" rx="8" fill="oklch(0.23 0.05 262)" />
           <path d="M10 7v18h12" fill="none" stroke="oklch(0.985 0.004 85)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M15 15v-2.5a3.5 3.5 0 0 1 7 0V15" fill="none" stroke="oklch(0.985 0.004 85)" stroke-width="2.4" stroke-linecap="round" />
-          <circle cx="18.5" cy="19.5" r="2" fill="oklch(0.52 0.085 155)" />
+          <circle cx="18.5" cy="19.5" r="2" fill="oklch(0.55 0.12 162)" />
         </svg>
       </span>
       <p class="eyebrow">Lockcopy</p>
