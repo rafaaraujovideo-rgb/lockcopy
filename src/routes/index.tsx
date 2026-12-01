@@ -190,9 +190,9 @@ function Tile({ v, className, big }: { v: Value; className?: string; big?: boole
 
 function HeroPortal() {
   return (
-    <div aria-hidden className="relative mx-auto max-w-5xl">
+    <div aria-hidden className="window-stage mx-auto max-w-5xl">
       <div className="surface-sheet overflow-hidden rounded-t-2xl border border-b-0 border-border">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-4 md:px-8">
+        <div className="window-chrome grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">N</span>
             <div className="min-w-0">
@@ -205,9 +205,9 @@ function HeroPortal() {
             <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted md:w-28"><div className="h-full w-2/3 rounded-full bg-seal" /></div>
           </div>
         </div>
-        <div className="flex gap-6 border-b border-border px-5 text-sm md:px-8">
+        <div className="flex gap-1 border-b border-border bg-muted/40 px-3 py-1.5 text-sm md:px-6">
           {[["Home", "2 left"], ["Studio", "Done"], ["Contact", "Done"]].map(([n, st], i) => (
-            <span key={n} className={"-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 py-3 " + (i === 0 ? "border-foreground font-medium" : "border-transparent text-ink-soft")}>
+            <span key={n} className={"flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 " + (i === 0 ? "tab-active font-medium" : "text-ink-soft")}>
               {n}<span className={"text-meta " + (st === "Done" ? "text-seal" : "")}>{st}</span>
             </span>
           ))}
@@ -231,7 +231,7 @@ function HeroPortal() {
 }
 
 function Sheet({ children, live }: { children: ReactNode; live?: boolean }) {
-  return <div aria-hidden={live ? undefined : true} className="rounded-lg border border-border bg-background p-5 md:p-6">{children}</div>;
+  return <div aria-hidden={live ? undefined : true} className="rounded-lg border border-border bg-background p-5 shadow-field md:p-6">{children}</div>;
 }
 
 const EXAMPLE_LINK = "lockcopy.com/c/k7f2q9-halden";
@@ -286,7 +286,7 @@ function ExportSnip() {
       <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-background text-sm">
         {[["Webflow CMS", "halden-home.csv"], ["Framer", "halden-home.json"], ["All files", "halden-assets.zip"]].map(([k, f]) => (
           <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
-            <span className="min-w-0 truncate"><span className="font-medium">{k}</span> <span className="text-muted-foreground tabular-nums">{f}</span></span>
+            <span className="flex min-w-0 items-center gap-3"><span className="file-chip shrink-0">{f.split(".").pop()!.toUpperCase()}</span><span className="min-w-0 truncate"><span className="font-medium">{k}</span> <span className="text-muted-foreground tabular-nums">{f}</span></span></span>
             <Download className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           </li>
         ))}
@@ -309,7 +309,7 @@ const REVIEW = [
 
 function AgencyReview() {
   return (
-    <figure className="mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background text-foreground [box-shadow:var(--shadow-window)]">
+    <figure className="mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background text-foreground [box-shadow:0_0_0_1px_oklch(0_0_0/20%),0_24px_48px_-12px_oklch(0_0_0/45%)]">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-3">
         <p className="min-w-0 truncate text-sm font-medium">Example request · Halden Architects, home page</p>
         <span className="text-meta shrink-0 tabular-nums">2 of 3 approved</span>
@@ -378,7 +378,7 @@ function HeadlineField() {
         </p>
       </div>
       <div className={"mt-2 rounded-md border px-3 py-2.5 text-sm transition-colors duration-300 " + (over ? "border-destructive/50 bg-background" : locked ? "border-seal/40 bg-seal/5" : "border-border bg-background")}>
-        {text.slice(0, keep)}{over && <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">{text.slice(keep)}</span>}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-pulse" />}
+        {text.slice(0, keep)}{over && <span className="bg-destructive/10 text-destructive line-through decoration-destructive/60">{text.slice(keep)}</span>}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-caret" />}
       </div>
       <p className="text-meta mt-1.5">{over ? `Your designer set ${LIMIT} characters for this line. Shorten by ${len - LIMIT}.` : locked ? "Approved by Northfold Studio · locked" : "Fits the layout."}</p>
     </div>
