@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
-import { Link2, Ruler, Download } from "lucide-react";
+import { Link2, Ruler, Download, Check, Lock, MessageSquare } from "lucide-react";
 import portalShot from "@/assets/client_portal_halden.webp.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
@@ -91,6 +91,7 @@ function Landing() {
               </li>
             ))}
           </ol>
+          <AgencyReview />
         </div>
       </section>
 
@@ -162,3 +163,42 @@ const STEPS = [
   { t: "Your client fills it in", d: "Lockcopy emails a reminder 3 days before the deadline, on the day and 2 days after." },
   { t: "Approve and export", d: "Approve each answer or ask for a change. Approved answers lock, then go straight to your site builder." },
 ];
+
+const REVIEW = [
+  { f: "Hero headline", v: "Quiet buildings, made to last.", n: 31, max: 40, state: "approved" },
+  { f: "Studio intro", v: "We design homes and workplaces around light, timber and stone.", n: 63, max: 120, state: "approved" },
+  { f: "Contact line", v: "Book a site visit — we reply within two working days, usually sooner.", n: 70, max: 60, state: "change" },
+] as const;
+
+function AgencyReview() {
+  return (
+    <figure className="surface-sheet mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background [box-shadow:var(--shadow-window)]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-3">
+        <p className="min-w-0 truncate text-sm font-medium">Example request · Halden Architects, home page</p>
+        <span className="text-meta shrink-0 tabular-nums">2 of 3 approved</span>
+      </div>
+      <ul className="divide-y divide-border">
+        {REVIEW.map((r) => (
+          <li key={r.f} className="grid gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div className="min-w-0">
+              <p className="text-meta">{r.f} <span className={"tabular-nums " + (r.n > r.max ? "text-destructive" : "")}>· {r.n}/{r.max}</span></p>
+              <p className="mt-1 text-sm text-foreground">{r.v}</p>
+            </div>
+            {r.state === "approved" ? (
+              <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md bg-card px-2.5 py-1 text-sm text-foreground shadow-card"><Lock className="size-3.5" aria-hidden />Approved</span>
+            ) : (
+              <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md border border-border px-2.5 py-1 text-sm text-muted-foreground"><MessageSquare className="size-3.5" aria-hidden />Change requested</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-5 py-4">
+        <span className="text-meta mr-auto inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Approved fields export as they are</span>
+        {["Webflow CSV", "Framer JSON", "ZIP"].map((x) => (
+          <span key={x} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium">{x}</span>
+        ))}
+      </div>
+      <figcaption className="sr-only">Example of the agency review screen: approved fields lock, one field over its limit gets a change request, then approved content exports to Webflow, Framer or a ZIP.</figcaption>
+    </figure>
+  );
+}
