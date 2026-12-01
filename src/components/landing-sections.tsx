@@ -216,6 +216,9 @@ const FAQS: Array<[string, string]> = [
   ["Can I use my own logo and colors?", "Yes. Add your logo and brand color and the client portal shows your studio's name and look."],
   ["How does the 14-day trial work?", "No credit card needed. You get 14 days free; add a card on the billing page only if you want to keep going. If you don't, the trial ends."],
   ["What if I don't use Webflow or Framer?", "Download a ZIP organized by page, with copy in text files and images converted to WebP. You can use it with any site builder."],
+  ["How do I set the character limits?", "Templates come with a limit on each field. Change any of them to match your design, and set your own limit when you add a question."],
+  ["What if my client goes over the limit?", "They can't. The field shows the count as they type and stops at the limit, so nothing arrives too long."],
+  ["Can I cancel anytime?", "Yes, from the billing page. You keep access until the end of the paid period and can still export your content."],
   ["Are my clients' files safe?", "Files are stored privately and isolated per agency. Only your team and the client with the link can see them."],
 ];
 

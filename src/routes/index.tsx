@@ -28,6 +28,23 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
+function FitCompare() {
+  return (
+    <div aria-hidden className="grid min-w-0 gap-3">
+      <div className="min-w-0 rounded-lg border border-border bg-card p-5">
+        <div className="flex items-baseline justify-between gap-3"><p className="text-meta">By email · Hero headline</p><p className="text-meta tabular-nums text-destructive">46 / 40</p></div>
+        <div className="mt-4 overflow-hidden"><p className="whitespace-nowrap text-[0.8125rem] font-medium tracking-tight sm:text-lg sm:tracking-normal"><span className="border-r-2 border-dashed border-destructive pr-0.5">Quiet buildings, made to last for genera</span><span className="text-destructive">tions.</span></p></div>
+        <p className="text-meta mt-3">Breaks the layout. Back to the client for a rewrite.</p>
+      </div>
+      <div className="min-w-0 rounded-lg border border-border bg-card p-5">
+        <div className="flex items-baseline justify-between gap-3"><p className="text-meta">Lockcopy · Hero headline</p><p className="text-meta tabular-nums">30 / 40</p></div>
+        <p className="mt-4 text-[0.8125rem] font-medium tracking-tight sm:text-lg sm:tracking-normal">Quiet buildings, made to last.</p>
+        <p className="text-meta mt-3">Written to fit, while they type. Ready to paste.</p>
+      </div>
+    </div>
+  );
+}
+
 const HEADLINE = "Collect client website content on time, fitted to your design.";
 
 function Landing() {
@@ -42,7 +59,7 @@ function Landing() {
           <div className="max-w-3xl">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
             <h1 className="text-display mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Send one private link with a checklist per page and limits that match your layout, approve each answer, and export to Webflow, Framer or a ZIP.</p>
+            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Your client fills every page through one private link, within your layout's limits. You approve and export.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
@@ -61,17 +78,22 @@ function Landing() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <p className="text-title max-w-[24ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
-          <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
+          <div className="grid items-center gap-12 md:grid-cols-2">
+            <div className="min-w-0">
+              <p className="text-title max-w-[24ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
+              <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
+            </div>
+            <FitCompare />
+          </div>
         </div>
       </section>
 
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <h2 className="text-title max-w-[30ch]">Stop chasing content by email. <span className="text-muted-foreground">Your client sees what's missing and what's due.</span></h2>
+          <h2 className="text-title max-w-[30ch]">Everything your client sends already fits. <span className="text-muted-foreground">No email threads, no rewrites, no guessing.</span></h2>
           <div className="sheet-grid mt-12 grid md:grid-cols-12">
-            <Tile v={VALUE[1]!} className="md:col-span-12" big />
-            <Tile v={VALUE[0]!} className="md:col-span-6" />
+            <Tile v={VALUE[0]!} className="md:col-span-12" big />
+            <Tile v={VALUE[1]!} className="md:col-span-6" />
             <Tile v={VALUE[2]!} className="md:col-span-6" />
           </div>
         </div>
@@ -100,7 +122,7 @@ function Landing() {
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
         <div className="max-w-2xl">
-          <h2 className="text-title">Two plans. <span className="text-muted-foreground">Same features, different team size.</span></h2>
+          <h2 className="text-title">Two plans. <span className="text-muted-foreground">Same features, different capacity.</span></h2>
           <div className="segmented relative mt-6 inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
@@ -118,7 +140,8 @@ function Landing() {
                   <h3 className="text-section">{p.name}</h3>
                   {k === "agency" ? <span className="text-meta rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
-                                <p className="mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                                <p className="text-meta mt-1">{k === "agency" ? "For studios with a team" : "One person, a few clients at a time"}</p>
+                <p className="mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
                 <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
@@ -165,7 +188,7 @@ function Landing() {
 }
 
 const VALUE = [
-  { k: "Collect", pts: ["Works on any phone", "Reminders before the deadline"], t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
+  { k: "Collect", pts: ["Works on any phone", "Shows your logo and colors"], t: "One link, no client login", d: "Your client opens a private link and fills in each page. Answers save as they type, so they can stop and finish later.", Snip: LinkSnip },
   { k: "Fit", pts: ["Live character count per field", "Photos resized to WebP"], t: "Limits that fit your layout", d: "Each field has the character limit your design allows, and images are converted to WebP before they reach you.", Snip: LimitSnip },
   { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
@@ -301,9 +324,9 @@ function ExportSnip() {
 }
 
 const STEPS = [
-  { t: "Send a checklist", d: "Start from a template for a business site, landing page, store or rebrand, and send the link." },
+  { t: "Set up in minutes", d: "Pick a template for a business site, landing page, store or rebrand. Limits are already set per field: adjust them, add your own questions, send the link." },
   { t: "Your client fills it in", d: "Lockcopy emails a reminder 3 days before the deadline, on the day and 2 days after." },
-  { t: "Approve and export", d: "Approve each answer or ask for a change. Approved answers lock, then go straight to your site builder." },
+  { t: "Review in one place", d: "Approve an answer with one click, or ask for a change with a note. Your client sees exactly what to fix." },
 ];
 
 const REVIEW = [
