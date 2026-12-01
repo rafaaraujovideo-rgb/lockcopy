@@ -6,7 +6,7 @@ import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Lock } from "lucide-react";
 import portalShot from "@/assets/client_portal_screen.webp.asset.json";
-import { SpecLabel, Ruler, LimitCounter } from "@/components/spec";
+import { SpecLabel, Ruler, LimitCounter, OverflowMark } from "@/components/spec";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { HeroStage } from "@/components/hero-stage";
 import { Reveal, ReminderTimeline } from "@/components/reveal";
@@ -93,6 +93,7 @@ function Landing() {
             <Step stage="Client fills" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later. Images are converted to WebP.">
               <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 text-micro text-seal">● Saved</p></div>
               <div className="mt-3"><WebpTry /></div>
+              <div className="mt-3 rounded-md border border-border bg-background p-3 text-xs"><div className="flex justify-between"><span className="text-muted-foreground">Service blurb · sample</span><LimitCounter count={48} limit={40} /></div><p className="mt-1 font-medium"><OverflowMark text="We bake sourdough by hand, every single morning." limit={40} /></p><p className="mt-2 text-micro text-muted-foreground">Text past the limit is marked, so it never breaks your layout.</p></div>
             </Step>
             <Step stage="Lockcopy reminds" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
               <ReminderTimeline />
