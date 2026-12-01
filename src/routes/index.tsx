@@ -65,7 +65,7 @@ function Landing() {
             <h2 className="text-title max-w-[18ch]">Stop chasing website content by email</h2>
             <p className="text-body max-w-md text-ink-soft md:justify-self-end">Everything your client needs to send, in one place, in the size your design expects.</p>
           </div>
-          <div className="mt-12 grid gap-4 md:grid-cols-12">
+          <div className="sheet-grid mt-12 grid md:grid-cols-12">
             <Tile v={VALUE[1]!} className="md:col-span-12" big />
             <Tile v={VALUE[0]!} className="md:col-span-6" />
             <Tile v={VALUE[2]!} className="md:col-span-6" />
@@ -109,17 +109,16 @@ function Landing() {
           </div>
           <p className="text-meta mt-2 font-medium text-seal">Yearly: 2 months free</p>
         </div>
-        <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
+        <div className="sheet-grid mx-auto mt-12 grid max-w-4xl md:grid-cols-2">
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className={"relative flex flex-col rounded-2xl p-8 " + (k === "agency" ? "surface-sheet ring-2 ring-primary" : "border border-border bg-card")}>
+              <div key={k} className={"cell relative flex flex-col p-8 " + (k === "agency" ? "cell-lead" : "")}>
                 <div className="flex items-baseline justify-between gap-4">
                   <h3 className="text-section">{p.name}</h3>
-                  <span className="text-meta">{k === "agency" ? "For studios with a team" : "For freelancers"}</span>
+                  <span className={"text-meta" + (k === "agency" ? " font-medium text-primary" : "")}>{k === "agency" ? "Included in your trial" : "For freelancers"}</span>
                 </div>
-                {k === "agency" && <span className="text-meta absolute -top-3 left-8 rounded-full bg-primary px-3 py-0.5 font-medium text-primary-foreground">Included in your trial</span>}
-                <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                                <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
                 {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
                 <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
@@ -142,8 +141,8 @@ function Landing() {
         </div>
       </section>
 
-      <section className="px-6 pb-16 md:pb-24">
-        <div className="hero-wash surface-sheet mx-auto max-w-5xl rounded-3xl px-6 py-16 text-center md:py-24">
+      <section className="hero-wash border-t border-border">
+        <div className="mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
           <h2 className="text-title">Use Lockcopy for your next client's website.</h2>
           <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -169,7 +168,7 @@ type Value = (typeof VALUE)[number];
 function Tile({ v, className, big }: { v: Value; className?: string; big?: boolean }) {
   const { k, t, d, pts, Snip } = v;
   return (
-    <article className={"snippet-canvas grid min-w-0 gap-6 rounded-2xl p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
+    <article className={"cell grid min-w-0 gap-6 p-5 sm:p-8 " + (big ? "md:grid-cols-2 md:items-center md:gap-12 md:p-12 " : "content-between ") + (className ?? "")}>
       <div className="min-w-0">
         <p className="text-meta font-semibold text-primary">{k}</p>
         <h3 className={(big ? "text-title" : "text-section") + " mt-2"}>{t}</h3>
