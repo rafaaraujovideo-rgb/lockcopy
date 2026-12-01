@@ -45,7 +45,7 @@ function Landing() {
             <p className="text-body mx-auto mt-6 max-w-xl text-ink-soft md:text-lg">Send clients one private link with a checklist per page and character limits that match your layout. Approve each answer, then export to Webflow, Framer or a ZIP.</p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
-              <a href="#how" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">See how it works</a>
+              <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
             </div>
             <p className="text-meta mt-4">14 days free on the Agency plan. No credit card.</p>
           </div>
@@ -119,6 +119,7 @@ function Landing() {
               <button key={b} onClick={() => setBilling(b)} className={"relative rounded px-4 py-1.5 font-medium transition-colors " + (billing === b ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>{b === "month" ? "Monthly" : "Yearly"}</button>
             ))}
           </div>
+          <p className="text-meta mt-2 font-medium text-seal">Yearly: 2 months free</p>
         </div>
         <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
           {(["solo", "agency"] as const).map((k) => {
@@ -131,6 +132,7 @@ function Landing() {
                 </div>
                 {k === "agency" && <span className="text-meta absolute -top-3 left-8 rounded-full bg-primary px-3 py-0.5 font-medium text-primary-foreground">Included in your trial</span>}
                 <p className="mt-6"><span className="text-display tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
                 <dl className="mt-8 grid grid-cols-3 border-t border-border pt-5 text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
                     <div key={l}><dt className="text-meta">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
@@ -193,7 +195,7 @@ function LinkSnip() {
         <span className="min-w-0 truncate text-sm tabular-nums text-ink-soft">lockcopy.com/c/<span className="text-foreground">k7f2q9-halden</span></span>
         <div className="flex shrink-0 gap-1.5">
           <button type="button" onClick={copy} className="btn-quiet rounded px-2.5 py-1 text-sm font-medium" aria-live="polite">{copied ? "Copied" : "Copy link"}</button>
-          <a href={portalShot.url} target="_blank" rel="noreferrer" className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Open</a>
+          <Link to="/demo" className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Try it</Link>
         </div>
       </div>
       <div aria-hidden className="mt-5 grid grid-cols-3 gap-2 text-sm">

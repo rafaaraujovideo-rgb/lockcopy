@@ -64,3 +64,4 @@ use the editor.
 - The landing uses a classic SaaS structure: centred hero with the real client-portal screenshot, three alternating value rows each shown with a static UI snippet (no icon cards), three steps on an ink band, pricing, FAQ, CTA — the user rejected the LayoutBench simulator and spec-sheet experiments as unappealing.
 - No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
+- The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
