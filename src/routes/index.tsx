@@ -6,12 +6,10 @@ import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Lock } from "lucide-react";
 import portalShot from "@/assets/client_portal_screen.webp.asset.json";
-import { LimitCounter, OverflowMark } from "@/components/spec";
 import { LayoutBench } from "@/components/layout-bench";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
-import { HeroStage } from "@/components/hero-stage";
 import { Reveal, ReminderTimeline } from "@/components/reveal";
-import { BeforeAfter, SampleExport, SavingsCalc, StackBar, WebpTry, Faq, LockToggle, ExportPeek } from "@/components/landing-sections";
+import { SampleExport, StackBar, Faq, LockToggle, ExportPeek } from "@/components/landing-sections";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -71,11 +69,10 @@ function Landing() {
             <div className="min-w-0"><h2 className="text-title max-w-xl">Still chasing clients for website copy and photos by email? You're probably still waiting for some of it.</h2></div>
             <p className="text-body text-ink-soft md:pb-1">Answers arrive across emails, attachments and chat. Lockcopy turns them into one checklist per page, with nothing left out.</p>
           </div>
-          <Reveal><div className="mt-10"><BeforeAfter /></div></Reveal>
         </div>
       </section>
 
-      <section id="features" className="scroll-mt-16 border-b border-border">
+      <section id="features" className="scroll-mt-16 border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 section-y">
           
           <h2 className="text-title max-w-2xl">Client onboarding for website content, built for Webflow and Framer</h2>
@@ -85,9 +82,7 @@ function Landing() {
               <div className="space-y-1.5 text-xs">{["Home · Hero headline", "Home · 3 service blurbs", "About · Team photos"].map((x) => <div key={x} className="flex justify-between rounded-md border border-border bg-background px-2.5 py-1.5"><span>{x}</span><span className="text-muted-foreground">required</span></div>)}</div>
             </Step>
             <Step stage="Client fills" t="No account for your client" d="Your client opens a private link. Answers save as they type, so they can finish later. Images are converted to WebP.">
-              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Fresh bread, every morning since 1987<span className="animate-caret">|</span></p><p className="mt-2 text-micro text-seal">● Saved</p></div>
-              <div className="mt-3"><WebpTry /></div>
-              <div className="mt-3 rounded-md border border-border bg-background p-3 text-xs"><div className="flex justify-between"><span className="text-muted-foreground">Service blurb · sample</span><LimitCounter count={48} limit={40} /></div><p className="mt-1 font-medium"><OverflowMark text="We bake sourdough by hand, every single morning." limit={40} /></p><p className="mt-2 text-micro text-muted-foreground">Text past the limit is marked, so it never breaks your layout.</p></div>
+              <div className="rounded-md border border-border bg-background p-3 text-xs"><p className="text-muted-foreground">Hero headline</p><p className="mt-1 font-medium">Quiet homes, built around daylight<span className="animate-caret">|</span></p><p className="mt-2 text-micro text-seal">● Saved</p></div>
             </Step>
             <Step stage="Lockcopy reminds" t="Reminders that send themselves" d="Set a deadline and Lockcopy emails your client 3 days before, on the day and 2 days after. Each email says how many items are still missing.">
               <ReminderTimeline />
@@ -102,34 +97,17 @@ function Landing() {
         </div>
       </section>
 
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
-            <h2 className="text-title max-w-xl">Try a whole request, from both sides</h2>
-            <p className="text-body text-ink-soft md:pb-1">Fill it in as the client, then switch and approve it as the studio.</p>
-          </div>
-          <div className="mt-10"><HeroStage /></div>
-        </div>
-      </section>
-
-      <section className="border-b border-border">
+      <section>
         <div className="mx-auto max-w-6xl px-6 section-y">
           <h2 className="text-title max-w-xl">What your client sees when they open the link</h2>
           <Reveal><figure className="mt-10 overflow-hidden rounded-lg border border-border bg-card shadow-card">
             <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
-            <figcaption className="text-meta flex justify-between gap-4 border-t border-border px-4 py-2.5"><span>Client portal · unedited screenshot</span><span>Taken from a test request</span></figcaption>
-          </figure></Reveal>
+                      </figure></Reveal>
         </div>
       </section>
 
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl space-y-20 px-6 section-y">
-          <Reveal><SampleExport /></Reveal>
-          <div>
-            <h2 className="text-title max-w-xl">Work out how many hours you spend chasing client content.</h2>
-            <Reveal><div className="mt-8"><SavingsCalc /></div></Reveal>
-          </div>
-        </div>
+        <div className="mx-auto max-w-6xl px-6 pb-16 md:pb-24"><Reveal><SampleExport /></Reveal></div>
       </section>
 
       <Testimonials />

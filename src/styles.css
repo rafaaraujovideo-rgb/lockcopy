@@ -245,9 +245,7 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
 .bench-box[data-state="over"] .bench-head { color: var(--over); background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--over) 12%, transparent) 0 6px, transparent 6px 12px); }
 .bench-dim { position: absolute; left: 0; top: -1.35rem; color: var(--muted-foreground); }
 .bench-box[data-state="over"] .bench-dim { color: var(--over); }
-.bench-cursor { transform: translate(-2px, -2px); }
 @media (prefers-reduced-motion: no-preference) {
-  .bench-cursor { transition: left .85s cubic-bezier(.22,.9,.24,1), top .85s cubic-bezier(.22,.9,.24,1); }
   .bench-count { display: inline-block; animation: bench-tick .22s cubic-bezier(.3,1.6,.5,1); }
   .bench-nudge { animation: bench-nudge .24s cubic-bezier(.3,1.6,.5,1); }
 }

@@ -62,3 +62,4 @@ use the editor.
 - Primary and secondary actions use the btn-primary / btn-quiet utilities in src/styles.css (also behind Button default/outline) — one tactile control style instead of flat ad-hoc fills.
 - Pricing lists only what differs per plan and states shared features once; FAQ answers stay visible (no accordion) — design-guard bans the old checkmark list and accordion.
 - Brand art direction is "content has a measure": the landing hero is LayoutBench (src/components/layout-bench.tsx), a live website section that reacts to client copy; SpecLabel/Ruler annotations stay off the landing page — the user found them drafty and unappealing there.
+- The landing keeps one interactive demo (LayoutBench) and no extra gadget sections (no ROI calculator, fake email before/after, second simulator or defensive captions) — the user found the stacked widgets AI-generic; HeroStage stays only on comparison pages.

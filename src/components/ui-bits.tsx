@@ -42,7 +42,7 @@ const LABELS: Record<string, string> = {
   expired: "Expired",
 };
 export function Badge({ s }: { s: string }) {
-  return <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-micro font-medium before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:opacity-70", tones[s] ?? tones["empty"])}>{LABELS[s] ?? s}</span>;
+  return <span className={cn("inline-flex items-center rounded px-1.5 py-0.5 text-micro font-medium ring-1 ring-current/15 ring-inset", tones[s] ?? tones["empty"])}>{LABELS[s] ?? s}</span>;
 }
 
 export function download(name: string, content: string, type: string) {
