@@ -50,7 +50,7 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Owner overview</h1>
+        <h1 className="font-display text-title">Owner overview</h1>
         <span className="text-xs text-muted-foreground">Stripe: {stripe.live ? "live" : "test mode"}</span>
       </div>
       {stripe.error && <Card><p className="text-sm text-destructive">Stripe: {stripe.error}</p></Card>}
@@ -85,7 +85,7 @@ function AdminPage() {
                   <span className="rounded border border-border px-1.5 py-0.5 font-medium capitalize text-foreground">{f.kind}</span>
                   {f.email ? <a className="underline" href={`mailto:${f.email}`}>{f.email}</a> : <span>—</span>}
                   <span>· {fmtDate(f.createdAt)}</span>
-                  {f.page && <span className="font-mono">· {f.page}</span>}
+                  {f.page && <span>· {f.page}</span>}
                 </div>
                 <p className="mt-1.5 whitespace-pre-wrap text-sm">{f.message}</p>
               </div>

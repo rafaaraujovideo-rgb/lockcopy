@@ -60,8 +60,8 @@ function Dashboard() {
       {checkout === "cancel" && <Card className="text-sm text-muted-foreground">No card was added. Nothing was charged.</Card>}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Requests</h1>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">{active} / {limit} active requests on your plan</p>
+          <h1 className="font-display text-title">Requests</h1>
+          <p className="mt-1 text-xs tabular-nums text-muted-foreground">{active} / {limit} active requests on your plan</p>
         </div>
       </div>
       {q.isLoading ? (
@@ -95,7 +95,7 @@ function Dashboard() {
             ].map(([k, v]) => (
               <div key={String(k)} className="bg-card px-4 py-3">
                 <p className="eyebrow">{k}</p>
-                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums tracking-tight">{v}</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums tracking-[-0.03em]">{v}</p>
               </div>
             ))}
           </div>
@@ -104,7 +104,7 @@ function Dashboard() {
             <div className="flex flex-wrap gap-1" role="tablist">
               {TABS.map(([k, label]) => (
                 <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-md px-2.5 py-1 text-xs transition-colors ${tab === k ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"}`}>
-                  {label} <span className="font-mono tabular-nums opacity-60">{all.filter((r) => tabMatch(k, r)).length}</span>
+                  {label} <span className="tabular-nums opacity-60">{all.filter((r) => tabMatch(k, r)).length}</span>
                 </button>
               ))}
             </div>
@@ -137,13 +137,13 @@ function Dashboard() {
                     <p className="truncate text-[15px] font-semibold tracking-tight">{r.client_name}</p>
                     {!compact && <p className="truncate text-xs text-muted-foreground">{r.title}</p>}
                   </div>
-                  <span className="hidden font-mono text-xs text-muted-foreground sm:block">{fmtDate(r.due_date)}</span>
+                  <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">{fmtDate(r.due_date)}</span>
                   <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
-                    <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{pct}%</span>
+                    <span className="text-xs tabular-nums tabular-nums text-muted-foreground">{pct}%</span>
                   </div>
                   <span className="row-start-1 col-start-2 flex items-center gap-2 justify-self-end sm:row-auto sm:col-auto">
-                    <button onClick={(e) => toggleArchive(e, r.id, r.status !== "archived")} className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground opacity-100 hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100">{r.status === "archived" ? "Restore" : "Archive"}</button>
+                    <button onClick={(e) => toggleArchive(e, r.id, r.status !== "archived")} className="rounded px-1.5 py-0.5 text-xs text-muted-foreground opacity-100 hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100">{r.status === "archived" ? "Restore" : "Archive"}</button>
                     <Badge s={requestLinkState(r)} />
                   </span>
                 </Link>

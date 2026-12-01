@@ -125,7 +125,7 @@ function RequestPage() {
           <p className="text-xs text-muted-foreground">Expires on {fmtDate(r.expires_at)}</p>
           {ls === "active" && done < total && (() => {
             const next = nextReminderDate(r, new Date().toISOString().slice(0, 10));
-            return <p className="text-xs text-muted-foreground">{next ? <>Next automatic reminder: <span className="font-mono text-foreground">{fmtDate(next)}</span></> : r.due_date ? "No automatic reminders left." : "Set a deadline to turn on automatic reminders."}</p>;
+            return <p className="text-xs text-muted-foreground">{next ? <>Next automatic reminder: <span className="tabular-nums text-foreground">{fmtDate(next)}</span></> : r.due_date ? "No automatic reminders left." : "Set a deadline to turn on automatic reminders."}</p>;
           })()}
           <div className="flex gap-2">
             <Btn variant="outline" className="flex-1" disabled={ls !== "active"} onClick={() => { navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? "Copied" : "Copy"}</Btn>
@@ -148,11 +148,11 @@ function RequestPage() {
       <div className="space-y-5">
         <div>
           <Link to="/app" className="text-sm text-muted-foreground hover:underline">← Requests</Link>
-          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">{r.client_name}</h1>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">{r.title} · {done}/{total} fields · {r.due_date ? `due ${fmtDate(r.due_date)}` : "no deadline"}</p>
+          <h1 className="font-display text-title">{r.client_name}</h1>
+          <p className="mt-1 text-xs tabular-nums text-muted-foreground">{r.title} · {done}/{total} fields · {r.due_date ? `due ${fmtDate(r.due_date)}` : "no deadline"}</p>
           <div className="mt-3 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} /></div>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">{total ? Math.round((done / total) * 100) : 0}% done</span>
+            <span className="text-xs tabular-nums text-muted-foreground">{total ? Math.round((done / total) * 100) : 0}% done</span>
           </div>
         </div>
         <div className="lg:hidden">{linkCard}</div>
@@ -174,7 +174,7 @@ function RequestPage() {
         {d.sections.filter((s) => only === "all" || d.fields.some((f) => f.section_id === s.id && subs.get(f.id)?.status === "submitted")).map((s) => (
           <Card key={s.id}>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 className="font-display text-xl font-semibold">{s.title}</h2>
+              <h2 className="font-display text-section">{s.title}</h2>
               {(() => {
                 const pending = d.fields.filter((f) => f.section_id === s.id && subs.get(f.id)?.status === "submitted");
                 return pending.length > 0 ? (
@@ -213,7 +213,7 @@ function RequestPage() {
                   <span className={`relative z-10 mt-0.5 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full border border-border ${e.actor === "client" ? "bg-accent text-accent-foreground" : "bg-card text-muted-foreground"}`}><Icon className="h-2.5 w-2.5" /></span>
                   <span className="min-w-0">
                     <span className="font-medium">{e.actor === "client" ? "Client" : e.actor === "agency" ? "Agency" : "System"}</span> — {eventText(e.kind, e.detail)}
-                    <span className="block font-mono text-[10.5px] text-muted-foreground">{new Date(e.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="block text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                   </span>
                 </li>
               );
@@ -357,5 +357,5 @@ function DuplicateCard({ requestId }: { requestId: string }) {
 }
 
 function Kbd({ k }: { k: string }) {
-  return <kbd aria-hidden className="ml-1 hidden rounded border border-current/25 px-1 font-mono text-[10px] leading-4 opacity-70 sm:inline-block">{k}</kbd>;
+  return <kbd aria-hidden className="ml-1 hidden rounded border border-current/25 px-1 text-xs tabular-nums leading-4 opacity-70 sm:inline-block">{k}</kbd>;
 }

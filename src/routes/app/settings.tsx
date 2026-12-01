@@ -108,7 +108,7 @@ function Settings() {
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Brand</h1>
+          <h1 className="font-display text-title">Brand</h1>
           <p className="mt-1 text-sm text-muted-foreground">What your clients see on every request link.</p>
         </div>
         <Card className="space-y-5">
@@ -123,7 +123,7 @@ function Settings() {
               className={"mt-1 flex cursor-pointer items-center gap-4 rounded-md border border-dashed p-3 transition-colors " + (dragOver ? "border-primary bg-accent" : "border-border hover:bg-muted/50")}
             >
               <div className="grid h-14 w-20 shrink-0 place-items-center overflow-hidden rounded border border-border bg-card" style={checker}>
-                {validLogo ? <img src={logo.trim()} alt={name} className="max-h-10 max-w-[68px] object-contain" /> : <span className="text-[10px]">No logo</span>}
+                {validLogo ? <img src={logo.trim()} alt={name} className="max-h-10 max-w-[68px] object-contain" /> : <span className="text-xs">No logo</span>}
               </div>
               <div className="min-w-0">
                 <p className="text-foreground">{uploading ? "Uploading…" : validLogo ? "Drop a new file or click to replace" : "Drop your logo here or click to upload"}</p>

@@ -166,7 +166,7 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
       <SidebarMenuButton asChild isActive={i.on} tooltip={i.label} className="data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:shadow-card">
         <Link to={i.to} onClick={() => setOpenMobile(false)}><i.icon className="h-4 w-4" /><span>{i.label}</span></Link>
       </SidebarMenuButton>
-      {i.badge ? <SidebarMenuBadge className="font-mono text-[10.5px] tabular-nums text-muted-foreground">{i.badge}</SidebarMenuBadge> : null}
+      {i.badge ? <SidebarMenuBadge className="text-xs tabular-nums text-muted-foreground">{i.badge}</SidebarMenuBadge> : null}
     </SidebarMenuItem>
   );
 
@@ -177,7 +177,7 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
           <LogoMark className="h-7 w-7" />
           <span className="min-w-0 group-data-[collapsible=icon]:hidden">
             <span className="block truncate text-sm font-semibold leading-tight tracking-[-0.01em]">{org?.name}</span>
-            <span className="block font-mono text-[10.5px] text-muted-foreground">{planName} plan</span>
+            <span className="block text-xs text-muted-foreground">{planName} plan</span>
           </span>
         </Link>
       </SidebarHeader>
@@ -211,16 +211,16 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
           <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-seal" style={{ width: `${Math.min(100, (active / Math.max(1, limit)) * 100)}%` }} />
           </div>
-          <p className="mt-1.5 flex justify-between text-[11px] text-muted-foreground"><span>Active requests</span><span className="tabular-nums">{active} / {limit}</span></p>
+          <p className="mt-1.5 flex justify-between text-xs text-muted-foreground"><span>Active requests</span><span className="tabular-nums">{active} / {limit}</span></p>
           <Link to="/app/billing" onClick={() => setOpenMobile(false)} className={alert.kind === "ok" ? "mt-2 inline-block text-xs font-medium underline-offset-2 hover:underline" : "mt-2.5 flex h-7 items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90"}>{alert.kind === "ok" ? "Manage plan" : alert.kind === "past_due" ? "Update card" : "Upgrade"}</Link>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button aria-label="Account menu" className="flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left outline-hidden hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-sidebar-border bg-sidebar-accent text-[11px] font-semibold uppercase">{email.slice(0, 1)}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-sidebar-border bg-sidebar-accent text-xs font-semibold uppercase">{email.slice(0, 1)}</span>
               <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                 <span className="block truncate text-xs font-medium text-foreground">{org?.name}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">{email}</span>
+                <span className="block truncate text-xs text-muted-foreground">{email}</span>
               </span>
               <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </button>
@@ -228,7 +228,7 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
           <DropdownMenuContent side="top" align="start" className="w-60">
             <DropdownMenuLabel className="font-normal">
               <span className="block truncate text-xs font-medium">{email}</span>
-              <span className="block text-[11px] text-muted-foreground">{status}</span>
+              <span className="block text-xs text-muted-foreground">{status}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => { setOpenMobile(false); setTimeout(onAccount, 320); }}><UserRound className="h-4 w-4" /> Account settings</DropdownMenuItem>

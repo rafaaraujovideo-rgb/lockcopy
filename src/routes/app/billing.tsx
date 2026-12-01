@@ -105,7 +105,7 @@ function Billing() {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Billing</h1>
+        <h1 className="font-display text-title">Billing</h1>
         <p className="mt-1 text-sm text-muted-foreground">Your plan, usage and payment details.</p>
       </div>
 
@@ -116,7 +116,7 @@ function Billing() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Current plan</p>
-            <p className="mt-0.5 truncate font-display text-xl font-semibold">{PLAN_NAME[org.plan] ?? org.plan}</p>
+            <p className="mt-0.5 truncate font-display text-section">{PLAN_NAME[org.plan] ?? org.plan}</p>
           </div>
           <span className={"shrink-0 rounded-md px-2 py-0.5 text-xs font-medium " + (org.subscription_status === "past_due" || org.subscription_status === "canceled" ? "bg-destructive/15 text-destructive" : "bg-accent text-accent-foreground")}>
             {STATUS[org.subscription_status] ?? org.subscription_status}
@@ -146,7 +146,7 @@ function Billing() {
         <section className="space-y-4">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-semibold">Choose a plan</h2>
+              <h2 className="font-display text-section">Choose a plan</h2>
               <p className="text-sm text-muted-foreground">You're only charged after the trial ends.</p>
             </div>
             <div className="inline-grid shrink-0 grid-cols-2 rounded-md border border-border bg-muted p-1 text-sm">

@@ -115,7 +115,7 @@ function Team() {
   return (
     <div className="max-w-2xl space-y-5">
       <div>
-        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.03em]">Team</h1>
+        <h1 className="font-display text-title">Team</h1>
         <p className="mt-1 text-sm text-muted-foreground">People who can review client content with you.</p>
       </div>
 
@@ -150,20 +150,20 @@ function Team() {
         {team.isLoading && <div className="m-4 h-10 animate-pulse rounded-md bg-muted" />}
         {team.data?.members.map((m) => (
           <div key={m.user_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-sm">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-mono text-[11px] font-medium">{initials(m.email)}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs tabular-nums font-medium">{initials(m.email)}</span>
             <div className="min-w-0">
               <p className="truncate">{m.email}{m.user_id === myId && <span className="ml-1.5 text-muted-foreground">(you)</span>}</p>
               <p className="text-xs text-muted-foreground">Joined {new Date(m.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <span className="rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{m.role === "owner" ? "Owner" : "Member"}</span>
+              <span className="rounded-md border border-border px-2 py-0.5 text-xs tabular-nums text-muted-foreground">{m.role === "owner" ? "Owner" : "Member"}</span>
               {isOwner && m.role !== "owner" && <Btn variant="ghost" onClick={() => setConfirm({ kind: "member", id: m.user_id, email: m.email })}>Remove</Btn>}
             </div>
           </div>
         ))}
         {team.data?.invites.map((i) => (
           <div key={i.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-border font-mono text-[11px] text-muted-foreground">{initials(i.email)}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-border text-xs tabular-nums text-muted-foreground">{initials(i.email)}</span>
             <div className="min-w-0">
               <p className="truncate text-muted-foreground">{i.email}</p>
               <p className="text-xs text-muted-foreground">Invited · expires in {daysLeft(i.expires_at)} {daysLeft(i.expires_at) === 1 ? "day" : "days"}</p>
