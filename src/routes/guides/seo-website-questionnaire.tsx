@@ -51,14 +51,14 @@ function SeoQuestionnaire() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">SEO &amp; website content questionnaire</h1>
+      <h1 className="mt-3 text-title">SEO &amp; website content questionnaire</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time></p>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{INTRO}</p>
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">{INTRO}</p>
 
       <section className="mt-10 space-y-6">
         {groups.map((g) => (
           <Card key={g.title} className="p-6">
-            <h2 className="font-display text-lg font-semibold">{g.title}</h2>
+            <h2 className="text-section">{g.title}</h2>
             <ul className="mt-3 divide-y divide-border">
               {g.items.map(([q, limit]) => (
                 <li key={q} className="flex items-start justify-between gap-4 py-2 text-sm">
@@ -72,13 +72,13 @@ function SeoQuestionnaire() {
       </section>
 
       <section className="mt-12 space-y-3 text-sm leading-relaxed text-muted-foreground">
-        <h2 className="font-display text-xl font-semibold text-foreground">Why the character limits matter</h2>
+        <h2 className="text-section text-foreground">Why the character limits matter</h2>
         <p>Google cuts titles at around 60 characters and descriptions at around 155. A headline written without a limit also breaks the layout you designed. Asking with the limit up front saves a round of rewrites.</p>
         <p>More ready-made lists: <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">website content templates</Link> and <Link to="/guides/client-content-email-templates" className="font-medium text-foreground underline underline-offset-4">emails to ask clients for content</Link>.</p>
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
-        <h2 className="text-2xl font-bold">Send this questionnaire as one link</h2>
+        <h2 className="text-title">Send this questionnaire as one link</h2>
         <p className="mt-2 text-sm text-muted-foreground">Lockcopy sends one link with character limits, saves progress and reminds the client for you. 14-day trial, no card.</p>
         <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial

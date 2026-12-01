@@ -45,7 +45,8 @@
 ## Redesenho por fases (plano 2026-12-01)
 - [x] Fase 0 — Sistema base: escala de texto, ritmo, secções sempre visíveis, tema escuro não usado removido, verificação automática de padrões rejeitados, fecho escuro removido das comparações/guias/modelos.
 - [x] Fase 1 — Página inicial: escala aplicada, cabeçalhos divididos, funcionalidades assimétricas, preços alinhados à esquerda, perguntas em duas colunas.
-- [ ] Revisão da Fase 1 pelo Rafael antes da Fase 2.
-- [ ] Fase 2 — Comparações, guias, modelos (tabela sem "Check their current features").
+- [x] Revisão da Fase 1.
+- [x] Fase 2 — Comparações, guias, modelos: escala aplicada, células vazias da tabela trocadas por "Not confirmed in our review".
+- [ ] Revisão da Fase 2 pelo Rafael antes da Fase 3.
 - [ ] Fase 3 — Portal do cliente.
 - [ ] Fase 4 — Área da agência.

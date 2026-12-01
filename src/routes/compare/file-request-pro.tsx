@@ -38,8 +38,8 @@ function CompareFileRequestPro() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">Lockcopy vs File Request Pro: the File Request Pro alternative for Webflow and Framer agencies collecting website content</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <h1 className="mt-3 text-title">Lockcopy vs File Request Pro: the File Request Pro alternative for Webflow and Framer agencies collecting website content</h1>
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">
         File Request Pro is built to collect files from clients. Lockcopy is built to collect a whole website's content:
         the copy for every page and field, together with the images, already in the format Webflow or Framer imports.
       </p>
@@ -68,12 +68,12 @@ function CompareFileRequestPro() {
       </Card>
 
       <section className="mt-12 space-y-4 text-sm leading-relaxed text-muted-foreground">
-        <h2 className="font-display text-xl font-semibold text-foreground">When to choose Lockcopy</h2>
+        <h2 className="text-section text-foreground">When to choose Lockcopy</h2>
         <p>
           If you are building a website and need your client's copy as well as their photos, Lockcopy gives them a checklist
           per page. You approve each answer, then export a CSV for the Webflow CMS, a JSON file for Framer or an organized ZIP.
         </p>
-        <h2 className="font-display text-xl font-semibold text-foreground">When File Request Pro may make more sense</h2>
+        <h2 className="text-section text-foreground">When File Request Pro may make more sense</h2>
         <p>
           If you mainly need clients to upload files straight into your own cloud storage, outside of website projects,
           File Request Pro is a focused, proven choice.
@@ -82,7 +82,7 @@ function CompareFileRequestPro() {
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
-        <h2 className="text-2xl font-bold">Try it with no commitment</h2>
+        <h2 className="text-title">Try it with no commitment</h2>
         <p className="mt-2 text-sm text-muted-foreground">14-day trial. Nothing is charged during the trial.</p>
         <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial

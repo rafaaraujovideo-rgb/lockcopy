@@ -57,15 +57,15 @@ function Guide() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">How to collect website content from clients</h1>
+      <h1 className="mt-3 text-title">How to collect website content from clients</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-24">November 24, 2026</time></p>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">
         The site is designed, the build is ready, and you are still waiting for the client's copy and photos. This is the most
         common reason web projects stall for weeks. Here is a simple process Webflow and Framer designers use to get content on time.
       </p>
 
       <Card className="mt-10 p-6">
-        <h2 className="font-display text-lg font-semibold">The short version</h2>
+        <h2 className="text-section">The short version</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Ask early, ask page by page with examples, use one link, set a deadline with automatic reminders, approve field by field, then export straight into your CMS.
         </p>
@@ -74,14 +74,14 @@ function Guide() {
       <section className="mt-12 space-y-8">
         {steps.map((s) => (
           <div key={s.title}>
-            <h2 className="font-display text-xl font-semibold text-foreground">{s.title}</h2>
+            <h2 className="text-section text-foreground">{s.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
           </div>
         ))}
       </section>
 
       <section className="mt-12 space-y-4 text-sm leading-relaxed text-muted-foreground">
-        <h2 className="font-display text-xl font-semibold text-foreground">Start with a ready-made checklist</h2>
+        <h2 className="text-section text-foreground">Start with a ready-made checklist</h2>
         <p>
           Not sure which fields to ask for? Our <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">free website content checklist templates</Link> cover
           the usual pages (home, about, services, contact) and can be downloaded as CSV.
@@ -89,7 +89,7 @@ function Guide() {
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
-        <h2 className="text-2xl font-bold">Do all of this from one link</h2>
+        <h2 className="text-title">Do all of this from one link</h2>
         <p className="mt-2 text-sm text-muted-foreground">Lockcopy runs this whole process for you. 14-day trial, no card.</p>
         <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial

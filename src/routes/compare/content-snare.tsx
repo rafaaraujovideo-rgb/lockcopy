@@ -27,8 +27,8 @@ export const Route = createFileRoute("/compare/content-snare")({
 
 const rows = (c: Currency): [string, string, string][] => [
   ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Plans start at higher price points"],
-  ["Character limits", "Enforced: the client cannot type past the limit", "Check their current features"],
-  ["Images", "Converted to WebP (max 2048px) in the client's browser", "Check their current features"],
+  ["Character limits", "Enforced: the client cannot type past the limit", "Not confirmed in our review"],
+  ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not confirmed in our review"],
   ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with reminders"],
   ["Send to Webflow", "Creates CMS drafts directly via the Webflow API, or CSV", "Generic exports; Webflow via integration"],
   ["Export to Framer", "JSON ready to paste into Framer", "Not a focus of the product"],
@@ -43,8 +43,8 @@ function Comparar() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <h1 className="mt-3 text-title">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
         agencies and freelancers who build sites in Webflow or Framer and want content to arrive already in import format.
       </p>
@@ -73,12 +73,12 @@ function Comparar() {
       </Card>
 
       <section className="mt-12 space-y-4 text-sm leading-relaxed text-muted-foreground">
-        <h2 className="font-display text-xl font-semibold text-foreground">When to choose Lockcopy</h2>
+        <h2 className="text-section text-foreground">When to choose Lockcopy</h2>
         <p>
           If your workflow ends in Webflow or Framer, Lockcopy saves the reformatting step: approved content goes straight into Webflow CMS as
           drafts and the JSON is ready for Framer, with files organized by page in a ZIP.
         </p>
-        <h2 className="font-display text-xl font-semibold text-foreground">When Content Snare may make more sense</h2>
+        <h2 className="text-section text-foreground">When Content Snare may make more sense</h2>
         <p>
           If you need a more mature product, with more generic integrations, more client languages and a larger support
           team, Content Snare is a solid, proven choice.
@@ -87,7 +87,7 @@ function Comparar() {
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
-        <h2 className="text-2xl font-bold">Try it with no commitment</h2>
+        <h2 className="text-title">Try it with no commitment</h2>
         <p className="mt-2 text-sm text-muted-foreground">14-day trial. Nothing is charged during the trial.</p>
         <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial

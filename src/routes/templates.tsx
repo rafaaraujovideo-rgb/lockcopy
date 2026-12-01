@@ -29,15 +29,15 @@ function Modelos() {
     <SiteShell>
     <div className="mx-auto max-w-5xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Free resources</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">Content checklist templates</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <h1 className="mt-3 text-title">Content checklist templates</h1>
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Ready-to-use checklists for requesting texts and images from clients, in the same format Lockcopy exports to Webflow.
         Download as CSV, open in Excel or Google Sheets and adjust to the project. No account, no email.
       </p>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {FREE_TEMPLATES.map((t) => (
           <Card key={t.slug}>
-            <h2 className="font-display text-lg font-semibold">{t.name}</h2>
+            <h2 className="text-section">{t.name}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.description}</p>
             <p className="mt-3 text-xs text-muted-foreground">{t.rows.length} fields · CSV (Excel / Google Sheets)</p>
             <button
@@ -49,7 +49,7 @@ function Modelos() {
           </Card>
         ))}
       </div>
-      <h2 className="mt-14 font-display text-2xl font-semibold">Field-by-field guides</h2>
+      <h2 className="mt-14 text-section">Field-by-field guides</h2>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {SEO_TEMPLATES.map((t) => (
           <Link key={t.slug} to="/templates/$slug" params={{ slug: t.slug }} className="rounded-lg border border-border bg-card p-5 shadow-card hover:border-foreground/30">
@@ -59,7 +59,7 @@ function Modelos() {
         ))}
       </div>
       <div className="mt-12 rounded-lg border border-border bg-card p-8 shadow-card">
-        <h2 className="font-display text-2xl font-semibold">Want the client to fill this in by themselves?</h2>
+        <h2 className="text-section">Want the client to fill this in by themselves?</h2>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           In Lockcopy these templates become a portal with a link, a deadline and automatic reminders, and you can export every answer.
         </p>

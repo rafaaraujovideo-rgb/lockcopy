@@ -51,14 +51,14 @@ function EmailTemplates() {
     <SiteShell>
     <div className="mx-auto max-w-4xl px-6 py-16">
       <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Guides</p>
-      <h1 className="mt-3 font-display text-4xl font-bold">Email templates to ask clients for website content</h1>
+      <h1 className="mt-3 text-title">Email templates to ask clients for website content</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time></p>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{INTRO}</p>
+      <p className="mt-4 max-w-2xl text-body text-ink-soft">{INTRO}</p>
 
       <section className="mt-10 space-y-6">
         {emails.map((e) => (
           <Card key={e.title} className="p-6">
-            <h2 className="font-display text-lg font-semibold">{e.title}</h2>
+            <h2 className="text-section">{e.title}</h2>
             <p className="mt-2 text-xs text-muted-foreground">Subject: <span className="text-foreground">{e.subject}</span></p>
             <pre className="mt-3 whitespace-pre-wrap rounded-md bg-muted p-4 font-sans text-sm leading-relaxed text-foreground">{e.body}</pre>
           </Card>
@@ -66,12 +66,12 @@ function EmailTemplates() {
       </section>
 
       <section className="mt-12 space-y-3 text-sm leading-relaxed text-muted-foreground">
-        <h2 className="font-display text-xl font-semibold text-foreground">Make every email point to one link</h2>
+        <h2 className="text-section text-foreground">Make every email point to one link</h2>
         <p>Each email works better when it links to one place that lists every missing item. Need the questions themselves? Use the <Link to="/guides/seo-website-questionnaire" className="font-medium text-foreground underline underline-offset-4">SEO & website content questionnaire</Link>.</p>
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
-        <h2 className="text-2xl font-bold">Stop sending these by hand</h2>
+        <h2 className="text-title">Stop sending these by hand</h2>
         <p className="mt-2 text-sm text-muted-foreground">Lockcopy sends one link with character limits, saves progress and reminds the client for you. 14-day trial, no card.</p>
         <Link to="/login" search={{ mode: "signup" }} className="mt-5 inline-block rounded-md bg-primary shadow-btn px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-ink-soft">
           Start the trial

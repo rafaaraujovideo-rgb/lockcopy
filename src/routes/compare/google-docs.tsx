@@ -50,7 +50,7 @@ function GoogleDocsComparison() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-12 md:py-16">
           <p className="text-sm text-muted-foreground"><Link to="/" className="hover:text-foreground">Lockcopy</Link> · Comparisons</p>
-          <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight md:text-5xl">Google Docs alternative for website content collection</h1>
+          <h1 className="mt-4 max-w-3xl text-title leading-tight md:text-5xl">Google Docs alternative for website content collection</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Google Docs is great for writing together. Lockcopy is for collecting the final copy and photos for a website: one client link, limits that protect your layout, and a clear approval status for every field.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button asChild><Link to="/login" search={{ mode: "signup" }}>Start your free trial <ArrowRight /></Link></Button>
@@ -62,8 +62,8 @@ function GoogleDocsComparison() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-12">
-          <h2 className="font-display text-2xl font-semibold">Google Docs + Drive vs Lockcopy</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Compare the workflow, not just the subscription. Docs and Drive can work well; the difference is how much checking, chasing and preparation you handle yourself.</p>
+          <h2 className="text-section">Google Docs + Drive vs Lockcopy</h2>
+          <p className="mt-4 max-w-2xl text-body text-ink-soft">Compare the workflow, not just the subscription. Docs and Drive can work well; the difference is how much checking, chasing and preparation you handle yourself.</p>
           <div className="mt-6 overflow-hidden rounded-md border border-border">
             <HScroll hint="Swipe to compare →" left={false}>
               <table className="w-full min-w-[660px] text-left text-sm">
@@ -79,18 +79,18 @@ function GoogleDocsComparison() {
       <div className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-10 md:grid-cols-2">
           <section>
-            <h2 className="font-display text-2xl font-semibold">Keep Docs for drafting</h2>
+            <h2 className="text-section">Keep Docs for drafting</h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">If you are co-writing long-form copy, need tracked suggestions, or only collect content occasionally, a well-structured document and Drive folder may be enough. Consumer Google accounts include Docs and a free storage allowance; Google Workspace and additional storage are paid separately.</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Lockcopy is not a full document editor or a replacement for your team's entire Drive.</p>
           </section>
           <section>
-            <h2 className="font-display text-2xl font-semibold">Use Lockcopy for the handoff</h2>
+            <h2 className="text-section">Use Lockcopy for the handoff</h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">It fits freelancers and small web agencies repeatedly collecting client content. Use it when checking text lengths, preparing photos and tracking missing answers have become part of every project.</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Solo is {money(PLANS.solo.month, currency)}/month and Agency is {money(PLANS.agency.month, currency)}/month. Whether it is worth paying for depends on the manual work it replaces in your projects, not a guaranteed number of hours saved.</p>
           </section>
         </div>
         <section className="mt-12 border-t border-border pt-10">
-          <h2 className="font-display text-2xl font-semibold">Move your next website request out of scattered documents</h2>
+          <h2 className="text-section">Move your next website request out of scattered documents</h2>
           <ol className="mt-5 grid gap-6 text-sm leading-relaxed md:grid-cols-3">
             <li><span className="font-semibold">1. Set up the pages.</span><p className="mt-2 text-muted-foreground">Choose a website template, edit the fields and set the character limits for your layout.</p></li>
             <li><span className="font-semibold">2. Send one client link.</span><p className="mt-2 text-muted-foreground">Your client pastes their final text and uploads photos. Answers save automatically.</p></li>
@@ -99,7 +99,7 @@ function GoogleDocsComparison() {
           <p className="mt-5 text-sm text-muted-foreground">There is no automatic Google Docs or Drive import. Existing content must be pasted or uploaded. Webflow publishing is for CMS collections, not automatic placement on static pages; Framer exports still require manual use.</p>
         </section>
         <section className="mt-12 border-t border-border pt-10">
-          <h2 className="font-display text-2xl font-semibold">Start with a structured content checklist</h2>
+          <h2 className="text-section">Start with a structured content checklist</h2>
           <div className="mt-4 flex flex-col items-start gap-3 text-sm">
             <Link to="/templates/$slug" params={{ slug: "website-content-questionnaire" }} className="underline underline-offset-4 hover:text-primary">Website content questionnaire</Link>
             <Link to="/guides/collect-website-content" className="underline underline-offset-4 hover:text-primary">How to collect content from web design clients</Link>

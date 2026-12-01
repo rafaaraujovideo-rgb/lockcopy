@@ -38,7 +38,7 @@ export const Route = createFileRoute("/templates_/$slug")({
     };
   },
   notFoundComponent: () => (
-    <SiteShell><div className="mx-auto max-w-3xl px-6 py-24"><h1 className="font-display text-3xl font-bold">Template not found</h1>
+    <SiteShell><div className="mx-auto max-w-3xl px-6 py-24"><h1 className="text-title">Template not found</h1>
       <Link to="/templates" className="mt-4 inline-block text-sm underline">See all templates</Link></div></SiteShell>
   ),
   component: TemplatePage,
@@ -54,8 +54,8 @@ function TemplatePage() {
         <p className="text-sm text-muted-foreground">
           <Link to="/templates" className="hover:text-foreground">Templates</Link> · Free
         </p>
-        <h1 className="mt-3 font-display text-4xl font-bold">{t.keyword}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t.intro}</p>
+        <h1 className="mt-3 text-title">{t.keyword}</h1>
+        <p className="mt-4 max-w-2xl text-body text-ink-soft">{t.intro}</p>
 
         <div className="mt-10 space-y-6">
           {pages.map((p) => (
@@ -79,13 +79,13 @@ function TemplatePage() {
         </div>
 
         <section className="mt-12 space-y-3 text-sm leading-relaxed text-muted-foreground">
-          <h2 className="font-display text-xl font-semibold text-foreground">How to use it</h2>
+          <h2 className="text-section text-foreground">How to use it</h2>
           <ul className="list-disc space-y-2 pl-5">{t.tips.map((x) => <li key={x}>{x}</li>)}</ul>
         </section>
 
         {t.guidance?.map((section) => (
           <section key={section.heading} className="mt-12 max-w-3xl space-y-3 text-sm leading-relaxed text-muted-foreground">
-            <h2 className="font-display text-xl font-semibold text-foreground">{section.heading}</h2>
+            <h2 className="text-section text-foreground">{section.heading}</h2>
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
         ))}
@@ -101,7 +101,7 @@ function TemplatePage() {
         )}
 
         <div className="mt-16 border-t border-foreground pt-8">
-          <h2 className="text-2xl font-bold">Send this as a link, with the limits enforced</h2>
+          <h2 className="text-title">Send this as a link, with the limits enforced</h2>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             In Lockcopy the client fills it without an account, cannot go over the character limits, and photos arrive as WebP.
             You approve field by field and send it to Webflow CMS. 14-day trial.
@@ -112,7 +112,7 @@ function TemplatePage() {
         </div>
 
         <section className="mt-12">
-          <h2 className="font-display text-lg font-semibold">Other templates</h2>
+          <h2 className="text-section">Other templates</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {others.map((o) => (
               <li key={o.slug}><Link to="/templates/$slug" params={{ slug: o.slug }} className="underline-offset-4 hover:underline">{o.keyword}</Link></li>
