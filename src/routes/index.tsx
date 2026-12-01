@@ -174,18 +174,29 @@ const VALUE = [
   { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
 
-function Sheet({ children }: { children: ReactNode }) {
-  return <div aria-hidden className="surface-sheet rounded-xl border border-border p-5 md:p-6">{children}</div>;
+function Sheet({ children, live }: { children: ReactNode; live?: boolean }) {
+  return <div aria-hidden={live ? undefined : true} className="surface-sheet rounded-xl border border-border p-5 md:p-6">{children}</div>;
 }
 
+const EXAMPLE_LINK = "lockcopy.com/c/k7f2q9-halden";
+
 function LinkSnip() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`https://${EXAMPLE_LINK}`); setCopied(true); } catch { return; }
+    window.setTimeout(() => setCopied(false), 1800);
+  };
   return (
-    <Sheet>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5">
+    <Sheet live>
+      <p className="text-meta mb-2">Client link · example</p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-background py-2 pl-3 pr-2">
         <span className="min-w-0 truncate text-sm tabular-nums text-ink-soft">lockcopy.com/c/<span className="text-foreground">k7f2q9-halden</span></span>
-        <span className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Copy link</span>
+        <div className="flex shrink-0 gap-1.5">
+          <button type="button" onClick={copy} className="btn-quiet rounded px-2.5 py-1 text-sm font-medium" aria-live="polite">{copied ? "Copied" : "Copy link"}</button>
+          <a href={portalShot.url} target="_blank" rel="noreferrer" className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Open</a>
+        </div>
       </div>
-      <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
+      <div aria-hidden className="mt-5 grid grid-cols-3 gap-2 text-sm">
         {[["Home", "Done"], ["Studio", "Done"], ["Contact", "2 left"]].map(([pg, st]) => (
           <div key={pg} className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
             <p className="truncate font-medium">{pg}</p>
@@ -193,7 +204,7 @@ function LinkSnip() {
           </div>
         ))}
       </div>
-      <p className="text-meta mt-4 inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Saved a few seconds ago</p>
+      <p aria-hidden className="text-meta mt-4 inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Saved a few seconds ago</p>
     </Sheet>
   );
 }
