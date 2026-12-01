@@ -6,6 +6,7 @@ import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Lock } from "lucide-react";
 import portalShot from "@/assets/client_portal_screen.webp.asset.json";
+import { SpecLabel, Ruler, LimitCounter } from "@/components/spec";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { HeroStage } from "@/components/hero-stage";
 import { Reveal, ReminderTimeline } from "@/components/reveal";
@@ -46,10 +47,11 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-6 pb-16 pt-14 md:pb-20 md:pt-20">
           <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
             <div>
+              <SpecLabel field="Home · Hero headline" measure="Max 70 characters" className="mb-5" />
               <h1 className="text-display">{HEADLINE}</h1>
-              <div className="mt-5 flex max-w-md items-center gap-3" aria-hidden>
-                <span className="h-px flex-1 bg-border"><span className="block h-px bg-seal" style={{ width: `${(HEADLINE.length / HEADLINE_LIMIT) * 100}%` }} /></span>
-                <span className="text-micro tabular-nums text-muted-foreground">{HEADLINE.length} / {HEADLINE_LIMIT} characters</span>
+              <div className="mt-5 flex max-w-md items-end gap-3" aria-hidden>
+                <Ruler count={HEADLINE.length} limit={HEADLINE_LIMIT} className="flex-1" />
+                <LimitCounter count={HEADLINE.length} limit={HEADLINE_LIMIT} suffix="characters" />
               </div>
             </div>
             <div className="md:pb-2">
@@ -72,7 +74,7 @@ function Landing() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-14">
-            <h2 className="text-title max-w-xl">Still chasing clients for website copy and photos by email? You're probably still waiting for some of it.</h2>
+            <div className="min-w-0"><SpecLabel field="The problem" className="mb-4" /><h2 className="text-title max-w-xl">Still chasing clients for website copy and photos by email? You're probably still waiting for some of it.</h2></div>
             <p className="text-body text-ink-soft md:pb-1">Answers arrive across emails, attachments and chat. Lockcopy turns them into one checklist per page, with nothing left out.</p>
           </div>
           <Reveal><div className="mt-10"><BeforeAfter /></div></Reveal>
@@ -81,6 +83,7 @@ function Landing() {
 
       <section id="features" className="scroll-mt-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
+          <SpecLabel field="The workflow" measure="5 steps" className="mb-4" />
           <h2 className="text-title max-w-2xl">Client onboarding for website content, built for Webflow and Framer</h2>
           <p className="text-body mt-3 max-w-xl text-ink-soft">One request, from the first link to the files in your site builder.</p>
           <ol className="mt-12 border-t border-border">
@@ -106,6 +109,7 @@ function Landing() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
+          <SpecLabel field="Client portal" measure="Unedited" className="mb-4" />
           <h2 className="text-title max-w-xl">What your client sees when they open the link</h2>
           <Reveal><figure className="mt-10 overflow-hidden rounded-lg border border-border bg-card shadow-card">
             <img src={portalShot.url} alt="Lockcopy client portal: Brand Launch Website request with page tabs, an approved headline and a cover photo upload" width={2200} height={1240} loading="lazy" decoding="async" className="block aspect-[110/62] h-auto w-full" />
@@ -128,7 +132,7 @@ function Landing() {
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0"><h2 className="text-title">Pricing</h2><p className="text-body mt-2 text-ink-soft">Two plans. Same features, different team size.</p></div>
+          <div className="min-w-0"><SpecLabel field="Pricing" measure="2 plans" className="mb-4" /><h2 className="text-title">Pricing</h2><p className="text-body mt-2 text-ink-soft">Two plans. Same features, different team size.</p></div>
           <div className="relative inline-grid grid-cols-2 rounded-md border border-border bg-muted p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
