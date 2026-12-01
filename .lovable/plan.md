@@ -5,6 +5,14 @@ Objetivo: tirar ao site o ar de "gerado por IA", ao nível de cada detalhe. Um p
 ## Direção visual
 Ferramenta de precisão, não folheto. O produto real é o centro de cada página. Mantém-se a marca: marfim, azul-tinta, verde-sálvia e Plus Jakarta Sans. Sem serifas, sem lima e sem modo escuro forçado.
 
+## Referências de design e onde entram
+- Karri Saarinen (Linear): secções contínuas com linhas finas em vez de cartões soltos e o produto real como peça central. Entra nas fases B, C e E.
+- Rauno Freiberg (Vercel): detalhes de interação, como a resposta ao pressionar, números alinhados e transições curtas. Entra nas fases B e D.
+- Paco Coursey (cmdk, Sonner): cortar tudo o que não informa e nunca pôr uma caixa dentro de outra. Entra em todas as fases.
+- Gavin Nelson (Raycast): relevo subtil com bordas em camadas, para os controlos não parecerem planos. Entra na fase B.
+- Dieter Rams, Massimo Vignelli e Josef Müller-Brockmann: poucos tamanhos de letra, uma grelha única e "menos, mas melhor". Entram nas fases B e F.
+- Cada ficha de ecrã da fase A diz que regra de que referência foi aplicada.
+
 ## Fase A — Inventário (nada fica de fora)
 - Listar cada ecrã: página inicial, preços, comparações, guias, modelos, legais, entrar, reset, convite, início, portal do cliente e área da agência (pedidos, novo pedido, equipa, marca, faturação, definições, admin), mais o cabeçalho, o rodapé, os diálogos, o menu de pesquisa e o onboarding.
 - Para cada ecrã, criar uma ficha com captura atual, padrões de IA encontrados, decisão e captura final. Tudo fica guardado nos teus ficheiros.
