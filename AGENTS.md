@@ -64,4 +64,4 @@ use the editor.
 - No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
 - The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
-- Landing card groups use one joined `sheet-grid` panel; CTA is a full-bleed band — floating rounded cards read as AI-default.
+- Landing: joined `sheet-grid` panels with flat (shadowless) UI snippets, left-aligned text-display section titles, typographic step numbers, sage = approved/done only — avoids AI-default card-in-card and stepper patterns.

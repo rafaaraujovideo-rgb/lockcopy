@@ -75,18 +75,15 @@ function Landing() {
 
       <section id="how" className="ink-band scroll-mt-16 text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-title">How it works</h2>
+          <div className="max-w-2xl">
+            <h2 className="text-display">How it works</h2>
             <p className="text-body mt-3 text-primary-foreground/70">From the first link to the files in your site builder.</p>
           </div>
           <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map(({ t, d }, i) => (
               <li key={t} className="relative min-w-0">
-                <div className="flex items-center gap-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-foreground text-sm font-semibold tabular-nums text-primary">{i + 1}</span>
-                  {i < STEPS.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-primary-foreground/25 md:block" />}
-                </div>
-                <h3 className="text-section mt-5">{t}</h3>
+                <p aria-hidden className="text-display border-t border-primary-foreground/20 pt-6 tabular-nums text-primary-foreground/35">{i + 1}</p>
+                <h3 className="text-section mt-4">{t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-primary-foreground/70">{d}</p>
               </li>
             ))}
@@ -98,8 +95,8 @@ function Landing() {
       <Testimonials />
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-title">Simple pricing</h2>
+        <div className="max-w-2xl">
+          <h2 className="text-display">Simple pricing</h2>
           <p className="text-body mt-3 text-ink-soft">Two plans. Same features, different team size.</p>
           <div className="segmented relative mt-6 inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
@@ -109,7 +106,7 @@ function Landing() {
           </div>
           <p className="text-meta mt-2 font-medium text-seal">Yearly: 2 months free</p>
         </div>
-        <div className="sheet-grid mx-auto mt-12 grid max-w-4xl md:grid-cols-2">
+        <div className="sheet-grid mt-12 grid md:grid-cols-2">
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
@@ -130,14 +127,14 @@ function Landing() {
             );
           })}
         </div>
-        <p className="text-body mx-auto mt-8 max-w-3xl text-center text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
-        <p className="text-meta mx-auto mt-4 max-w-2xl text-center">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
+        <p className="text-body mt-8 max-w-3xl text-ink-soft"><span className="font-semibold text-foreground">Both plans include</span> field-by-field approval and lock, automatic WebP conversion, Webflow CSV, Framer JSON and ZIP exports, and your logo and color on the client portal.</p>
+        <p className="text-meta mt-4 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
       <section id="faq" className="scroll-mt-16 border-t border-border">
-        <div className="mx-auto max-w-3xl px-6 section-y">
-          <h2 className="text-title text-center">Questions before you sign up</h2>
-          <div className="mt-10"><Faq /></div>
+        <div className="mx-auto max-w-6xl px-6 section-y">
+          <h2 className="text-display">Questions before you sign up</h2>
+          <div className="mt-10 max-w-3xl"><Faq /></div>
         </div>
       </section>
 
@@ -229,7 +226,7 @@ function HeroPortal() {
 }
 
 function Sheet({ children, live }: { children: ReactNode; live?: boolean }) {
-  return <div aria-hidden={live ? undefined : true} className="surface-sheet rounded-xl border border-border p-5 md:p-6">{children}</div>;
+  return <div aria-hidden={live ? undefined : true} className="rounded-lg border border-border bg-background p-5 md:p-6">{children}</div>;
 }
 
 const EXAMPLE_LINK = "lockcopy.com/c/k7f2q9-halden";
@@ -254,7 +251,7 @@ function LinkSnip() {
         {[["Home", "Done"], ["Studio", "Done"], ["Contact", "2 left"]].map(([pg, st]) => (
           <div key={pg} className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
             <p className="truncate font-medium">{pg}</p>
-            <p className={"text-meta truncate " + (st === "Done" ? "" : "text-foreground")}>{st}</p>
+            <p className={"text-meta truncate " + (st === "Done" ? "text-seal" : "text-foreground")}>{st}</p>
           </div>
         ))}
       </div>
@@ -280,7 +277,7 @@ function LimitSnip() {
 function ExportSnip() {
   return (
     <Sheet>
-      <p className="text-meta">12 of 12 fields approved</p>
+      <p className="text-meta inline-flex items-center gap-1.5 font-medium text-seal"><Lock className="size-3.5" aria-hidden />12 of 12 fields approved</p>
       <ul className="mt-3 divide-y divide-border rounded-md border border-border bg-background text-sm">
         {[["Webflow CMS", "halden-home.csv"], ["Framer", "halden-home.json"], ["All files", "halden-assets.zip"]].map(([k, f]) => (
           <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
@@ -307,7 +304,7 @@ const REVIEW = [
 
 function AgencyReview() {
   return (
-    <figure className="mx-auto mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background text-foreground [box-shadow:var(--shadow-window)]">
+    <figure className="mt-16 max-w-4xl overflow-hidden rounded-xl border border-border bg-background text-foreground [box-shadow:var(--shadow-window)]">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border px-5 py-3">
         <p className="min-w-0 truncate text-sm font-medium">Example request · Halden Architects, home page</p>
         <span className="text-meta shrink-0 tabular-nums">2 of 3 approved</span>
@@ -320,7 +317,7 @@ function AgencyReview() {
               <p className="mt-1 text-sm text-foreground">{r.v}</p>
             </div>
             {r.state === "approved" ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md bg-card px-2.5 py-1 text-sm text-foreground shadow-card"><Lock className="size-3.5" aria-hidden />Approved</span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md bg-seal/10 px-2.5 py-1 text-sm font-medium text-seal"><Lock className="size-3.5" aria-hidden />Approved</span>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1.5 justify-self-start rounded-md border border-border px-2.5 py-1 text-sm text-muted-foreground"><MessageSquare className="size-3.5" aria-hidden />Change requested</span>
             )}
@@ -328,7 +325,7 @@ function AgencyReview() {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-5 py-4">
-        <span className="text-meta mr-auto inline-flex items-center gap-1.5"><Check className="size-3.5" aria-hidden />Approved fields export as they are</span>
+        <span className="text-meta mr-auto inline-flex items-center gap-1.5 text-seal"><Check className="size-3.5" aria-hidden />Approved fields export as they are</span>
         {["Webflow CSV", "Framer JSON", "ZIP"].map((x) => (
           <span key={x} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium">{x}</span>
         ))}
