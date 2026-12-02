@@ -185,7 +185,7 @@ function RequestPage() {
                   <Btn variant="outline" className="px-3 py-1 text-xs" onClick={async () => {
                     try { await navigator.clipboard.writeText(approvedText); toast.success(`${s.title} copied.`); }
                     catch { toast.error("Could not copy. Check your browser's clipboard permission."); }
-                  }}>Copy approved text</Btn>
+                  }} title="Copies each approved answer under its question. To paste into a CMS field, use Copy on that question.">Copy page (with labels)</Btn>
                 ) : null;
                 return pending.length > 0 ? (
                   <span className="flex flex-wrap justify-end gap-2">{copyBtn}<Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>

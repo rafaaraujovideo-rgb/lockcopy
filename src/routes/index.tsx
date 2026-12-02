@@ -331,7 +331,7 @@ function AgencyReview() {
       </ul>
       <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-5 py-4">
         <span className="text-meta mr-auto inline-flex items-center gap-1.5 text-seal"><Check className="size-3.5" aria-hidden />Ready to paste</span>
-        {["Copy approved text", "CSV", "JSON", "ZIP"].map((x) => (
+        {["Copy page (with labels)", "CSV", "JSON", "ZIP"].map((x) => (
           <span key={x} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium">{x}</span>
         ))}
       </div>

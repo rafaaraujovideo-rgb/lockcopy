@@ -91,7 +91,7 @@ function Demo() {
                 ))}
               </ul>
               <div className="flex flex-wrap gap-2 border-t border-border px-5 py-3">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs"><Copy className="h-3 w-3" />Copy approved text</span>
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs"><Copy className="h-3 w-3" />Copy page (with labels)</span>
                 <span className="rounded-md border border-border px-2.5 py-1 text-xs">Webflow CSV</span>
                 <span className="rounded-md border border-border px-2.5 py-1 text-xs">Framer JSON</span>
                 <span className="rounded-md border border-border px-2.5 py-1 text-xs">ZIP with images</span>
