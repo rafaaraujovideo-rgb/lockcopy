@@ -65,6 +65,5 @@ use the editor.
 - No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
 - The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
-- Landing: `sheet-grid` panels, flat snippets, sage only for approved — avoids AI-default look.
-- Titles: medium weight, two-tone grey continuations — heavy bold read as AI-default.
-- Client portal, /demo and the in-app Client preview share src/components/portal-ui.tsx (header, page tabs, dropzone, Powered by) — what agencies preview is what clients get.
+- Landing: `sheet-grid` panels, flat snippets, sage only for approved; titles medium weight — avoids AI-default look.
+- Portal, /demo and in-app Client preview share src/components/portal-ui.tsx — preview matches what clients get.
