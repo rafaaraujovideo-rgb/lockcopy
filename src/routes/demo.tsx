@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Lock, Copy } from "lucide-react";
 import { Card, inputClass } from "@/components/ui-bits";
 import { HScroll } from "@/components/h-scroll";
 import { SiteShell } from "@/components/site-chrome";
@@ -42,6 +42,16 @@ const PAGES: Page[] = [
 
 const ALL = PAGES.flatMap((p) => p.fields);
 
+// Sample client-style answers, each within its field limit (labelled as sample in the UI).
+const SAMPLE: Record<string, string> = {
+  h1: "Quiet buildings, made to last.",
+  sub: "Halden Architects designs homes and small public buildings in timber and stone, built to age well.",
+  about: "We are a team of six architects working from a former print shop. Every project starts with a long site visit and ends with a building that needs little upkeep.",
+  years: "2011",
+  email: "studio@halden-architects.com",
+  address: "Rua das Flores 28, 1200-195 Lisbon",
+};
+
 function Demo() {
   const [tab, setTab] = useState(0);
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(ALL.map((f) => [f.id, f.initial ?? ""])));
@@ -72,17 +82,45 @@ function Demo() {
       </div>
       <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
         {sent ? (
-          <Card className="border-l-2 border-l-seal">
-            <Check className="h-5 w-5 text-seal" />
-            <p className="mt-2 text-section">Sent to Northfold Studio</p>
-            <p className="mt-1 text-sm text-muted-foreground">In the real app the agency now reviews each answer, approves and locks it, or asks for a change. Then they export to Webflow CSV, Framer JSON or a ZIP.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Start your free trial</Link>
-              <button onClick={() => { setSent(false); go(0); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Back to the demo</button>
+          <div className="space-y-4">
+            <div>
+              <p className="text-meta">What your agency sees next</p>
+              <h2 className="mt-1 text-title">Every answer arrives in one place, ready to approve.</h2>
             </div>
-          </Card>
+            <Card className="rounded-xl border-0 p-0 [box-shadow:var(--shadow-window)]">
+              <div className="border-b border-border px-5 py-3 text-sm font-medium">Halden Architects website · Home <span className="text-meta">(sample)</span></div>
+              <ul className="divide-y divide-border">
+                {PAGES[0]!.fields.filter((f) => f.kind !== "image").map((f) => (
+                  <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 px-5 py-3">
+                    <div className="min-w-0">
+                      <p className="text-meta">{f.label}</p>
+                      <p className="mt-0.5 text-sm">{vals[f.id] || <span className="text-muted-foreground">Not filled in</span>}</p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-seal"><Lock className="h-3 w-3" />Approved</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2 border-t border-border px-5 py-3">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs"><Copy className="h-3 w-3" />Copy approved text</span>
+                <span className="rounded-md border border-border px-2.5 py-1 text-xs">Webflow CSV</span>
+                <span className="rounded-md border border-border px-2.5 py-1 text-xs">Framer JSON</span>
+                <span className="rounded-md border border-border px-2.5 py-1 text-xs">ZIP with images</span>
+              </div>
+            </Card>
+            <Card>
+              <p className="text-section">Send this to your next client.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Set up a request from a template, share one link, and approved copy lands straight in Webflow or Framer. Free for 14 days on the full Agency plan, no credit card.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Start your free trial</Link>
+                <button onClick={() => { setSent(false); go(0); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Back to the demo</button>
+              </div>
+            </Card>
+          </div>
         ) : (<>
-          <p className="text-meta">Autosaved as you type in the real portal. Here, answers vanish when you leave.</p>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <p className="text-meta min-w-0">Autosaved as you type in the real portal. Here, answers vanish when you leave.</p>
+            <button onClick={() => setVals((s) => ({ ...s, ...SAMPLE }))} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Fill with sample answers</button>
+          </div>
           <HScroll className="border-b border-border pb-px">
             <nav aria-label="Pages" className="flex gap-1">
               {PAGES.map((s, i) => {
