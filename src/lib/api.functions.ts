@@ -220,6 +220,9 @@ export const createRequest = createServerFn({ method: "POST" })
         extraTitle: text(80).optional(),
         limits: z.array(z.object({ section: text(200), label: text(200), limit: z.number().int().min(1).max(20000).nullable() })).max(200).optional(),
         repeatable: z.array(text(200)).max(30).optional(),
+        help: z.array(z.object({ section: text(200), label: text(200), help: text(300) })).max(200).optional(),
+        pageOrder: z.array(text(200)).max(30).optional(),
+        fieldOrder: z.array(z.object({ section: text(200), labels: z.array(text(200)).max(100) })).max(30).optional(),
         sample: z.boolean().optional(),
       })
       .parse(data),
@@ -256,8 +259,8 @@ export const createRequest = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     const created = result as { id: string; token: string; url: string };
-    if (data.skip?.length || data.extra?.length || data.rename?.length || data.limits?.length) {
-      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? [], data.extraTitle, data.limits ?? []);
+    if (data.skip?.length || data.extra?.length || data.rename?.length || data.limits?.length || data.help?.length || data.pageOrder?.length || data.fieldOrder?.length) {
+      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? [], data.extraTitle, data.limits ?? [], data.help ?? [], data.pageOrder ?? [], data.fieldOrder ?? []);
     }
     if (data.repeatable?.length) {
       const up = await supabase.from("sections").update({ is_repeatable: true } as never).eq("request_id", created.id).in("title", data.repeatable);
@@ -658,6 +661,9 @@ async function customizeFields(
   rename: Array<{ section: string; label: string; to: string }> = [],
   extraTitle?: string,
   limits: Array<{ section: string; label: string; limit: number | null }> = [],
+  help: Array<{ section: string; label: string; help: string }> = [],
+  pageOrder: string[] = [],
+  fieldOrder: Array<{ section: string; labels: string[] }> = [],
 ) {
   const { data: secs, error } = await supabase.from("sections").select("id, title, order_index, fields(id, label, order_index)").eq("request_id", requestId);
   if (error) throw new Error(error.message);
@@ -683,6 +689,33 @@ async function customizeFields(
     if (!f || ids.includes(f.id)) continue;
     const up = await supabase.from("fields").update({ char_limit: lm.limit }).eq("id", f.id);
     if (up.error) throw new Error(up.error.message);
+  }
+  for (const h of help) {
+    const f = rows.find((x) => x.title === h.section)?.fields.find((x) => x.label === h.label);
+    if (!f || ids.includes(f.id)) continue;
+    const up = await supabase.from("fields").update({ help_text: h.help.trim() || null }).eq("id", f.id);
+    if (up.error) throw new Error(up.error.message);
+  }
+  // Orders match the template's original titles and labels; template questions keep slots 0..n, so added questions still land after them.
+  for (const fo of fieldOrder) {
+    const sec = rows.find((x) => x.title === fo.section);
+    if (!sec) continue;
+    const sorted = [...sec.fields].sort((a, b) => (fo.labels.indexOf(a.label) + 1 || 999) - (fo.labels.indexOf(b.label) + 1 || 999) || a.order_index - b.order_index);
+    for (const [i, f] of sorted.entries()) {
+      if (f.order_index === i || ids.includes(f.id)) continue;
+      const up = await supabase.from("fields").update({ order_index: i }).eq("id", f.id);
+      if (up.error) throw new Error(up.error.message);
+      f.order_index = i;
+    }
+  }
+  if (pageOrder.length) {
+    const sorted = [...rows].sort((a, b) => (pageOrder.indexOf(a.title) + 1 || 999) - (pageOrder.indexOf(b.title) + 1 || 999) || a.order_index - b.order_index);
+    for (const [i, sec] of sorted.entries()) {
+      if (sec.order_index === i) continue;
+      const up = await supabase.from("sections").update({ order_index: i }).eq("id", sec.id);
+      if (up.error) throw new Error(up.error.message);
+      sec.order_index = i;
+    }
   }
   // Questions aimed at an existing page go to the end of that page; the rest form one new page.
   const inPage = extra.filter((x) => x.section && rows.some((r) => r.title === x.section));
