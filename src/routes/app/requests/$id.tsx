@@ -129,7 +129,7 @@ function RequestPage() {
           })()}
           <div className="flex gap-2">
             <Btn variant="outline" className="flex-1" disabled={ls !== "active"} onClick={() => { navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? "Copied" : "Copy"}</Btn>
-            <a href={`/c/${r.token}`} target="_blank" rel="noreferrer" className="inline-flex flex-1 items-center justify-center rounded-md border border-border bg-card text-sm shadow-card hover:bg-muted">Open</a>
+            <a href={`/c/${r.token}`} target="_blank" rel="noreferrer" className="btn-primary inline-flex flex-1 items-center justify-center rounded-md px-3 py-2 text-sm font-medium">Preview as client</a>
           </div>
           {ls === "active" ? (
             <>
@@ -177,11 +177,21 @@ function RequestPage() {
               <h2 className="font-display text-section">{s.title}</h2>
               {(() => {
                 const pending = d.fields.filter((f) => f.section_id === s.id && subs.get(f.id)?.status === "submitted");
+                const approvedText = d.fields
+                  .filter((f) => f.section_id === s.id && !isFileField(f.field_type) && subs.get(f.id)?.status === "approved" && subs.get(f.id)?.value_text)
+                  .map((f) => `${f.label}\n${subs.get(f.id)?.value_text ?? ""}`)
+                  .join("\n\n");
+                const copyBtn = approvedText ? (
+                  <Btn variant="outline" className="px-3 py-1 text-xs" onClick={async () => {
+                    try { await navigator.clipboard.writeText(approvedText); toast.success(`${s.title} copied.`); }
+                    catch { toast.error("Could not copy. Check your browser's clipboard permission."); }
+                  }}>Copy approved text</Btn>
+                ) : null;
                 return pending.length > 0 ? (
                   <Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>
                     {busy === `all-${s.id}` ? "Approving…" : `Approve all (${pending.length})`}
                   </Btn>
-                ) : null;
+                ) : copyBtn;
               })()}
             </div>
             {d.fields.filter((f) => f.section_id === s.id && (only === "all" || subs.get(f.id)?.status === "submitted")).map((f) => (
