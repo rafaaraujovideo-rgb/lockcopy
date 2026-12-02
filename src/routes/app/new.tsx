@@ -64,6 +64,7 @@ function NewRequest() {
   const [extra, setExtra] = useState<Array<{ label: string; help: string; type: "text" | "textarea" | "image" | "file"; limit?: number; section?: string }>>([]);
   /** Page the question being written goes to: a template page title, or null for a new page. */
   const [target, setTarget] = useState<string | null>(null);
+  const [pageOpen, setPageOpen] = useState(false);
   const [extraTitle, setExtraTitle] = useState("Extra questions");
   const [editing, setEditing] = useState<number | null>(null);
   const [rename, setRename] = useState<Record<string, string>>({});
@@ -160,9 +161,9 @@ function NewRequest() {
   const draftForm = () => (
           <div className="mt-3 space-y-2 rounded-md border border-border p-3">
             <p className="text-xs font-medium">{editing !== null ? "Edit question" : target ? `New question in ${target}` : "New question"}</p>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <input className={inputClass} placeholder="Question, e.g. Opening hours" aria-label="Question" value={draft.label} maxLength={200} onChange={(e) => setDraft({ ...draft, label: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addExtra(); } }} />
-              <select className={inputClass + " w-28"} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as typeof draft.type })} aria-label="Answer type">
+              <select className={inputClass + " w-full sm:w-28"} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as typeof draft.type })} aria-label="Answer type">
                 <option value="text">Short text</option><option value="textarea">Long text</option><option value="image">Images</option><option value="file">Files</option>
               </select>
             </div>
@@ -227,10 +228,10 @@ function NewRequest() {
                 const off = skip.has(k(s.title, fl.label));
                 return (
                   <li key={fl.id} className="border-b border-border">
-                    <label className="flex cursor-pointer items-center gap-2 py-1.5">
+                    <label className="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5">
                       <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} className="h-3.5 w-3.5 accent-primary" />
-                      {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="flex-1 cursor-text rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
-                      <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && !off && <>{" · "}<input type="number" min={1} max={20000} inputMode="numeric" aria-label={`Character limit for ${fl.label}`} title="Character limit, blank for none" placeholder="no limit" value={limitEdit[k(s.title, fl.label)] ?? (fl.char_limit ? String(fl.char_limit) : "")} onClick={(e) => e.preventDefault()} onChange={(e) => setLimitEdit({ ...limitEdit, [k(s.title, fl.label)]: e.target.value })} className={"w-16 rounded border bg-transparent px-1 py-0.5 text-right tabular-nums outline-hidden hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring " + (limitEdit[k(s.title, fl.label)] !== undefined && limitEdit[k(s.title, fl.label)]!.trim() !== "" && !(Number(limitEdit[k(s.title, fl.label)]) >= 1 && Number(limitEdit[k(s.title, fl.label)]) <= 20000) ? "border-destructive" : "border-transparent")} />chars</>}</span>
+                      {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="min-w-0 flex-1 basis-40 cursor-text rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
+                      <span className="ml-auto flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && !off && <>{" · "}<input type="number" min={1} max={20000} inputMode="numeric" aria-label={`Character limit for ${fl.label}`} title="Character limit, blank for none" placeholder="no limit" value={limitEdit[k(s.title, fl.label)] ?? (fl.char_limit ? String(fl.char_limit) : "")} onClick={(e) => e.preventDefault()} onChange={(e) => setLimitEdit({ ...limitEdit, [k(s.title, fl.label)]: e.target.value })} className={"w-16 rounded border bg-transparent px-1 py-0.5 text-right tabular-nums outline-hidden hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring " + (limitEdit[k(s.title, fl.label)] !== undefined && limitEdit[k(s.title, fl.label)]!.trim() !== "" && !(Number(limitEdit[k(s.title, fl.label)]) >= 1 && Number(limitEdit[k(s.title, fl.label)]) <= 20000) ? "border-destructive" : "border-transparent")} />chars</>}</span>
                     </label>
                   </li>
                 );
@@ -240,7 +241,7 @@ function NewRequest() {
             {target === s.title || (editing !== null && extra[editing]?.section === s.title) ? draftForm() : <button type="button" onClick={() => { setEditing(null); setTarget(s.title); setDraft({ ...draft, label: "", help: "", limit: "" }); }} className="mt-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add question to this page</button>}
           </div>
         ))}
-        <div className="mt-2">
+        {!(target === null && (pageOpen || newPage.length > 0 || draft.label.trim() || (editing !== null && (!extra[editing]?.section || !pageTitles.has(extra[editing]!.section!))))) ? <button type="button" onClick={() => { setEditing(null); setTarget(null); setPageOpen(true); setDraft({ ...draft, label: "", help: "", limit: "" }); }} className="mt-2 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add a new page</button> : <div className="mt-2">
           <p className="font-display text-section">Add a new page</p>
           <p className="mt-1 text-xs text-muted-foreground">For questions that don't belong to any page above.</p>
           <label className="mt-2 block text-xs text-muted-foreground">Page name the client sees
@@ -250,7 +251,7 @@ function NewRequest() {
             {extra.map((x, i) => (!x.section || !pageTitles.has(x.section) ? extraRow(x, i) : null))}
           </ul>
           {target === null && (editing === null || !extra[editing]?.section || !pageTitles.has(extra[editing]!.section!)) ? draftForm() : null}
-        </div>
+        </div>}
         <div className="mt-5 border-t border-border pt-4">
           <p className="font-display text-section">Save as your template</p>
           <p className="mb-2 text-xs text-muted-foreground">Keep these questions to reuse with your next client.</p>
