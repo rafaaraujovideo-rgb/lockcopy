@@ -1,4 +1,4 @@
-import { Ruler, LimitCounter } from "@/components/spec";
+import { LimitCounter } from "@/components/spec";
 import { useEffect, useState } from "react";
 import { Check, Copy, Lock, Upload } from "lucide-react";
 import { Badge, inputClass } from "@/components/ui-bits";
@@ -98,8 +98,7 @@ function Client({ fields, st, set, onSend }: { fields: F[]; st: Record<string, S
               {f.kind === "text" ? (
                 <div>
                   <input id={`demo-${f.id}`} className={inputClass} disabled={locked} maxLength={f.limit} value={f.value} placeholder="Type here. It saves automatically." onChange={(e) => set(f.id, e.target.value)} />
-                  {f.limit && <div className="mt-2 flex items-end gap-3">
-                    <Ruler count={f.value.length} limit={f.limit} className="flex-1" />
+                  {f.limit && <div className="mt-2 flex justify-end">
                     <span className="flex shrink-0 items-center gap-1"><LimitCounter count={f.value.length} limit={f.limit} />{f.value.length === f.limit && <Lock aria-label="Character limit reached" className="h-3 w-3 text-warn-foreground" />}</span>
                   </div>}
                 </div>

@@ -1,5 +1,5 @@
 import { readableTextOn } from "@/lib/color";
-import { Ruler, LimitCounter } from "@/components/spec";
+import { LimitCounter } from "@/components/spec";
 import type React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -307,7 +307,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
           <ul className="divide-y divide-border rounded-md border border-border text-sm empty:hidden">{files.map((x) => <li key={x.id} className="flex items-center gap-2 px-3 py-2.5"><FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-meta tabular-nums">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
         </div>
       )}
-      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <div className="mt-1.5 flex items-end gap-3"><Ruler count={text.length} limit={field.char_limit} className="flex-1" /><LimitCounter count={text.length} limit={field.char_limit} /></div>}
+      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <div className="mt-1.5 flex justify-end"><LimitCounter count={text.length} limit={field.char_limit} /></div>}
       {!locked && (note === null && !savedNote ? (
         <button type="button" onClick={() => setNote("")} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Ask the agency a question about this</button>
       ) : (

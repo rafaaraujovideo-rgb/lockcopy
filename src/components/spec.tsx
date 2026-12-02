@@ -8,7 +8,6 @@ export function measureState(count: number, limit: number): "within" | "near" | 
 }
 
 const TONE = { within: "text-seal", near: "text-warn-foreground", over: "text-over" } as const;
-const FILL = { within: "bg-seal", near: "bg-warn-foreground", over: "bg-over" } as const;
 
 /** Spec-sheet label: a field name and its measure, like a callout on a print proof. */
 export function SpecLabel({ field, measure, className = "" }: { field: string; measure?: string; className?: string }) {
@@ -17,21 +16,6 @@ export function SpecLabel({ field, measure, className = "" }: { field: string; m
       <span className="text-foreground">{field}</span>
       {measure && <><span aria-hidden className="h-px w-6 bg-border" /><span className="tabular-nums">{measure}</span></>}
     </p>
-  );
-}
-
-/** A ruler with tick marks; the filled part shows how much of the limit is used. */
-export function Ruler({ count, limit, ticks = 10, className = "" }: { count: number; limit: number; ticks?: number; className?: string }) {
-  const state = measureState(count, limit);
-  const pct = Math.min(100, (count / limit) * 100);
-  return (
-    <div aria-hidden className={"relative h-2.5 " + className}>
-      <div className="absolute inset-x-0 bottom-0 h-px bg-border" />
-      {Array.from({ length: ticks + 1 }, (_, i) => (
-        <span key={i} className="absolute bottom-0 w-px bg-border" style={{ left: `${(i / ticks) * 100}%`, height: i % 5 === 0 ? 10 : 5 }} />
-      ))}
-      <div className={"demo-limit-bar absolute bottom-0 left-0 h-0.5 " + FILL[state]} style={{ width: `${pct}%` }} />
-    </div>
   );
 }
 

@@ -8,7 +8,7 @@ import { getSupabase } from "@/lib/supabase-browser";
 import { createRequest, deleteTemplate, saveTemplate } from "@/lib/api.functions";
 import { fmtDate, friendlyError, isFileField } from "@/lib/lockcopy";
 import { readableTextOn } from "@/lib/color";
-import { LimitCounter, Ruler } from "@/components/spec";
+import { LimitCounter } from "@/components/spec";
 import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { canCreateRequests, planAlert } from "@/lib/trial";
 import { useWorkspace, workspaceKey } from "@/lib/workspace";
@@ -267,7 +267,7 @@ function ClientPreview({ org, client, title, deadline, sections }: { org: { name
               {f.file
                 ? <div className={dropzoneClass + " mt-2 cursor-default py-5"}><UploadCloud className="size-5 text-muted-foreground" aria-hidden />Choose files<span className="text-xs font-normal text-muted-foreground">Images are converted to WebP</span></div>
                 : f.long ? <textarea disabled rows={3} aria-label={f.label} className={inputClass + " mt-2 resize-none disabled:cursor-default"} /> : <input disabled aria-label={f.label} className={inputClass + " mt-2 disabled:cursor-default"} />}
-              {f.limit ? <div className="mt-1.5 flex items-end gap-3"><Ruler count={0} limit={f.limit} className="flex-1" /><LimitCounter count={0} limit={f.limit} /></div> : null}
+              {f.limit ? <div className="mt-1.5 flex justify-end"><LimitCounter count={0} limit={f.limit} /></div> : null}
             </div>
           ))}
         </div>
