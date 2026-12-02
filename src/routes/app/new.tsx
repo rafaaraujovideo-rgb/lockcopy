@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type React from "react";
 import { UploadCloud } from "lucide-react";
 
@@ -65,9 +65,11 @@ function NewRequest() {
   const [extraTitle, setExtraTitle] = useState("Extra questions");
   const [editing, setEditing] = useState<number | null>(null);
   const [rename, setRename] = useState<Record<string, string>>({});
+  const [limitEdit, setLimitEdit] = useState<Record<string, string>>({});
   const [repeat, setRepeat] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState({ label: "", help: "", limit: "", type: "text" as "text" | "textarea" | "image" | "file" });
   const [busy, setBusy] = useState(false);
+  const done = useRef(false);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const org = useWorkspace().data?.org ?? undefined;
   const list = templates.data ?? [];
@@ -81,12 +83,15 @@ function NewRequest() {
   const sectionTitle = extraTitle.trim() || "Extra questions";
   const move = (i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= extra.length) return; const n = [...extra]; [n[i], n[j]] = [n[j]!, n[i]!]; setExtra(n); };
   const shown = (sec: string, label: string) => rename[k(sec, label)] ?? label;
+  /** Effective limit: the agency's edit when it is a valid number, blank = no limit, else the template's. */
+  const limitOf = (sec: string, label: string, base: number | null) => { const v = limitEdit[k(sec, label)]; if (v === undefined) return base; if (!v.trim()) return null; const n = Math.round(Number(v)); return n >= 1 && n <= 20000 ? n : base; };
+  const badLimit = Object.values(limitEdit).some((v) => v.trim() !== "" && !(Number(v) >= 1 && Number(v) <= 20000));
   const [tplName, setTplName] = useState("");
   const [tplMsg, setTplMsg] = useState("");
   const asType = (x: string): "text" | "textarea" | "image" | "file" => (x === "textarea" || x === "image" || x === "file" ? x : "text");
   const currentSections = () =>
     (t?.template_sections ?? [])
-      .map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: (shown(s.title, f.label).trim() || f.label), type: asType(f.field_type), ...(f.help_text ? { help: f.help_text } : {}), ...(f.char_limit ? { limit: f.char_limit } : {}) })) }))
+      .map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: (shown(s.title, f.label).trim() || f.label), type: asType(f.field_type), ...(f.help_text ? { help: f.help_text } : {}), ...(limitOf(s.title, f.label, f.char_limit) ? { limit: limitOf(s.title, f.label, f.char_limit)! } : {}) })) }))
       .concat(extra.length ? [{ title: sectionTitle, fields: extra.map((x) => ({ label: x.label, type: x.type, ...(x.help ? { help: x.help } : {}), ...(x.limit ? { limit: x.limit } : {}) })) }] : [])
       .filter((s) => s.fields.length);
   const saveTpl = async () => {
@@ -95,7 +100,7 @@ function NewRequest() {
     try {
       const r = await saveTemplate({ data: { orgId: org.id, name: tplName.trim(), sections: currentSections() } });
       await qc.invalidateQueries({ queryKey: ["templates"] });
-      setTplId(r.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setTplName("");
+      setTplId(r.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setLimitEdit({}); setTplName("");
       setTplMsg("Saved. It's now in your templates.");
     } catch (e) { setTplMsg(friendlyError(e)); }
   };
@@ -103,7 +108,7 @@ function NewRequest() {
     try {
       await deleteTemplate({ data: { templateId: id } });
       await qc.invalidateQueries({ queryKey: ["templates"] });
-      setTplId(null); setSkip(new Set()); setRepeat(new Set());
+      setTplId(null); setSkip(new Set()); setRepeat(new Set()); setLimitEdit({});
     } catch (e) { setTplMsg(friendlyError(e)); }
   };
 
@@ -112,8 +117,9 @@ function NewRequest() {
     setBusy(true);
     setError("");
     try {
-      const r = await createRequest({ data: { templateId: t.id, title: form.title, clientName: form.client, clientEmail: form.clientEmail, dueDate: form.deadline, skip: [...skip].map((x) => { const [section = "", label = ""] = x.split("\u0000"); return { section, label }; }), extra, ...(extra.length ? { extraTitle: sectionTitle } : {}), rename: Object.entries(rename).filter(([id, v]) => v.trim() && v.trim() !== id.split("\u0000")[1]).map(([id, v]) => { const [section = "", label = ""] = id.split("\u0000"); return { section, label, to: v.trim() }; }), ...(repeat.size ? { repeatable: [...repeat] } : {}) } });
+      const r = await createRequest({ data: { templateId: t.id, title: form.title, clientName: form.client, clientEmail: form.clientEmail, dueDate: form.deadline, skip: [...skip].map((x) => { const [section = "", label = ""] = x.split("\u0000"); return { section, label }; }), extra, ...(extra.length ? { extraTitle: sectionTitle } : {}), rename: Object.entries(rename).filter(([id, v]) => v.trim() && v.trim() !== id.split("\u0000")[1]).map(([id, v]) => { const [section = "", label = ""] = id.split("\u0000"); return { section, label, to: v.trim() }; }), limits: (t.template_sections).flatMap((s) => s.template_fields.filter((f) => !isFileField(f.field_type) && limitEdit[k(s.title, f.label)] !== undefined && limitOf(s.title, f.label, f.char_limit) !== f.char_limit).map((f) => ({ section: s.title, label: f.label, limit: limitOf(s.title, f.label, f.char_limit) }))), ...(repeat.size ? { repeatable: [...repeat] } : {}) } });
       await Promise.all([qc.invalidateQueries({ queryKey: ["requests"] }), qc.invalidateQueries({ queryKey: workspaceKey })]);
+      done.current = true;
       nav({ to: "/app/requests/$id", params: { id: r.id } });
     } catch (e) {
       setError(friendlyError(e));
@@ -121,7 +127,9 @@ function NewRequest() {
     }
   };
 
-  const missing = !form.client.trim() ? "Add the client name to continue." : !/^\S+@\S+\.\S+$/.test(form.clientEmail) ? "Add a valid client email to continue." : !form.title.trim() ? "Add a project title to continue." : kept === 0 ? "Keep at least one question." : form.deadline && form.deadline < new Date().toISOString().slice(0, 10) ? "Pick a deadline from today onwards." : draft.label.trim() ? `Add or clear "${draft.label.trim()}" in Your own questions first.` : "";
+  const dirty = !!(form.client.trim() || form.clientEmail.trim() || form.title.trim() || skip.size || extra.length || Object.keys(rename).length || Object.keys(limitEdit).length || repeat.size || draft.label.trim());
+  useBlocker({ shouldBlockFn: () => dirty && !done.current && !window.confirm("Leave this page? The request you started won't be saved."), enableBeforeUnload: () => dirty && !done.current });
+  const missing = !form.client.trim() ? "Add the client name to continue." : !/^\S+@\S+\.\S+$/.test(form.clientEmail) ? "Add a valid client email to continue." : !form.title.trim() ? "Add a project title to continue." : kept === 0 ? "Keep at least one question." : form.deadline && form.deadline < new Date().toISOString().slice(0, 10) ? "Pick a deadline from today onwards." : badLimit ? "Character limits must be between 1 and 20000, or blank for no limit." : draft.label.trim() ? `Add or clear "${draft.label.trim()}" in Your own questions first.` : "";
   if (templates.isLoading) return <div className="space-y-3"><div className="h-8 w-48 animate-pulse rounded-md bg-muted" /><div className="grid grid-cols-2 gap-2">{[0,1,2,3].map((i) => <div key={i} className="h-16 animate-pulse rounded-md border border-border bg-muted/60" />)}</div></div>;
   const alert = planAlert(org);
   if (!canCreateRequests(alert)) return (
@@ -140,7 +148,7 @@ function NewRequest() {
         <div className="grid grid-cols-2 gap-2">
           {list.map((x) => (
             <div key={x.id} className="relative">
-              <button type="button" aria-pressed={t?.id === x.id} onClick={() => { if (t?.id === x.id) return; if ((skip.size > 0 || extra.length > 0 || Object.keys(rename).length > 0) && !window.confirm("Switch template? Your changes to the current questions will be lost.")) return; setTplId(x.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setRepeat(new Set()); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-foreground/20 hover:bg-muted")}>
+              <button type="button" aria-pressed={t?.id === x.id} onClick={() => { if (t?.id === x.id) return; if ((skip.size > 0 || extra.length > 0 || Object.keys(rename).length > 0 || Object.keys(limitEdit).length > 0) && !window.confirm("Switch template? Your changes to the current questions will be lost.")) return; setTplId(x.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setLimitEdit({}); setRepeat(new Set()); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-foreground/20 hover:bg-muted")}>
                 <span className={"font-semibold" + (x.org_id ? " pr-12" : "")}>{x.name}</span>{t?.id === x.id && !x.org_id && <span aria-hidden className="absolute right-2.5 top-2.5 grid size-4 place-items-center rounded-full bg-primary text-xs text-primary-foreground">✓</span>}<br /><span className="text-muted-foreground">{x.org_id ? "Your template" : x.description}</span><br /><span className="mt-1 inline-block text-xs tabular-nums text-muted-foreground">{x.template_sections.length} {x.template_sections.length === 1 ? "page" : "pages"} · {x.template_sections.reduce((n, s) => n + s.template_fields.length, 0)} fields</span>
               </button>
               {x.org_id && <button onClick={() => { if (window.confirm(`Delete the template "${x.name}"? Requests already created keep their questions.`)) void removeTpl(x.id); }} className="absolute right-2 top-2 text-xs text-muted-foreground hover:text-destructive" aria-label={`Delete template ${x.name}`}>Delete</button>}
@@ -157,6 +165,7 @@ function NewRequest() {
           </div>
           {error && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error} Existing requests keep receiving content.</p>}
           <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || !!missing} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
+          <p className="text-center text-xs text-muted-foreground">You get a link to share. Nothing is emailed to your client yet.</p>
           {!busy && missing && <p className="text-center text-xs text-muted-foreground" role="status">{missing}</p>}
         </Card>
       </div>
@@ -166,9 +175,9 @@ function NewRequest() {
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={"rounded px-3 py-1 font-medium transition-colors " + (view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v === "edit" ? "Fields" : "Client preview"}</button>
           ))}
         </div>
-        {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : f.char_limit })) })).concat(extra.length ? [{ title: sectionTitle, fields: extra.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
+        {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : limitOf(s.title, f.label, f.char_limit) })) })).concat(extra.length ? [{ title: sectionTitle, fields: extra.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
         <div className="mb-3 flex items-baseline justify-between"><p className="eyebrow">The client will fill in</p><span className="text-xs tabular-nums text-muted-foreground">{kept} fields</span></div>
-        <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need, click a question to reword it, or add your own below.</p>
+        <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need, click a question to reword it, change a character limit to fit your layout, or add your own below.</p>
         {t?.template_sections.map((s) => (
           <div key={s.id} className="mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -186,7 +195,7 @@ function NewRequest() {
                     <label className="flex cursor-pointer items-center gap-2 py-1.5">
                       <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} className="h-3.5 w-3.5 accent-primary" />
                       {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="flex-1 cursor-text rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && fl.char_limit ? ` · ${fl.char_limit} chars` : ""}</span>
+                      <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && !off && <>{" · "}<input type="number" min={1} max={20000} inputMode="numeric" aria-label={`Character limit for ${fl.label}`} title="Character limit, blank for none" placeholder="no limit" value={limitEdit[k(s.title, fl.label)] ?? (fl.char_limit ? String(fl.char_limit) : "")} onClick={(e) => e.preventDefault()} onChange={(e) => setLimitEdit({ ...limitEdit, [k(s.title, fl.label)]: e.target.value })} className={"w-16 rounded border bg-transparent px-1 py-0.5 text-right tabular-nums outline-hidden hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring " + (limitEdit[k(s.title, fl.label)] !== undefined && limitEdit[k(s.title, fl.label)]!.trim() !== "" && !(Number(limitEdit[k(s.title, fl.label)]) >= 1 && Number(limitEdit[k(s.title, fl.label)]) <= 20000) ? "border-destructive" : "border-transparent")} />chars</>}</span>
                     </label>
                   </li>
                 );

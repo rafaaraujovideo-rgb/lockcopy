@@ -218,6 +218,7 @@ export const createRequest = createServerFn({ method: "POST" })
         extra: z.array(z.object({ label: text(200).min(1), type: z.enum(["text", "textarea", "image", "file"]), help: text(300).optional(), limit: z.number().int().min(1).max(20000).optional() })).max(30).optional(),
         rename: z.array(z.object({ section: text(200), label: text(200), to: text(200).min(1) })).max(200).optional(),
         extraTitle: text(80).optional(),
+        limits: z.array(z.object({ section: text(200), label: text(200), limit: z.number().int().min(1).max(20000).nullable() })).max(200).optional(),
         repeatable: z.array(text(200)).max(30).optional(),
         sample: z.boolean().optional(),
       })
@@ -255,8 +256,8 @@ export const createRequest = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     const created = result as { id: string; token: string; url: string };
-    if (data.skip?.length || data.extra?.length || data.rename?.length) {
-      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? [], data.extraTitle);
+    if (data.skip?.length || data.extra?.length || data.rename?.length || data.limits?.length) {
+      await customizeFields(supabase, created.id, data.skip ?? [], data.extra ?? [], data.rename ?? [], data.extraTitle, data.limits ?? []);
     }
     if (data.repeatable?.length) {
       const up = await supabase.from("sections").update({ is_repeatable: true } as never).eq("request_id", created.id).in("title", data.repeatable);
@@ -656,6 +657,7 @@ async function customizeFields(
   extra: Array<{ label: string; type: "text" | "textarea" | "image" | "file"; help?: string | undefined; limit?: number | undefined }>,
   rename: Array<{ section: string; label: string; to: string }> = [],
   extraTitle?: string,
+  limits: Array<{ section: string; label: string; limit: number | null }> = [],
 ) {
   const { data: secs, error } = await supabase.from("sections").select("id, title, order_index, fields(id, label)").eq("request_id", requestId);
   if (error) throw new Error(error.message);
@@ -672,6 +674,14 @@ async function customizeFields(
     const f = sec?.fields.find((x) => x.label === rn.label);
     if (!f || ids.includes(f.id)) continue;
     const up = await supabase.from("fields").update({ label: rn.to }).eq("id", f.id);
+    if (up.error) throw new Error(up.error.message);
+  }
+  // Limits match the template's original label, so apply them before nothing else reads labels.
+  for (const lm of limits) {
+    const sec = rows.find((x) => x.title === lm.section);
+    const f = sec?.fields.find((x) => x.label === lm.label);
+    if (!f || ids.includes(f.id)) continue;
+    const up = await supabase.from("fields").update({ char_limit: lm.limit }).eq("id", f.id);
     if (up.error) throw new Error(up.error.message);
   }
   const empty = rows.filter((sec) => sec.fields.length > 0 && sec.fields.every((f) => ids.includes(f.id))).map((sec) => sec.id);
