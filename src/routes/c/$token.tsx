@@ -82,6 +82,11 @@ function Portal() {
   const [repError, setRepError] = useState("");
   const [sent, setSent] = useState<"idle" | "sending" | "sent">("idle");
   const [sendError, setSendError] = useState("");
+  const sendNow = async () => {
+    setSent("sending"); setSendError("");
+    try { await portalSendToAgency({ data: { token } }); setSent("sent"); window.scrollTo(0, 0); }
+    catch (e) { setSendError(friendlyError(e)); setSent("idle"); }
+  };
 
   if (!valid || q.error) return <Unavailable />;
   if (!q.data) return (
@@ -175,17 +180,19 @@ function Portal() {
               ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="btn-primary col-start-3 rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
               : <button
                   disabled={sent !== "idle" || done === 0}
-                  onClick={async () => {
-                    setSent("sending"); setSendError("");
-                    try { await portalSendToAgency({ data: { token } }); setSent("sent"); window.scrollTo(0, 0); }
-                    catch (e) { setSendError(friendlyError(e)); setSent("idle"); }
-                  }}
+                  onClick={sendNow}
                   className="btn-primary col-start-3 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
                 >{sent === "sending" ? "Sending…" : sent === "sent" ? "Sent" : "Send to agency"}</button>}
           </div>
+          {cur < p.sections.length - 1 && done > 0 && sent !== "sent" && (
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border px-5 py-3 md:px-8">
+              <p className="text-meta min-w-0">Done for now? Send what you have. You can keep adding later.</p>
+              <button type="button" disabled={sent !== "idle"} onClick={sendNow} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{sent === "sending" ? "Sending…" : "Send to agency"}</button>
+            </div>
+          )}
           {p.request.show_branding !== false && <PoweredBy />}
         </div>
-        <p className="text-meta mt-3 text-center sm:hidden">{done === 0 ? "Fill in at least one answer to send." : "Autosaved as you type. Come back anytime with this link."}{todo && todo.i !== cur && <> · <button type="button" onClick={goTodo} className="font-medium text-foreground underline underline-offset-2">Go to next</button></>}</p>
+        <p className="text-meta mt-3 text-center sm:hidden"><span className="tabular-nums">Page {cur + 1} of {p.sections.length}</span> · {done === 0 ? "Fill in at least one answer to send." : "Autosaved as you type. Come back anytime with this link."}{todo && todo.i !== cur && <> · <button type="button" onClick={goTodo} className="font-medium text-foreground underline underline-offset-2">Go to next</button></>}</p>
         {sendError && <p className="mt-4 rounded-md bg-destructive/10 p-2 text-sm text-destructive">{sendError}</p>}
         {sent === "sent" && (
           <div className="surface-sheet mt-4 flex items-start gap-3 rounded-xl border border-border p-5">
@@ -361,7 +368,10 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
         <div className="mt-2">
           <label className="text-xs text-muted-foreground" htmlFor={`${field.id}-note`}>Question or note for the agency</label>
           <textarea id={`${field.id}-note`} rows={2} maxLength={2000} className={inputClass + " mt-1"} placeholder="e.g. What size should this photo be?" value={note ?? savedNote} onChange={(e) => { setNote(e.target.value); setNoteState(""); }} onBlur={saveNote} autoFocus={note === "" && !savedNote} />
-          {noteState && <p className="mt-1 text-xs text-muted-foreground">{noteState === "saving" ? "Saving…" : "Sent to the agency."}</p>}
+          <div className="mt-1.5 flex items-center gap-3">
+            {note !== null && note.trim() !== savedNote && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={saveNote} disabled={noteState === "saving"} className="btn-quiet rounded-md px-3 py-1 text-xs font-medium disabled:opacity-50">Send question</button>}
+            {noteState && <p className="inline-flex items-center gap-1 text-xs text-muted-foreground" aria-live="polite">{noteState === "saving" ? "Sending…" : <><Check className="size-3 text-seal" aria-hidden />Question sent to the agency.</>}</p>}
+          </div>
         </div>
       ))}
       {errors.map((e) => <p key={e} className="mt-1 text-xs text-destructive">{e}</p>)}

@@ -49,7 +49,9 @@ function RequestPage() {
   const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState("");
-  const [only, setOnly] = useState<"all" | "review">("all");
+  const [only, setOnly] = useState<"all" | "review" | "questions">("all");
+  const hasQ = (fid: string) => !!(subs.get(fid) as { client_note?: string | null } | undefined)?.client_note;
+  const shows = (fid: string) => only === "all" || (only === "review" ? subs.get(fid)?.status === "submitted" : hasQ(fid));
   useEffect(() => setOrigin(window.location.origin), []);
 
   const d = q.data;
@@ -158,20 +160,25 @@ function RequestPage() {
         <div className="lg:hidden">{linkCard}</div>
         {(() => {
           const toReview = d.submissions.filter((x) => x.status === "submitted").length;
+          const questions = d.fields.filter((f) => hasQ(f.id)).length;
           return (
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-md border border-border p-0.5 text-xs" role="tablist" aria-label="Show fields">
-                {([["all", `All fields ${total}`], ["review", `To review ${toReview}`]] as const).map(([k, label]) => (
+                {([["all", `All fields ${total}`], ["review", `To review ${toReview}`], ["questions", `Questions ${questions}`]] as const).map(([k, label]) => (
                   <button key={k} type="button" role="tab" aria-selected={only === k} onClick={() => setOnly(k)} className={"rounded px-3 py-1 font-medium transition-colors " + (only === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{label}</button>
                 ))}
               </div>
+              {questions > 0 && only !== "questions" && <button type="button" onClick={() => setOnly("questions")} className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">{questions === 1 ? "The client asked 1 question" : `The client asked ${questions} questions`} →</button>}
             </div>
           );
         })()}
+        {only === "questions" && !d.fields.some((f) => hasQ(f.id)) && (
+          <Card><p className="text-sm font-medium">No questions from the client</p><p className="mt-1 text-xs text-muted-foreground">Questions the client asks about a field will show up here.</p></Card>
+        )}
         {only === "review" && !d.submissions.some((x) => x.status === "submitted") && (
           <Card><p className="text-sm font-medium">Nothing to review right now</p><p className="mt-1 text-xs text-muted-foreground">New answers from the client will show up here.</p></Card>
         )}
-        {d.sections.filter((s) => only === "all" || d.fields.some((f) => f.section_id === s.id && subs.get(f.id)?.status === "submitted")).map((s) => (
+        {d.sections.filter((s) => d.fields.some((f) => f.section_id === s.id && shows(f.id))).map((s) => (
           <Card key={s.id}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="font-display text-section">{s.title}</h2>
@@ -181,12 +188,12 @@ function RequestPage() {
                   .filter((f) => f.section_id === s.id && !isFileField(f.field_type) && subs.get(f.id)?.status === "approved" && subs.get(f.id)?.value_text)
                   .map((f) => `${f.label}\n${subs.get(f.id)?.value_text ?? ""}`)
                   .join("\n\n");
-                const copyBtn = approvedText ? (
-                  <Btn variant="outline" className="px-3 py-1 text-xs" onClick={async () => {
+                const copyBtn = (
+                  <Btn variant="outline" className="px-3 py-1 text-xs" disabled={!approvedText} onClick={async () => {
                     try { await navigator.clipboard.writeText(approvedText); toast.success(`${s.title} copied.`); }
                     catch { toast.error("Could not copy. Check your browser's clipboard permission."); }
-                  }} title="Copies each approved answer under its question. To paste into a CMS field, use Copy on that question.">Copy page (with labels)</Btn>
-                ) : null;
+                  }} title={approvedText ? "Copies each approved answer under its question. To paste into a CMS field, use Copy on that question." : "Approve at least one text answer on this page to copy it."}>Copy page (with labels)</Btn>
+                );
                 return pending.length > 0 ? (
                   <span className="flex flex-wrap justify-end gap-2">{copyBtn}<Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>
                     {busy === `all-${s.id}` ? "Approving…" : `Approve all (${pending.length})`}
@@ -194,7 +201,7 @@ function RequestPage() {
                 ) : copyBtn;
               })()}
             </div>
-            {d.fields.filter((f) => f.section_id === s.id && (only === "all" || subs.get(f.id)?.status === "submitted")).map((f) => (
+            {d.fields.filter((f) => f.section_id === s.id && shows(f.id)).map((f) => (
               <FieldReview key={f.id} field={f} sub={subs.get(f.id)} files={d.files.filter((x) => x.field_id === f.id)} onDone={refresh} />
             ))}
           </Card>
