@@ -188,9 +188,9 @@ function Landing() {
 }
 
 const VALUE = [
-  { k: "Collect", pts: ["Works on any phone", "See which project waits on what"], t: "One link, no client login", d: "Your client opens a private link and fills in each page, saving as they type. You see at a glance which projects wait on the client and which are ready to review.", Snip: LinkSnip },
+  { k: "Collect", pts: ["Works on any phone", "See which project waits on what", "Reminders go out without you"], t: "One link, no client login", d: "Your client opens a private link and fills in each page, saving as they type. Lockcopy does the chasing with automatic reminders, and you see at a glance which projects wait on the client.", Snip: LinkSnip },
   { k: "Fit", pts: ["Live character count per field", "Photos resized to WebP"], t: "Your client knows how much to write", d: "Each field shows the limit your design allows, so clients write to fit the first time. No more guessing, no rewrites. Images are converted to WebP before they reach you.", Snip: LimitSnip },
-  { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Export in one click", d: "Approve field by field, then download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
+  { k: "Ship", pts: ["Approved answers lock", "Files named by page and field"], t: "Paste or export in one click", d: "Approve field by field, then copy a page's approved text straight into Webflow or Framer, or download a CSV for the Webflow CMS, a JSON file for Framer or a ZIP of everything.", Snip: ExportSnip },
 ];
 
 type Value = (typeof VALUE)[number];
@@ -293,6 +293,18 @@ function LinkSnip() {
           ))}
         </ul>
       </div>
+      <div aria-hidden className="mt-6">
+        <p className="text-meta mb-2">Automatic reminders · example</p>
+        <ol className="grid grid-cols-3 rounded-md border border-border bg-background text-sm">
+          {([["Dec 9", "3 days before", "Sent"], ["Dec 12", "Due date", "Next"], ["Dec 14", "2 days late", "If open"]] as const).map(([d, l, st], i) => (
+            <li key={d} className={"min-w-0 px-3 py-2.5 " + (i > 0 ? "border-l border-border" : "")}>
+              <p className="tabular-nums font-medium">{d}</p>
+              <p className="text-meta">{l}</p>
+              <p className={"text-meta mt-1 " + (st === "Sent" ? "text-seal" : st === "Next" ? "font-medium text-foreground" : "")}>{st}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Sheet>
   );
 }
@@ -323,13 +335,18 @@ function ExportSnip() {
           </li>
         ))}
       </ul>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-background px-3 py-2.5 text-sm">
+        <span className="min-w-0 truncate"><span className="font-medium">Home page</span> <span className="text-muted-foreground">· headline, intro, contact line</span></span>
+        <span className="btn-quiet shrink-0 rounded px-2.5 py-1 font-medium">Copy approved text</span>
+      </div>
+      <p className="text-meta mt-2">Paste each page straight into Webflow or Framer.</p>
     </Sheet>
   );
 }
 
 const STEPS = [
   { t: "Set up in minutes", d: "Pick a template for a business site, landing page, store or rebrand. Limits are already set per field: adjust them, add your own questions, send the link." },
-  { t: "Your client fills it in", d: "Lockcopy emails a reminder 3 days before the deadline, on the day and 2 days after." },
+  { t: "Your client fills it in", d: "They write from any phone, inside your limits. You don't chase anyone: Lockcopy emails a reminder 3 days before the deadline, on the day and 2 days after." },
   { t: "Review in one place", d: "Approve an answer with one click, or ask for a change with a note. Your client sees exactly what to fix." },
 ];
 
