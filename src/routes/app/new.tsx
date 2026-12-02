@@ -204,8 +204,12 @@ function NewRequest() {
     <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
       <div className="space-y-4">
         <div><h1 className="font-display text-title">New request</h1></div>
-        <div className="grid grid-cols-2 gap-2">
-          {list.map((x) => (
+        {[{ key: "own", title: "Your templates", items: list.filter((x) => x.org_id) }, { key: "starter", title: "Starter templates", items: list.filter((x) => !x.org_id) }].map((grp) => (
+        <section key={grp.key} className="space-y-2" aria-label={grp.title}>
+          <p className="eyebrow">{grp.title}</p>
+          {grp.key === "own" && grp.items.length === 0 && <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">No saved templates yet. Adjust a starter below, then use "Save as your template" to reuse it with your next client.</p>}
+        {grp.items.length > 0 && <div className="grid grid-cols-2 gap-2">
+          {grp.items.map((x) => (
             <div key={x.id} className="relative">
               <button type="button" aria-pressed={t?.id === x.id} onClick={() => { if (t?.id === x.id) return; if ((skip.size > 0 || extra.length > 0 || Object.keys(rename).length > 0 || Object.keys(limitEdit).length > 0 || Object.keys(helpEdit).length > 0 || Object.keys(fOrder).length > 0 || pOrder.length > 0) && !window.confirm("Switch template? Your changes to the current questions will be lost.")) return; setTplId(x.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setLimitEdit({}); setHelpEdit({}); setFOrder({}); setPOrder([]); setRepeat(new Set()); setTarget(null); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-foreground/20 hover:bg-muted")}>
                 <span className={"font-semibold" + (x.org_id ? " pr-12" : "")}>{x.name}</span>{t?.id === x.id && !x.org_id && <span aria-hidden className="absolute right-2.5 top-2.5 grid size-4 place-items-center rounded-full bg-primary text-xs text-primary-foreground">✓</span>}<br /><span className="text-muted-foreground">{x.org_id ? "Your template" : x.description}</span><br /><span className="mt-1 inline-block text-xs tabular-nums text-muted-foreground">{x.template_sections.length} {x.template_sections.length === 1 ? "page" : "pages"} · {x.template_sections.reduce((n, s) => n + s.template_fields.length, 0)} fields</span>
@@ -213,7 +217,9 @@ function NewRequest() {
               {x.org_id && <button onClick={() => { if (window.confirm(`Delete the template "${x.name}"? Requests already created keep their questions.`)) void removeTpl(x.id); }} className="absolute right-2 top-2 text-xs text-muted-foreground hover:text-destructive" aria-label={`Delete template ${x.name}`}>Delete</button>}
             </div>
           ))}
-        </div>
+        </div>}
+        </section>
+        ))}
         <Card className="space-y-3">
           <label className="block text-sm text-muted-foreground">Client name<input className={inputClass + " mt-1"} placeholder="e.g. Halden Architects" value={form.client} maxLength={160} onChange={(e) => setForm({ ...form, client: e.target.value })} /></label>
           <label className="block text-sm text-muted-foreground">Client email<input className={inputClass + " mt-1"} type="email" placeholder="name@client.com" value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value.trim() })} /></label>
