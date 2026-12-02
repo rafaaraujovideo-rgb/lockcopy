@@ -140,6 +140,13 @@ function Portal() {
   return (
     <div className="min-h-screen bg-background" style={brandStyle}>
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+        {sent === "sent" && (
+          <div role="status" aria-live="polite" className="mb-4 flex items-start gap-3 rounded-md border border-border bg-seal/12 p-5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-seal/12 text-seal"><Check className="size-4" aria-hidden /></span>
+            <div className="min-w-0"><p className="text-section">Sent to {p.request.agency_name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">They'll go through each page and tell you here if anything needs a tweak.</p></div>
+          </div>
+        )}
         <div className="surface-sheet overflow-hidden rounded-2xl border border-border">
           <PortalHeader
             mark={<PortalMark logo={logo} name={p.request.agency_name} color={brand} />}
@@ -194,13 +201,6 @@ function Portal() {
         </div>
         <p className="text-meta mt-3 text-center sm:hidden"><span className="tabular-nums">Page {cur + 1} of {p.sections.length}</span> · {done === 0 ? "Fill in at least one answer to send." : "Autosaved as you type. Come back anytime with this link."}{todo && todo.i !== cur && <> · <button type="button" onClick={goTodo} className="font-medium text-foreground underline underline-offset-2">Go to next</button></>}</p>
         {sendError && <p className="mt-4 rounded-md bg-destructive/10 p-2 text-sm text-destructive">{sendError}</p>}
-        {sent === "sent" && (
-          <div className="surface-sheet mt-4 flex items-start gap-3 rounded-xl border border-border p-5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-seal/12 text-seal"><Check className="size-4" /></span>
-            <div className="min-w-0"><p className="text-section">Sent to {p.request.agency_name}</p>
-            <p className="mt-1 text-sm text-muted-foreground">They'll go through each page and tell you here if anything needs a tweak.</p></div>
-          </div>
-        )}
       </main>
     </div>
   );
