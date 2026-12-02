@@ -49,7 +49,7 @@ const SAMPLE: Record<string, string> = {
   about: "We are a team of six architects working from a former print shop. Every project starts with a long site visit and ends with a building that needs little upkeep.",
   years: "2011",
   email: "studio@halden-architects.com",
-  address: "Rua das Flores 28, 1200-195 Lisbon",
+  address: "14 Mill Lane, Bristol BS1 4QA, United Kingdom",
 };
 
 function Demo() {
