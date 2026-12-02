@@ -168,7 +168,7 @@ function Billing() {
                   </div>
                   <p className="mt-3"><span className="font-display text-3xl font-semibold">{money(cycle === "month" ? p.month : p.year, currency)}</span><span className="text-sm text-muted-foreground"> /{cycle === "month" ? "month" : "year"}</span></p>
                   <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
-                    {[`${p.requests} active requests`, `${p.users} ${p.users > 1 ? "users" : "user"}`, `${p.storageGb} GB of files`].map((f) => <li key={f} className="flex items-center gap-2"><Check className="size-3.5 shrink-0 text-seal" />{f}</li>)}
+                    {[`${p.requests} active requests`, `${p.users} ${p.users > 1 ? "users" : "user"}`, `${p.storageGb} GB of files`, k === "agency" ? "Remove Lockcopy branding" : "Lockcopy link on client portal"].map((f) => <li key={f} className="flex items-center gap-2"><Check className="size-3.5 shrink-0 text-seal" />{f}</li>)}
                   </ul>
                 </button>
               );

@@ -48,6 +48,7 @@ use the editor.
 - New agencies start their trial on the Agency plan (db/0024) — the landing page promises the full Agency plan during the trial.
 
 - The client portal shows a small "Powered by Lockcopy" link with UTM tags (opens in a new tab) — every shared link is a passive acquisition channel without interrupting the client.
+- Only a paid Agency plan (active/past_due with a Stripe subscription, checked in portal_load, db/0027) can hide that link; trials and Solo always show it — white-label is the paid upgrade and the free loop stays on.
 - The onboarding sample request is pre-filled with client-style answers (src/lib/sample.ts, capped to each field limit) — new agencies review and approve within seconds instead of facing an empty request.
 - Landing testimonials come only from src/lib/testimonials.ts and the section hides while it is empty — the brand never shows invented social proof.
 - Duplicating a request copies only structure (pages, fields, limits, repeatable flag) under a fresh token, skipping client-made repeat copies — the new client never sees the old client's answers.

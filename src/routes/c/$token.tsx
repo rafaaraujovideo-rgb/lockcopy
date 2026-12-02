@@ -186,7 +186,7 @@ function Portal() {
           </Card>
         )}
       </main>
-      <footer className="mx-auto max-w-3xl border-t border-border px-6 py-6">
+      {p.request.show_branding !== false && <footer className="mx-auto max-w-3xl border-t border-border px-6 py-6">
         <a
           href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
           target="_blank"
@@ -195,7 +195,7 @@ function Portal() {
         >
           Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers
         </a>
-      </footer>
+      </footer>}
     </div>
   );
 }

@@ -36,6 +36,17 @@ function Settings() {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [hideBranding, setHideBranding] = useState<boolean | null>(null);
+  const [brandingBusy, setBrandingBusy] = useState(false);
+
+  useEffect(() => {
+    if (!org) return;
+    let live = true;
+    // Read on its own so the page keeps working before db/0027 adds the column.
+    void getSupabase().from("organizations").select("hide_branding").eq("id", org.id).maybeSingle()
+      .then(({ data, error: err }) => { if (live) setHideBranding(err ? null : !!(data as { hide_branding?: boolean } | null)?.hide_branding); });
+    return () => { live = false; };
+  }, [org?.id]);
 
   useEffect(() => {
     if (!org) return;
@@ -100,6 +111,18 @@ function Settings() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const paidAgency = org.plan === "agency" && (org.subscription_status === "active" || org.subscription_status === "past_due");
+  const showBranding = !(paidAgency && hideBranding);
+
+  const toggleBranding = async (hide: boolean) => {
+    setBrandingBusy(true); setError("");
+    const { error: err } = await getSupabase().from("organizations").update({ hide_branding: hide }).eq("id", org.id);
+    setBrandingBusy(false);
+    if (err) { setError(friendlyError(err)); return; }
+    setHideBranding(hide);
+    toast.success(hide ? "Lockcopy link hidden from client portals." : "Lockcopy link shown on client portals.");
   };
 
   const checker = { backgroundImage: "linear-gradient(45deg,var(--muted) 25%,transparent 25%,transparent 75%,var(--muted) 75%),linear-gradient(45deg,var(--muted) 25%,transparent 25%,transparent 75%,var(--muted) 75%)", backgroundSize: "12px 12px", backgroundPosition: "0 0,6px 6px" };
@@ -169,6 +192,16 @@ function Settings() {
           <div className="mt-2 h-9 rounded-md border border-input bg-card" />
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3" style={{ background: color }} /></div>
           <button type="button" className="mt-4 rounded-md px-4 py-2 text-sm font-medium" style={{ background: color, color: textOn }}>Send to agency</button>
+          {showBranding && <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">Powered by <span className="font-semibold text-foreground">Lockcopy</span></p>}
+        </div>
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 border-t border-border pt-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Hide the Lockcopy link</p>
+            <p className="mt-1 text-xs text-muted-foreground">{paidAgency ? "Client portals show only your brand." : "Available on the paid Agency plan. During the trial and on Solo, portals show a small Lockcopy link."}</p>
+          </div>
+          <input type="checkbox" aria-label="Hide the Lockcopy link" className="mt-1 size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed"
+            checked={paidAgency && !!hideBranding} disabled={!paidAgency || hideBranding === null || brandingBusy}
+            onChange={(e) => void toggleBranding(e.target.checked)} />
         </div>
       </Card>
     </div>

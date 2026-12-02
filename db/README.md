@@ -7,6 +7,8 @@ Não são migrações do Lovable Cloud: o Cloud continua desligado neste projeto
 
 ### Atualização dos emails numa instalação existente
 
+Executar `0027_white_label.sql` no SQL Editor depois do 0026. Acrescenta a opção de esconder o link "Powered by Lockcopy" no portal do cliente; só tem efeito com o plano Agency pago (o trial e o Solo mostram sempre o link). Pode ser corrido várias vezes.
+
 Executar `0026_webflow_framer_templates.sql` no SQL Editor. Acrescenta três modelos de catálogo (SaaS landing page, 5-page website, Studio portfolio) com limites de caracteres à medida do layout. Pode ser corrido várias vezes.
 
 Executar `0019_saved_templates.sql` no SQL Editor depois do 0018. Permite a cada agência guardar os seus próprios modelos de pedido; só os membros da agência os veem.

@@ -50,6 +50,7 @@ export type Database = {
         current_period_ends_at: string | null;
         grace_period_ends_at: string | null;
         storage_used_bytes: number;
+        hide_branding?: boolean;
         created_at: string;
         updated_at: string;
       }>;

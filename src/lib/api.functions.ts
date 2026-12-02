@@ -468,6 +468,8 @@ export type PortalPayload = {
     agency_name: string;
     logo_url: string | null;
     brand_color: string | null;
+    /** Missing until db/0027 runs: treat as true. */
+    show_branding?: boolean;
   };
   sections: PortalSection[];
   submissions: PortalSubmission[];

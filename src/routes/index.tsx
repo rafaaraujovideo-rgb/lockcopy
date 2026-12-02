@@ -138,6 +138,7 @@ function Landing() {
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
                   ))}
                 </dl>
+                <p className="text-meta mt-4">{k === "agency" ? "White-label: remove the Lockcopy link from client portals" : "Client portals show a small Lockcopy link"}</p>
                 <Link to="/login" search={{ mode: "signup" }} className={"mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link>
               </div>
             );
@@ -229,6 +230,7 @@ function HeroPortal() {
             <img src={coverShot.url} alt="" decoding="async" fetchPriority="high" className="mt-2 block aspect-[4/3] w-full rounded-md border border-border object-cover" />
           </div>
         </div>
+        <p className="text-meta border-t border-border px-5 py-3 md:px-8">Powered by <span className="font-semibold text-foreground">Lockcopy</span></p>
       </div>
     </div>
   );
