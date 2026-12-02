@@ -304,6 +304,7 @@ export type Database = {
           created_at: string
           current_period_ends_at: string | null
           grace_period_ends_at: string | null
+          hide_branding: boolean
           id: string
           logo_url: string | null
           name: string
@@ -322,6 +323,7 @@ export type Database = {
           created_at?: string
           current_period_ends_at?: string | null
           grace_period_ends_at?: string | null
+          hide_branding?: boolean
           id?: string
           logo_url?: string | null
           name: string
@@ -339,6 +341,7 @@ export type Database = {
           created_at?: string
           current_period_ends_at?: string | null
           grace_period_ends_at?: string | null
+          hide_branding?: boolean
           id?: string
           logo_url?: string | null
           name?: string
