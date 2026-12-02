@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Lock, Copy } from "lucide-react";
+import { Lock, Copy } from "lucide-react";
 import { Card, inputClass } from "@/components/ui-bits";
-import { HScroll } from "@/components/h-scroll";
+import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { SiteShell } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/demo")({
@@ -70,16 +70,6 @@ function Demo() {
           <Link to="/login" search={{ mode: "signup" }} className="shrink-0 font-medium underline underline-offset-2">Start free trial</Link>
         </div>
       </div>
-      <div className="border-b border-border bg-muted/30">
-        <div className="mx-auto max-w-3xl px-6 py-3">
-          <p className="text-meta truncate">Northfold Studio · for Halden Architects · sample request</p>
-          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex">
-            <h1 className="truncate text-section">Halden Architects website</h1>
-            <div className="segmented hidden h-1.5 flex-1 rounded-full sm:block"><div className="h-1.5 rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} /></div>
-            <span className="text-meta tabular-nums text-foreground">{pct}% done</span>
-          </div>
-        </div>
-      </div>
       <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
         {sent ? (
           <div className="space-y-4">
@@ -121,40 +111,23 @@ function Demo() {
             <p className="text-meta min-w-0">Autosaved as you type in the real portal. Here, answers vanish when you leave.</p>
             <button onClick={() => setVals((s) => ({ ...s, ...SAMPLE }))} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Fill with sample answers</button>
           </div>
-          <HScroll className="border-b border-border pb-px">
-            <nav aria-label="Pages" className="flex gap-1">
-              {PAGES.map((s, i) => {
-                const d = s.fields.filter(filled).length;
-                return (
-                  <button key={s.title} onClick={() => setTab(i)} className={"-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm " + (i === tab ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                    {d === s.fields.length && <Check className="h-3.5 w-3.5 text-seal" />}{s.title}<span className="text-xs tabular-nums text-muted-foreground">{d}/{s.fields.length}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </HScroll>
-          <Card key={sec.title} className="rounded-xl border-0 p-6 [box-shadow:var(--shadow-window)] sm:p-8">
-            <h2 className="text-title">{sec.title}</h2>
-            <p className="mt-1 text-body text-muted-foreground">{sec.description}</p>
-            {sec.fields.map((f) => <DemoField key={f.id} f={f} value={vals[f.id] ?? ""} onChange={(v) => setVals((s) => ({ ...s, [f.id]: v }))} />)}
-          </Card>
-          <div className="flex justify-between gap-3">
-            <button disabled={tab === 0} onClick={() => go(tab - 1)} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
-            {tab < PAGES.length - 1
-              ? <button onClick={() => go(tab + 1)} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
-              : <button disabled={done === 0} onClick={() => { setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
+          <div className="surface-sheet overflow-hidden rounded-2xl border border-border">
+            <PortalHeader mark={<PortalMark name="Northfold Studio" />} agency="Northfold Studio" context="For Halden Architects · sample request" title="Halden Architects website" pct={pct} />
+            <PortalTabs current={tab} onSelect={setTab} items={PAGES.map((s) => ({ key: s.title, title: s.title, total: s.fields.length, done: s.fields.filter(filled).length }))} />
+            <section key={sec.title} className="px-5 py-6 md:px-8 md:py-8">
+              <h2 className="text-section">{sec.title}</h2>
+              <p className="mt-1 text-body text-muted-foreground">{sec.description}</p>
+              {sec.fields.map((f) => <DemoField key={f.id} f={f} value={vals[f.id] ?? ""} onChange={(v) => setVals((s) => ({ ...s, [f.id]: v }))} />)}
+            </section>
+            <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-4 md:px-8">
+              <button disabled={tab === 0} onClick={() => go(tab - 1)} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
+              {tab < PAGES.length - 1
+                ? <button onClick={() => go(tab + 1)} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
+                : <button disabled={done === 0} onClick={() => { setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
+            </div>
+            <PoweredBy />
           </div>
         </>)}
-      </div>
-      <div className="mx-auto max-w-3xl border-t border-border px-6 py-6">
-        <a
-          href="https://lockcopy.com/?utm_source=client_portal&utm_medium=referral&utm_campaign=powered_by"
-          target="_blank"
-          rel="noopener"
-          className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          Powered by <span className="font-semibold text-foreground">Lockcopy</span> · content collection for web designers
-        </a>
       </div>
     </SiteShell>
   );
@@ -186,7 +159,7 @@ function DemoImage({ f, value, onChange }: { f: Field; value: string; onChange: 
       {f.help && <p className="mt-0.5 text-xs text-muted-foreground">{f.help}</p>}
       {value
         ? <div className="mt-2 space-y-2"><img src={value} alt="Your uploaded preview" className="max-h-64 w-full rounded-md border border-border object-cover" /><button onClick={() => onChange("")} className="text-sm text-muted-foreground hover:underline">Remove</button></div>
-        : <label className="mt-2 block cursor-pointer rounded-md border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground hover:border-ring/50">
+        : <label className={dropzoneClass + " mt-2"}>
             Choose an image. It stays in your browser.
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) onChange(URL.createObjectURL(file)); }} />
           </label>}

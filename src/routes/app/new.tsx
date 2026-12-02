@@ -1,13 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import type React from "react";
+import { UploadCloud } from "lucide-react";
 
 import { getSupabase } from "@/lib/supabase-browser";
 import { createRequest, deleteTemplate, saveTemplate } from "@/lib/api.functions";
-import { friendlyError, isFileField } from "@/lib/lockcopy";
+import { fmtDate, friendlyError, isFileField } from "@/lib/lockcopy";
+import { readableTextOn } from "@/lib/color";
+import { LimitCounter, Ruler } from "@/components/spec";
+import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { canCreateRequests, planAlert } from "@/lib/trial";
 import { useWorkspace, workspaceKey } from "@/lib/workspace";
-import { Btn, Card, inputClass } from "@/components/ui-bits";
+import { Badge, Btn, Card, inputClass } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/app/new")({
   staticData: { sitemap: false },
@@ -237,53 +242,43 @@ function NewRequest() {
 type PreviewSection = { title: string; fields: Array<{ label: string; file: boolean; help: string; long: boolean; limit: number | null }> };
 
 function ClientPreview({ org, client, title, deadline, sections }: { org: { name: string; logo_url?: string | null; brand_color?: string | null } | undefined; client: string; title: string; deadline: string; sections: PreviewSection[] }) {
-  const color = org?.brand_color ?? undefined;
+  const color = /^#[0-9a-f]{6}$/i.test(org?.brand_color ?? "") ? org!.brand_color! : null;
+  const logo = /^https:\/\//.test(org?.logo_url ?? "") ? org!.logo_url! : null;
+  const agency = org?.name ?? "Your agency";
   const [page, setPage] = useState(0);
   const cur = Math.min(page, Math.max(sections.length - 1, 0));
   const s = sections[cur];
-  const total = sections.reduce((n, x) => n + x.fields.length, 0);
   const last = cur >= sections.length - 1;
+  const brandStyle = color ? ({ "--primary": color, "--ring": color, "--primary-foreground": readableTextOn(color) } as React.CSSProperties) : undefined;
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-background">
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        {org?.logo_url ? <img src={org.logo_url} alt="" className="h-5 w-auto" /> : <span className="h-5 w-5 shrink-0 rounded" style={{ background: color ?? "var(--primary)" }} />}
-        <span className="min-w-0 truncate text-sm font-semibold">{org?.name ?? "Your agency"}</span>
-        <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">lockcopy.com/c/…</span>
-      </div>
-      <div className="space-y-4 p-4">
-        <div>
-          <p className="text-xs text-muted-foreground">Hi {client.trim() || "client"}, please send us</p>
-          <p className="font-display text-section">{title.trim() || "Project title"}</p>
-          <p className="text-xs tabular-nums text-muted-foreground">{deadline ? `Due ${deadline} · ` : ""}{sections.length} {sections.length === 1 ? "page" : "pages"} · {total} {total === 1 ? "question" : "questions"} · saves as they type</p>
+    <div className="surface-sheet overflow-hidden rounded-xl border border-border bg-background" style={brandStyle}>
+      <PortalHeader compact mark={<PortalMark logo={logo} name={agency} color={color} />} agency={agency}
+        context={`For ${client.trim() || "your client"}${deadline ? ` · due ${fmtDate(deadline)}` : ""}`}
+        title={title.trim() || "Project title"} pct={0} />
+      {sections.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground">No questions selected.</p>}
+      {sections.length > 0 && <PortalTabs label="Preview pages" current={cur} onSelect={setPage} items={sections.map((x, i) => ({ key: `${i}-${x.title}`, title: x.title, done: 0, total: x.fields.length }))} />}
+      {s && (
+        <div className="px-4 py-5">
+          <p className="text-base font-medium">{s.title}</p>
+          {s.fields.map((f, i) => (
+            <div key={i} className="border-t border-border py-4 first-of-type:border-0 first-of-type:pt-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="min-w-0 text-sm font-medium">{f.label}</p><Badge s="empty" /></div>
+              {f.help && <p className="text-meta mt-0.5">{f.help}</p>}
+              {f.file
+                ? <div className={dropzoneClass + " mt-2 cursor-default py-5"}><UploadCloud className="size-5 text-muted-foreground" aria-hidden />Choose files<span className="text-xs font-normal text-muted-foreground">Images are converted to WebP</span></div>
+                : f.long ? <textarea disabled rows={3} aria-label={f.label} className={inputClass + " mt-2 resize-none disabled:cursor-default"} /> : <input disabled aria-label={f.label} className={inputClass + " mt-2 disabled:cursor-default"} />}
+              {f.limit ? <div className="mt-1.5 flex items-end gap-3"><Ruler count={0} limit={f.limit} className="flex-1" /><LimitCounter count={0} limit={f.limit} /></div> : null}
+            </div>
+          ))}
         </div>
-        {sections.length === 0 && <p className="text-sm text-muted-foreground">No questions selected.</p>}
-        {sections.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Preview pages">
-            {sections.map((x, i) => (
-              <button key={x.title} type="button" role="tab" aria-selected={i === cur} onClick={() => setPage(i)} className={"shrink-0 border-b-2 px-2 pb-1.5 text-xs transition-colors " + (i === cur ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{x.title}</button>
-            ))}
-          </div>
-        )}
-        {s && (
-          <div className="space-y-3">
-            <p className="text-sm font-semibold">{s.title}</p>
-            {s.fields.map((f, i) => (
-              <div key={i}>
-                <p className="text-xs font-medium">{f.label}</p>
-                {f.help && <p className="text-xs text-muted-foreground">{f.help}</p>}
-                {f.file ? <div className="mt-1 rounded border border-dashed border-border bg-card py-3 text-center text-xs text-muted-foreground">Drop files here or browse</div> : <div className={"mt-1 rounded border border-border bg-card " + (f.long ? "h-14" : "h-7")} />}
-                {f.limit ? <p className="mt-0.5 text-right text-xs tabular-nums text-muted-foreground">0 / {f.limit}</p> : null}
-              </div>
-            ))}
-          </div>
-        )}
-        {sections.length > 0 && (
-          <div className="flex items-center gap-2">
-            {cur > 0 && <button type="button" onClick={() => setPage(cur - 1)} className="rounded-md border border-border px-3 py-2 text-sm">Back</button>}
-            <button type="button" onClick={() => { if (!last) setPage(cur + 1); }} className="flex-1 rounded-md py-2 text-center text-sm font-medium text-primary-foreground" style={{ background: color ?? "var(--primary)" }}>{last ? `Send to ${org?.name ?? "agency"}` : "Next page"}</button>
-          </div>
-        )}
-      </div>
+      )}
+      {sections.length > 0 && (
+        <div className="flex items-center gap-2 border-t border-border bg-muted/30 px-4 py-3">
+          <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
+          <button type="button" onClick={() => { if (!last) setPage(cur + 1); }} className="btn-primary ml-auto rounded-md px-4 py-2 text-sm font-medium">{last ? `Send to ${agency}` : "Next page →"}</button>
+        </div>
+      )}
+      <PoweredBy />
     </div>
   );
 }

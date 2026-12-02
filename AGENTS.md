@@ -67,3 +67,4 @@ use the editor.
 - The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
 - Landing: `sheet-grid` panels, flat snippets, sage only for approved — avoids AI-default look.
 - Titles: medium weight, two-tone grey continuations — heavy bold read as AI-default.
+- Client portal, /demo and the in-app Client preview share src/components/portal-ui.tsx (header, page tabs, dropzone, Powered by) — what agencies preview is what clients get.
