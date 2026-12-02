@@ -215,7 +215,7 @@ export const createRequest = createServerFn({ method: "POST" })
         dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
         expiresAt: z.string().datetime().optional(),
         skip: z.array(z.object({ section: text(200), label: text(200) })).max(200).optional(),
-        extra: z.array(z.object({ label: text(200).min(1), type: z.enum(["text", "textarea", "image", "file"]), help: text(300).optional(), limit: z.number().int().min(1).max(20000).optional(), section: text(200).optional() })).max(30).optional(),
+        extra: z.array(z.object({ label: text(200).min(1), type: z.enum(["text", "textarea", "image", "file"]), help: text(300).optional(), limit: z.number().int().min(1).max(20000).optional(), section: text(200).optional(), required: z.boolean().optional() })).max(30).optional(),
         rename: z.array(z.object({ section: text(200), label: text(200), to: text(200).min(1) })).max(200).optional(),
         extraTitle: text(80).optional(),
         limits: z.array(z.object({ section: text(200), label: text(200), limit: z.number().int().min(1).max(20000).nullable() })).max(200).optional(),
@@ -654,7 +654,7 @@ async function customizeFields(
   supabase: { from: (t: string) => any },
   requestId: string,
   skip: Array<{ section: string; label: string }>,
-  extra: Array<{ label: string; type: "text" | "textarea" | "image" | "file"; help?: string | undefined; limit?: number | undefined; section?: string | undefined }>,
+  extra: Array<{ label: string; type: "text" | "textarea" | "image" | "file"; help?: string | undefined; limit?: number | undefined; section?: string | undefined; required?: boolean | undefined }>,
   rename: Array<{ section: string; label: string; to: string }> = [],
   extraTitle?: string,
   limits: Array<{ section: string; label: string; limit: number | null }> = [],
@@ -691,7 +691,7 @@ async function customizeFields(
     const mine = inPage.filter((x) => x.section === sec.title);
     if (!mine.length) continue;
     const base = sec.fields.reduce((m, f) => Math.max(m, f.order_index), -1) + 1;
-    const ins = await supabase.from("fields").insert(mine.map((x, i) => ({ section_id: sec.id, label: x.label, help_text: x.help || null, field_type: x.type, is_required: false, char_limit: x.limit ?? null, order_index: base + i })));
+    const ins = await supabase.from("fields").insert(mine.map((x, i) => ({ section_id: sec.id, label: x.label, help_text: x.help || null, field_type: x.type, is_required: !!x.required, char_limit: x.limit ?? null, order_index: base + i })));
     if (ins.error) throw new Error(ins.error.message);
   }
   const empty = rows.filter((sec) => sec.fields.length > 0 && sec.fields.every((f) => ids.includes(f.id)) && !inPage.some((x) => x.section === sec.title)).map((sec) => sec.id);
@@ -700,12 +700,12 @@ async function customizeFields(
     const next = rows.reduce((m, r) => Math.max(m, r.order_index), 0) + 1;
     const ins = await supabase.from("sections").insert({ request_id: requestId, title: extraTitle?.trim() || "Extra questions", order_index: next }).select("id").single();
     if (ins.error) throw new Error(ins.error.message);
-    const f = await supabase.from("fields").insert(newPage.map((x, i) => ({ section_id: ins.data.id, label: x.label, help_text: x.help || null, field_type: x.type, is_required: false, char_limit: x.limit ?? null, order_index: i })));
+    const f = await supabase.from("fields").insert(newPage.map((x, i) => ({ section_id: ins.data.id, label: x.label, help_text: x.help || null, field_type: x.type, is_required: !!x.required, char_limit: x.limit ?? null, order_index: i })));
     if (f.error) throw new Error(f.error.message);
   }
 }
 
-const templateField = z.object({ label: text(200).min(1), help: text(300).optional(), type: z.enum(["text", "textarea", "image", "file"]), limit: z.number().int().min(1).max(20000).optional() });
+const templateField = z.object({ label: text(200).min(1), help: text(300).optional(), type: z.enum(["text", "textarea", "image", "file"]), limit: z.number().int().min(1).max(20000).optional(), required: z.boolean().optional() });
 
 /** Saves the current set of questions as the agency's own reusable template. */
 export const saveTemplate = createServerFn({ method: "POST" })

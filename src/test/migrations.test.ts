@@ -54,6 +54,7 @@ describe("db/*.sql", () => {
       "0025_delete_agency_with_owner.sql",
     "0026_webflow_framer_templates.sql",
     "0027_white_label.sql",
+    "0028_template_required.sql",
     ]);
   });
 
