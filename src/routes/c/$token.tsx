@@ -4,7 +4,7 @@ import type React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Check, File as FileIcon, Lock, UploadCloud } from "lucide-react";
+import { AlertCircle, Check, File as FileIcon, Lock, UploadCloud } from "lucide-react";
 import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 
 import { getPortalSupabase } from "@/integrations/supabase/portal-client";
@@ -115,6 +115,21 @@ function Portal() {
       after((fresh?.sections ?? []).map((x) => x.id).filter((id) => !before.has(id)));
     } catch (e) { setRepError(friendlyError(e)); } finally { setRepBusy(false); }
   };
+  // First field still to do, asked-for changes first, so the client always knows where to go next.
+  const todo = (() => {
+    const order = p.sections.flatMap((s, i) => (s.fields ?? []).map((f) => ({ i, f, st: subs.get(f.id)?.status })));
+    return order.find((x) => x.st === "rejected") ?? order.find((x) => !isDone(x.st)) ?? null;
+  })();
+  const changes = allFields.filter((f) => subs.get(f.id)?.status === "rejected").length;
+  const goTodo = () => {
+    if (!todo) return;
+    setTab(todo.i);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`field-${todo.f.id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (el?.querySelector("input:not([type=file]),textarea") as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  };
   const brandStyle = brand ? ({ "--primary": brand, "--ring": brand, "--primary-foreground": readableTextOn(brand) } as React.CSSProperties) : undefined;
 
   return (
@@ -129,6 +144,13 @@ function Portal() {
             pct={pct}
           />
           <PortalTabs current={cur} onSelect={setTab} items={p.sections.map((s) => { const fs = s.fields ?? []; return { key: s.id, title: s.title, total: fs.length, done: fs.filter((f) => isDone(subs.get(f.id)?.status)).length }; })} />
+          {changes > 0 && (
+            <div role="status" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-destructive/5 px-5 py-3 text-sm md:px-8">
+              <AlertCircle className="size-4 text-destructive" aria-hidden />
+              <p className="min-w-0">{p.request.agency_name} asked for {changes === 1 ? "1 change" : `${changes} changes`}.</p>
+              <button type="button" onClick={goTodo} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium">Show me</button>
+            </div>
+          )}
           {sec && (
             <section key={sec.id} className="px-5 py-6 md:px-8 md:py-8">
               <h2 className="text-section">{sec.title}</h2>
@@ -145,7 +167,10 @@ function Portal() {
           )}
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-t border-border bg-muted/30 px-5 py-4 md:px-8">
             <button aria-label={cur > 0 ? `Previous page: ${p.sections[cur - 1]?.title ?? ""}` : "Previous page"} disabled={cur === 0} onClick={() => { setTab(cur - 1); window.scrollTo(0, 0); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
-            <p className="text-meta hidden truncate text-center sm:block">{cur === p.sections.length - 1 && sent === "idle" ? (pct === 100 ? "Everything is filled in." : `${allFields.length - done} left. You can send now and finish later.`) : "Autosaved as you type. Come back anytime with this link."}</p>
+            <div className="hidden min-w-0 items-center justify-center gap-2 sm:flex">
+              <p className="text-meta truncate">{pct === 100 ? "Everything is filled in." : done === 0 ? "Fill in at least one answer to send." : `${allFields.length - done} left · autosaved, finish anytime.`}</p>
+              {todo && todo.i !== cur && <button type="button" onClick={goTodo} className="text-meta shrink-0 font-medium text-foreground underline underline-offset-2">Go to next</button>}
+            </div>
             {cur < p.sections.length - 1
               ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="btn-primary col-start-3 rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
               : <button
@@ -160,7 +185,7 @@ function Portal() {
           </div>
           {p.request.show_branding !== false && <PoweredBy />}
         </div>
-        <p className="text-meta mt-3 text-center sm:hidden">Autosaved as you type. Come back anytime with this link.</p>
+        <p className="text-meta mt-3 text-center sm:hidden">{done === 0 ? "Fill in at least one answer to send." : "Autosaved as you type. Come back anytime with this link."}{todo && todo.i !== cur && <> · <button type="button" onClick={goTodo} className="font-medium text-foreground underline underline-offset-2">Go to next</button></>}</p>
         {sendError && <p className="mt-4 rounded-md bg-destructive/10 p-2 text-sm text-destructive">{sendError}</p>}
         {sent === "sent" && (
           <div className="surface-sheet mt-4 flex items-start gap-3 rounded-xl border border-border p-5">
@@ -195,7 +220,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
     }
   };
   const [status, setStatus] = useState<SubmissionStatus>((sub?.status as SubmissionStatus) ?? "pending");
-  const [saved, setSaved] = useState<"" | "saving…" | "saved" | "error saving">("");
+  const [saved, setSaved] = useState<"" | "saving" | "saved" | "error">("");
   const [uploads, setUploads] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const lastSaved = useRef(sub?.value_text ?? "");
@@ -207,7 +232,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
 
   useEffect(() => {
     if (text === lastSaved.current || locked) return;
-    setSaved("saving…");
+    setSaved("saving");
     const t = setTimeout(async () => {
       try {
         const r = await portalSave({ data: { token, fieldId: field.id, text } });
@@ -216,7 +241,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
         setSaved("saved");
         void qc.invalidateQueries({ queryKey: ["portal", token] });
       } catch (e) {
-        setSaved("error saving");
+        setSaved("error");
         setErrors([friendlyError(e)]);
       }
     }, 800);
@@ -283,10 +308,14 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
   const accept = (field.allowed_mime ?? []).join(",") || undefined;
 
   return (
-    <div className="border-t border-border py-6 first-of-type:border-0 first-of-type:pt-4">
+    <div id={`field-${field.id}`} className="scroll-mt-24 border-t border-border py-6 first-of-type:border-0 first-of-type:pt-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <label className="min-w-0 text-sm font-medium" htmlFor={field.id}>{field.label}{field.is_required && <span className="text-destructive"> *</span>}</label>
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">{saved}<Badge s={answerLabel(status)} /></span>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+          {saved === "saving" && <span>Saving…</span>}
+          {saved === "saved" && <span className="inline-flex items-center gap-1 text-seal"><Check className="size-3" aria-hidden />Saved</span>}
+          {saved === "error" && <span className="text-destructive">Not saved, keep typing to retry</span>}
+          <Badge s={answerLabel(status)} /></span>
       </div>
       {field.help_text && <p className="mt-0.5 text-meta">{field.help_text}</p>}
       {status === "rejected" && sub?.rejection_note && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm text-destructive">The agency asks: {sub.rejection_note}</p>}
@@ -307,7 +336,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
           <ul className="divide-y divide-border rounded-md border border-border text-sm empty:hidden">{files.map((x) => <li key={x.id} className="flex items-center gap-2 px-3 py-2.5"><FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-meta tabular-nums">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
         </div>
       )}
-      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <div className="mt-1.5 flex justify-end"><LimitCounter count={text.length} limit={field.char_limit} /></div>}
+      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <div className="mt-1.5 flex items-center justify-end gap-2">{text.length >= field.char_limit && <span className="text-meta">Limit reached, so it fits the design.</span>}<LimitCounter count={text.length} limit={field.char_limit} /></div>}
       {!locked && (note === null && !savedNote ? (
         <button type="button" onClick={() => setNote("")} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Ask the agency a question about this</button>
       ) : (
