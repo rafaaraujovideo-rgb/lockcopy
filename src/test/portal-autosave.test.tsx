@@ -57,7 +57,7 @@ describe("Portal text autosave", () => {
     const client = openPortal();
     fireEvent.change(await screen.findByLabelText("Headline"), { target: { value: "Unsaved text" } });
     await waitFor(() => expect(api.save).toHaveBeenCalled(), { timeout: 3000 });
-    await screen.findByText("error saving");
+    await screen.findByText("Not saved, keep typing to retry");
     expect(api.load).toHaveBeenCalledTimes(1);
     expect(screen.getByText("0% done")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to agency" })).toBeDisabled();

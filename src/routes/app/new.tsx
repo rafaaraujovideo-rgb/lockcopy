@@ -121,7 +121,7 @@ function NewRequest() {
     }
   };
 
-  const missing = !form.client.trim() ? "Add the client name to continue." : !/^\S+@\S+\.\S+$/.test(form.clientEmail) ? "Add a valid client email to continue." : !form.title.trim() ? "Add a project title to continue." : kept === 0 ? "Keep at least one question." : "";
+  const missing = !form.client.trim() ? "Add the client name to continue." : !/^\S+@\S+\.\S+$/.test(form.clientEmail) ? "Add a valid client email to continue." : !form.title.trim() ? "Add a project title to continue." : kept === 0 ? "Keep at least one question." : form.deadline && form.deadline < new Date().toISOString().slice(0, 10) ? "Pick a deadline from today onwards." : draft.label.trim() ? `Add or clear "${draft.label.trim()}" in Your own questions first.` : "";
   if (templates.isLoading) return <div className="space-y-3"><div className="h-8 w-48 animate-pulse rounded-md bg-muted" /><div className="grid grid-cols-2 gap-2">{[0,1,2,3].map((i) => <div key={i} className="h-16 animate-pulse rounded-md border border-border bg-muted/60" />)}</div></div>;
   const alert = planAlert(org);
   if (!canCreateRequests(alert)) return (
@@ -140,7 +140,7 @@ function NewRequest() {
         <div className="grid grid-cols-2 gap-2">
           {list.map((x) => (
             <div key={x.id} className="relative">
-              <button type="button" aria-pressed={t?.id === x.id} onClick={() => { if (t?.id === x.id) return; if ((skip.size > 0 || extra.length > 0 || Object.keys(rename).length > 0) && !window.confirm("Switch template? Your changes to the current questions will be lost.")) return; setTplId(x.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-foreground/20 hover:bg-muted")}>
+              <button type="button" aria-pressed={t?.id === x.id} onClick={() => { if (t?.id === x.id) return; if ((skip.size > 0 || extra.length > 0 || Object.keys(rename).length > 0) && !window.confirm("Switch template? Your changes to the current questions will be lost.")) return; setTplId(x.id); setSkip(new Set()); setExtra([]); setEditing(null); setRename({}); setRepeat(new Set()); }} className={"h-full w-full rounded-md border p-3 text-left text-sm shadow-card transition-colors " + (t?.id === x.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border bg-card hover:border-foreground/20 hover:bg-muted")}>
                 <span className={"font-semibold" + (x.org_id ? " pr-12" : "")}>{x.name}</span>{t?.id === x.id && !x.org_id && <span aria-hidden className="absolute right-2.5 top-2.5 grid size-4 place-items-center rounded-full bg-primary text-xs text-primary-foreground">✓</span>}<br /><span className="text-muted-foreground">{x.org_id ? "Your template" : x.description}</span><br /><span className="mt-1 inline-block text-xs tabular-nums text-muted-foreground">{x.template_sections.length} {x.template_sections.length === 1 ? "page" : "pages"} · {x.template_sections.reduce((n, s) => n + s.template_fields.length, 0)} fields</span>
               </button>
               {x.org_id && <button onClick={() => { if (window.confirm(`Delete the template "${x.name}"? Requests already created keep their questions.`)) void removeTpl(x.id); }} className="absolute right-2 top-2 text-xs text-muted-foreground hover:text-destructive" aria-label={`Delete template ${x.name}`}>Delete</button>}
@@ -148,15 +148,15 @@ function NewRequest() {
           ))}
         </div>
         <Card className="space-y-3">
-          <input className={inputClass} placeholder="Client name" value={form.client} maxLength={160} onChange={(e) => setForm({ ...form, client: e.target.value })} />
-          <input className={inputClass} type="email" placeholder="Client email" value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value })} />
-          <input className={inputClass} placeholder="Project title" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <label className="block text-sm text-muted-foreground">Client name<input className={inputClass + " mt-1"} placeholder="e.g. Halden Architects" value={form.client} maxLength={160} onChange={(e) => setForm({ ...form, client: e.target.value })} /></label>
+          <label className="block text-sm text-muted-foreground">Client email<input className={inputClass + " mt-1"} type="email" placeholder="name@client.com" value={form.clientEmail} onChange={(e) => setForm({ ...form, clientEmail: e.target.value.trim() })} /></label>
+          <label className="block text-sm text-muted-foreground">Project title<input className={inputClass + " mt-1"} placeholder="e.g. Website redesign" value={form.title} maxLength={200} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
           <label className="block text-sm text-muted-foreground">Deadline<input className={inputClass + " mt-1"} type="date" min={new Date().toISOString().slice(0, 10)} value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} /></label>
           <div className="flex flex-wrap gap-1.5" aria-label="Quick deadline">
             {[7, 14, 30].map((d) => { const v = new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); return <button key={d} type="button" onClick={() => setForm({ ...form, deadline: v })} className={"rounded-md border px-2.5 py-1 text-xs transition-colors " + (form.deadline === v ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted")}>In {d} days</button>; })}
           </div>
           {error && <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">{error} Existing requests keep receiving content.</p>}
-          <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || kept === 0 || (!!form.deadline && form.deadline < new Date().toISOString().slice(0, 10))} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
+          <Btn className="w-full" disabled={busy || !t || !form.client.trim() || !form.title.trim() || !/^\S+@\S+\.\S+$/.test(form.clientEmail) || !!missing} onClick={submit}>{busy ? "Creating…" : "Create request and generate link"}</Btn>
           {!busy && missing && <p className="text-center text-xs text-muted-foreground" role="status">{missing}</p>}
         </Card>
       </div>
