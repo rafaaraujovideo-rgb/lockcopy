@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { Pencil, UploadCloud } from "lucide-react";
 
@@ -35,13 +35,13 @@ type TemplateRow = {
   name: string;
   description: string | null;
   org_id: string | null;
-  template_sections: Array<{ id: string; title: string; order_index: number; template_fields: Array<{ id: string; label: string; field_type: string; order_index: number; help_text: string | null; char_limit: number | null }> }>;
+  template_sections: Array<{ id: string; title: string; order_index: number; template_fields: Array<{ id: string; label: string; field_type: string; order_index: number; help_text: string | null; char_limit: number | null; is_required?: boolean }> }>;
 };
 
 async function loadTemplates(): Promise<TemplateRow[]> {
   const { data, error } = await getSupabase()
     .from("templates")
-    .select("id, name, description, org_id, template_sections(id, title, order_index, template_fields(id, label, field_type, order_index, help_text, char_limit))")
+    .select("id, name, description, org_id, template_sections(id, title, order_index, template_fields(id, label, field_type, order_index, help_text, char_limit, is_required))")
     .eq("is_active", true)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -75,6 +75,16 @@ function NewRequest() {
   const done = useRef(false);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const org = useWorkspace().data?.org ?? undefined;
+  /** Mirrors the portal: the Lockcopy link hides only for a paid Agency plan with white-label on. */
+  const [hideBranding, setHideBranding] = useState(false);
+  useEffect(() => {
+    if (!org?.id) return;
+    let live = true;
+    void getSupabase().from("organizations").select("hide_branding").eq("id", org.id).maybeSingle()
+      .then(({ data }) => { if (live) setHideBranding(!!(data as { hide_branding?: boolean } | null)?.hide_branding); });
+    return () => { live = false; };
+  }, [org?.id]);
+  const showBranding = !(hideBranding && org?.plan === "agency" && (org?.subscription_status === "active" || org?.subscription_status === "past_due"));
   const list = templates.data ?? [];
   const t = list.find((x) => x.id === tplId) ?? list[0];
   const k = (sec: string, label: string) => `${sec}\u0000${label}`;
@@ -211,7 +221,7 @@ function NewRequest() {
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={"rounded px-3 py-1 font-medium transition-colors " + (view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v === "edit" ? "Fields" : "Client preview"}</button>
           ))}
         </div>
-        {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : limitOf(s.title, f.label, f.char_limit) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ?? null }))) })).concat(newPage.length ? [{ title: sectionTitle, fields: newPage.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
+        {view === "preview" ? <ClientPreview org={org} branding={showBranding} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, repeat: repeat.has(s.title), fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label).trim() || f.label, required: !!f.is_required, file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : limitOf(s.title, f.label, f.char_limit) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, required: false, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ?? null }))) })).concat(newPage.length ? [{ title: sectionTitle, repeat: false, fields: newPage.map((x) => ({ label: x.label, required: false, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
         <div className="mb-3 flex items-baseline justify-between"><p className="eyebrow">The client will fill in</p><span className="text-xs tabular-nums text-muted-foreground">{kept} fields</span></div>
         <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need and click any question to reword it. Set Max chars to match the space in your layout, or leave it empty for no limit.</p>
         {t?.template_sections.map((s) => (
@@ -274,9 +284,9 @@ function NewRequest() {
   );
 }
 
-type PreviewSection = { title: string; fields: Array<{ label: string; file: boolean; help: string; long: boolean; limit: number | null }> };
+type PreviewSection = { title: string; repeat?: boolean; fields: Array<{ label: string; required?: boolean; file: boolean; help: string; long: boolean; limit: number | null }> };
 
-function ClientPreview({ org, client, title, deadline, sections }: { org: { name: string; logo_url?: string | null; brand_color?: string | null } | undefined; client: string; title: string; deadline: string; sections: PreviewSection[] }) {
+function ClientPreview({ org, branding, client, title, deadline, sections }: { branding: boolean; org: { name: string; logo_url?: string | null; brand_color?: string | null } | undefined; client: string; title: string; deadline: string; sections: PreviewSection[] }) {
   const color = /^#[0-9a-f]{6}$/i.test(org?.brand_color ?? "") ? org!.brand_color! : null;
   const logo = /^https:\/\//.test(org?.logo_url ?? "") ? org!.logo_url! : null;
   const agency = org?.name ?? "Your agency";
@@ -297,7 +307,7 @@ function ClientPreview({ org, client, title, deadline, sections }: { org: { name
           <p className="text-base font-medium">{s.title}</p>
           {s.fields.map((f, i) => (
             <div key={i} className="border-t border-border py-4 first-of-type:border-0 first-of-type:pt-3">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="min-w-0 text-sm font-medium">{f.label}</p><Badge s="empty" /></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><p className="min-w-0 text-sm font-medium">{f.label}{f.required && <span className="text-destructive"> *</span>}</p><Badge s="empty" /></div>
               {f.help && <p className="text-meta mt-0.5">{f.help}</p>}
               {f.file
                 ? <div className={dropzoneClass + " mt-2 cursor-default py-5"}><UploadCloud className="size-5 text-muted-foreground" aria-hidden />Choose files<span className="text-xs font-normal text-muted-foreground">Images are converted to WebP</span></div>
@@ -305,6 +315,7 @@ function ClientPreview({ org, client, title, deadline, sections }: { org: { name
               {f.limit ? <div className="mt-1.5 flex justify-end"><LimitCounter count={0} limit={f.limit} /></div> : null}
             </div>
           ))}
+          {s.repeat && <div className="border-t border-border pt-4"><span className="btn-quiet inline-block rounded-md px-3 py-1.5 text-sm font-medium">+ Add another {s.title}</span></div>}
         </div>
       )}
       {sections.length > 0 && (
@@ -313,7 +324,7 @@ function ClientPreview({ org, client, title, deadline, sections }: { org: { name
           <button type="button" onClick={() => { if (!last) setPage(cur + 1); }} className="btn-primary ml-auto rounded-md px-4 py-2 text-sm font-medium">{last ? `Send to ${agency}` : "Next page →"}</button>
         </div>
       )}
-      <PoweredBy />
+      {branding && <PoweredBy />}
     </div>
   );
 }
