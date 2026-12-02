@@ -2,7 +2,7 @@ import { createFileRoute, Link, useBlocker, useNavigate } from "@tanstack/react-
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type React from "react";
-import { UploadCloud } from "lucide-react";
+import { Pencil, UploadCloud } from "lucide-react";
 
 import { getSupabase } from "@/lib/supabase-browser";
 import { createRequest, deleteTemplate, saveTemplate } from "@/lib/api.functions";
@@ -213,7 +213,7 @@ function NewRequest() {
         </div>
         {view === "preview" ? <ClientPreview org={org} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label), file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : limitOf(s.title, f.label, f.char_limit) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ?? null }))) })).concat(newPage.length ? [{ title: sectionTitle, fields: newPage.map((x) => ({ label: x.label, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
         <div className="mb-3 flex items-baseline justify-between"><p className="eyebrow">The client will fill in</p><span className="text-xs tabular-nums text-muted-foreground">{kept} fields</span></div>
-        <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need, click a question to reword it, change a character limit to fit your layout, or add your own to any page.</p>
+        <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need and click any question to reword it. Set Max chars to match the space in your layout, or leave it empty for no limit.</p>
         {t?.template_sections.map((s) => (
           <div key={s.id} className="mb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -227,12 +227,19 @@ function NewRequest() {
               {s.template_fields.map((fl) => {
                 const off = skip.has(k(s.title, fl.label));
                 return (
-                  <li key={fl.id} className="border-b border-border">
-                    <label className="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5">
-                      <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} className="h-3.5 w-3.5 accent-primary" />
-                      {off ? <span className="flex-1 text-muted-foreground line-through">{fl.label}</span> : <input aria-label={`Question text for ${fl.label}`} className="min-w-0 flex-1 basis-40 cursor-text rounded bg-transparent px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring" value={shown(s.title, fl.label)} maxLength={200} onClick={(e) => e.preventDefault()} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} />}
-                      <span className="ml-auto flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "images" : "files") : (fl.field_type === "textarea" ? "long text" : "text")}{!isFileField(fl.field_type) && !off && <>{" · "}<input type="number" min={1} max={20000} inputMode="numeric" aria-label={`Character limit for ${fl.label}`} title="Character limit, blank for none" placeholder="no limit" value={limitEdit[k(s.title, fl.label)] ?? (fl.char_limit ? String(fl.char_limit) : "")} onClick={(e) => e.preventDefault()} onChange={(e) => setLimitEdit({ ...limitEdit, [k(s.title, fl.label)]: e.target.value })} className={"w-16 rounded border bg-transparent px-1 py-0.5 text-right tabular-nums outline-hidden hover:bg-muted focus:bg-muted focus:ring-1 focus:ring-ring " + (limitEdit[k(s.title, fl.label)] !== undefined && limitEdit[k(s.title, fl.label)]!.trim() !== "" && !(Number(limitEdit[k(s.title, fl.label)]) >= 1 && Number(limitEdit[k(s.title, fl.label)]) <= 20000) ? "border-destructive" : "border-transparent")} />chars</>}</span>
-                    </label>
+                  <li key={fl.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2.5 border-b border-border py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
+                    <input type="checkbox" checked={!off} onChange={() => toggle(s.title, fl.label)} aria-label={`Include ${fl.label}`} className="mt-1.5 h-3.5 w-3.5 accent-primary sm:mt-0" />
+                    <div className="min-w-0">
+                      {off ? <span className="block px-1 py-0.5 text-muted-foreground line-through">{fl.label}</span> : <span className="group flex items-center gap-1 rounded focus-within:bg-muted hover:bg-muted"><input aria-label={`Question text for ${fl.label}`} className="min-w-0 flex-1 cursor-text bg-transparent px-1 py-0.5 outline-hidden" value={shown(s.title, fl.label)} maxLength={200} onChange={(e) => setRename({ ...rename, [k(s.title, fl.label)]: e.target.value })} /><Pencil aria-hidden className="mr-1 size-3 shrink-0 text-muted-foreground/60" /></span>}
+                      <span className="block px-1 text-xs text-muted-foreground">{isFileField(fl.field_type) ? (fl.field_type === "image" ? "Images" : "Files") : (fl.field_type === "textarea" ? "Long text" : "Short text")}</span>
+                    </div>
+                    {!isFileField(fl.field_type) && !off && (() => { const key = k(s.title, fl.label); const v = limitEdit[key] ?? (fl.char_limit ? String(fl.char_limit) : ""); const bad = limitEdit[key] !== undefined && v.trim() !== "" && !(Number(v) >= 1 && Number(v) <= 20000); return (
+                      <label className="col-start-2 mt-1 flex w-fit items-center gap-1.5 text-xs text-muted-foreground sm:col-start-3 sm:mt-0">
+                        Max
+                        <input type="number" min={1} max={20000} inputMode="numeric" aria-label={`Character limit for ${fl.label}`} title="Character limit, blank for none" placeholder="None" value={v} onChange={(e) => setLimitEdit({ ...limitEdit, [key]: e.target.value })} className={"h-7 w-16 rounded-md border bg-background px-1.5 text-right text-foreground tabular-nums outline-hidden focus:ring-1 focus:ring-ring " + (bad ? "border-destructive" : "border-input")} />
+                        chars
+                      </label>
+                    ); })()}
                   </li>
                 );
               })}
