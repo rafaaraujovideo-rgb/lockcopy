@@ -9,7 +9,7 @@ import { ChoiceList, PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneCl
 
 import { getPortalSupabase } from "@/integrations/supabase/portal-client";
 import { portalAddRepeat, portalAttachWebp, portalLoad, portalRemoveRepeat, portalSectionsMeta, portalRegisterFile, portalRemoveFile, portalSave, portalSendToAgency, portalSetNote, portalNotes, type PortalField, type PortalSubmission } from "@/lib/api.functions";
-import { answerLabel, fmtDate, fmtMb, friendlyError, isFileField, uploadProblem, type SubmissionStatus } from "@/lib/lockcopy";
+import { answerLabel, fmtDate, fmtMb, friendlyError, isFileField, uploadLabel, uploadProblem, uploadsFor, type SubmissionStatus } from "@/lib/lockcopy";
 import { Badge, inputClass } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/c/$token")({
@@ -232,6 +232,17 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
     if (sub?.status) setStatus(sub.status as SubmissionStatus);
   }, [sub?.status]);
 
+  // Local backup so text typed just before the tab closes is restored on the next visit.
+  const draftKey = `lc-draft:${token}:${field.id}`;
+  useEffect(() => {
+    if (locked) return;
+    try { const d = localStorage.getItem(draftKey); if (d !== null && d !== lastSaved.current) setText(d); } catch { /* storage blocked */ }
+  }, [draftKey, locked]);
+  useEffect(() => {
+    if (locked) return;
+    try { if (text === lastSaved.current) localStorage.removeItem(draftKey); else localStorage.setItem(draftKey, text); } catch { /* storage blocked */ }
+  }, [text, draftKey, locked]);
+
   useEffect(() => {
     if (text === lastSaved.current || locked) return;
     // Over the limit: keep what the client typed, but never save a cut-off version.
@@ -241,6 +252,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
       try {
         const r = await portalSave({ data: { token, fieldId: field.id, text } });
         lastSaved.current = text;
+        try { localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
         setStatus(r.status as SubmissionStatus);
         setSaved("saved");
         void qc.invalidateQueries({ queryKey: ["portal", token] });
@@ -250,14 +262,14 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
       }
     }, 800);
     return () => clearTimeout(t);
-  }, [text, token, field.id, field.char_limit, locked, qc]);
+  }, [text, token, field.id, field.char_limit, locked, qc, draftKey]);
 
   const onFiles = async (list: FileList | null) => {
     if (!list) return;
     const errs: string[] = [];
     const ok: File[] = [];
     for (const file of Array.from(list)) {
-      const problem = uploadProblem(file, field.allowed_mime);
+      const problem = uploadProblem(file, uploadsFor(field.field_type, field.allowed_mime));
       if (problem) errs.push(problem);
       else ok.push(file);
     }
@@ -310,7 +322,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
   };
 
   const files = sub?.files ?? [];
-  const accept = isFileField(field.field_type) ? (field.allowed_mime ?? []).join(",") || undefined : undefined;
+  const accept = isFileField(field.field_type) ? uploadsFor(field.field_type, field.allowed_mime).join(",") : undefined;
 
   return (
     <div id={`field-${field.id}`} className="scroll-mt-24 border-t border-border py-6 first-of-type:border-0 first-of-type:pt-4">
@@ -334,7 +346,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
             <label className={dropzoneClass}>
               <UploadCloud className="mb-1 size-5 text-muted-foreground" aria-hidden />
               Choose files (several at once)
-              <span className="mt-1 text-xs font-normal text-muted-foreground">JPG, PNG, WebP, HEIC, SVG, GIF, PDF · up to 50 MB</span>
+              <span className="mt-1 text-xs font-normal text-muted-foreground">{uploadLabel(uploadsFor(field.field_type, field.allowed_mime))} · up to 50 MB</span>
               <input id={field.id} aria-label={`Upload files for ${field.label}`} type="file" multiple accept={accept} className="hidden" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
             </label>
           )}

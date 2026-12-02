@@ -188,9 +188,9 @@ function RequestPage() {
                   }}>Copy approved text</Btn>
                 ) : null;
                 return pending.length > 0 ? (
-                  <Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>
+                  <span className="flex flex-wrap justify-end gap-2">{copyBtn}<Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>
                     {busy === `all-${s.id}` ? "Approving…" : `Approve all (${pending.length})`}
-                  </Btn>
+                  </Btn></span>
                 ) : copyBtn;
               })()}
             </div>

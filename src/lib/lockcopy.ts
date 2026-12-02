@@ -100,6 +100,13 @@ export function eventText(kind: string, detail: unknown) {
 }
 
 export const ACCEPTED_UPLOADS = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/svg+xml", "image/gif", "application/pdf"];
+export const IMAGE_UPLOADS = ACCEPTED_UPLOADS.filter((t) => t.startsWith("image/"));
+/** Types a field accepts: its own list, else images only for image fields, else every supported type. */
+export function uploadsFor(fieldType: string, allowed?: string[] | null) {
+  return allowed && allowed.length ? allowed : fieldType === "image" ? IMAGE_UPLOADS : ACCEPTED_UPLOADS;
+}
+const LABELS: Record<string, string> = { "image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP", "image/heic": "HEIC", "image/svg+xml": "SVG", "image/gif": "GIF", "application/pdf": "PDF" };
+export const uploadLabel = (types: string[]) => types.map((t) => LABELS[t] ?? t.split("/").pop()?.toUpperCase()).join(", ");
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 /** Validates a file before upload. Returns the error message or null. */

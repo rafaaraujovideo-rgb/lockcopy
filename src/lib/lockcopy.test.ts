@@ -63,3 +63,11 @@ describe("ZIP per page", () => {
     ]);
   });
 });
+
+import { uploadsFor } from "./lockcopy";
+describe("uploadsFor", () => {
+  it("image fields refuse PDFs unless the agency allowed them", () => {
+    expect(uploadProblem({ name: "a.pdf", size: 10, type: "application/pdf" }, uploadsFor("image", null))).toMatch(/not accepted/);
+    expect(uploadProblem({ name: "a.pdf", size: 10, type: "application/pdf" }, uploadsFor("file", null))).toBeNull();
+  });
+});
