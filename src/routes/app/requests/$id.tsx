@@ -296,8 +296,9 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
       {isFileField(field.field_type) && files.length > 0 && (
         <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
           {files.map((x) => (
-            <li key={x.id}>
-              <button className="underline-offset-2 hover:underline" onClick={() => open(x.storage_path)}>{x.file_name}</button> · {fmtMb(x.size_bytes)} · {x.image_status === "done" ? "WebP ready" : x.image_status === "pending" || x.image_status === "processing" ? "WebP processing" : "original only"}
+            <li key={x.id} className="flex items-center gap-2">
+              <Thumb path={x.storage_path} name={x.file_name} onOpen={() => open(x.storage_path)} />
+              <span><button className="underline-offset-2 hover:underline" onClick={() => open(x.storage_path)}>{x.file_name}</button> · {fmtMb(x.size_bytes)} · {x.image_status === "done" ? "WebP ready" : x.image_status === "pending" || x.image_status === "processing" ? "WebP processing" : "original only"}</span>
             </li>
           ))}
         </ul>
@@ -310,6 +311,9 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
           <Btn variant="outline" className="px-3 py-1" disabled={busy} onClick={() => setAsking(true)}>Request change<Kbd k="R" /></Btn>
         </div>
       )}
+      {status === "approved" && !asking && (
+        <button type="button" disabled={busy} onClick={() => setAsking(true)} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Unlock and ask for a change</button>
+      )}
       {asking && (
         <div className="mt-2 flex gap-2">
           <input autoFocus onKeyDown={(e) => { if (e.key === "Escape") { setAsking(false); setNote(""); } }} className={inputClass} placeholder="What is missing?" value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} />
@@ -319,6 +323,20 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
       {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
   );
+}
+
+const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
+function Thumb({ path, name, onOpen }: { path: string; name: string; onOpen: () => void }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!IMG.test(name)) return;
+    let u = "";
+    let live = true;
+    downloadFile(path).then((b) => { if (live) { u = URL.createObjectURL(b); setUrl(u); } }).catch(() => undefined);
+    return () => { live = false; if (u) URL.revokeObjectURL(u); };
+  }, [path, name]);
+  if (!url) return null;
+  return <button type="button" onClick={onOpen} aria-label={`Open ${name}`} className="shrink-0"><img src={url} alt="" className="size-12 rounded border border-border object-cover" /></button>;
 }
 
 function DuplicateCard({ requestId }: { requestId: string }) {
