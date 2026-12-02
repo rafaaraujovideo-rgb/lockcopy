@@ -201,7 +201,10 @@ body { font-family: var(--font-sans); background: var(--background); color: var(
   .demo-conversion-bar { animation: lc-bar .65s cubic-bezier(.2,.7,.2,1) forwards; }
   .demo-photo-ready { animation: lc-in .3s ease-out; }
   .demo-lock-stamp { animation: demo-lock .35s cubic-bezier(.2,.7,.2,1); }
+  .price-swap { animation: lc-in .22s cubic-bezier(.2,.7,.2,1); }
+  .copy-swap { animation: copy-swap .2s cubic-bezier(.3,1.4,.5,1); }
 }
+@keyframes copy-swap { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .demo-limit-bar, .demo-review-row { transition: none; }
   .demo-conversion-bar { width: 100%; }

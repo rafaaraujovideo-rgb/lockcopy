@@ -7,6 +7,7 @@ import { Check, Lock, MessageSquare } from "lucide-react";
 import coverShot from "@/assets/studio_interior.jpg.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
+import { Reveal } from "@/components/reveal";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -78,20 +79,21 @@ function Landing() {
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
-          <div className="grid items-center gap-12 md:grid-cols-2">
+          <Reveal className="grid items-center gap-12 md:grid-cols-2">
             <div className="min-w-0">
               <p className="text-title max-w-[24ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
               <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
             </div>
             <FitCompare />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section id="features" className="ink-band scroll-mt-16 text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 section-y">
+          <Reveal>
           <h2 className="text-title max-w-[30ch]">From template to approved copy. <span className="text-primary-foreground/60">Without chasing a single client.</span></h2>
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-xl bg-primary-foreground/15 md:grid-cols-2">
+          <ol className="stagger mt-12 grid gap-px overflow-hidden rounded-xl bg-primary-foreground/15 md:grid-cols-2">
             <Step n={1} k="You set it up" t="Start from a template, limits included" d="Pick a business site, landing page, store or rebrand. Every field already has a limit: adjust it to your design, add your own questions and copy the link.">
               <TemplateSnip />
             </Step>
@@ -102,6 +104,7 @@ function Landing() {
               <AgencyReview />
             </Step>
           </ol>
+          </Reveal>
         </div>
       </section>
 
@@ -118,7 +121,7 @@ function Landing() {
           </div>
           <p className="text-meta mt-2 font-medium text-seal">Yearly: 2 months free</p>
         </div>
-        <div className="sheet-grid mt-12 grid md:grid-cols-2">
+        <Reveal className="mt-12"><div className="sheet-grid grid md:grid-cols-2">
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
@@ -128,8 +131,8 @@ function Landing() {
                   {k === "agency" ? <span className="text-meta rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
                                 <p className="text-meta mt-1">{k === "agency" ? "For studios with a team" : "One person, a few clients at a time"}</p>
-                <p className="mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
-                {billing === "year" && <p className="text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
+                <p key={billing} className="price-swap mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
+                {billing === "year" && <p className="price-swap text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
                 <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
@@ -147,25 +150,27 @@ function Landing() {
               ))}
             </ul>
           </div>
-        </div>
+        </div></Reveal>
         <p className="text-meta mt-4 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 
       <section id="faq" className="scroll-mt-16 border-t border-border">
         <div className="mx-auto max-w-6xl px-6 section-y">
           <h2 className="text-title">Questions before you sign up</h2>
-          <div className="mt-10 max-w-3xl"><Faq /></div>
+          <Reveal className="mt-10 max-w-3xl"><Faq /></Reveal>
         </div>
       </section>
 
       <section className="hero-wash border-t border-border">
         <div className="mx-auto max-w-5xl px-6 py-20 text-center md:py-28">
+          <Reveal>
           <h2 className="text-title">Launch your next client's site on schedule.</h2>
           <p className="text-body mt-3 text-ink-soft">Free for 14 days, no card needed. Set up your first request in a few minutes.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-6 py-3 text-sm font-medium">Start your free trial</Link>
             <a href="#pricing" className="btn-quiet rounded-md px-6 py-3 text-sm font-medium">Compare plans</a>
           </div>
+          </Reveal>
         </div>
       </section>
 
@@ -261,7 +266,7 @@ function TemplateSnip() {
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border py-2 pl-3 pr-2">
         <span className="min-w-0 truncate text-sm tabular-nums text-ink-soft">lockcopy.com/c/<span className="text-foreground">k7f2q9-halden</span></span>
         <div className="flex shrink-0 gap-1.5">
-          <button type="button" onClick={copy} className="btn-quiet rounded px-2.5 py-1 text-sm font-medium" aria-live="polite">{copied ? "Copied" : "Copy link"}</button>
+          <button type="button" onClick={copy} className="btn-quiet rounded px-2.5 py-1 text-sm font-medium" aria-live="polite"><span key={String(copied)} className="copy-swap inline-flex items-center gap-1">{copied && <Check className="size-3.5" aria-hidden />}{copied ? "Copied" : "Copy link"}</span></button>
           <Link to="/demo" className="btn-quiet rounded px-2.5 py-1 text-sm font-medium">Try it</Link>
         </div>
       </div>
@@ -373,10 +378,10 @@ function HeadlineField() {
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">Hero headline</p>
         <p className={"text-meta inline-flex items-center gap-1 tabular-nums transition-colors " + (locked ? "text-seal" : "")}>
-          {locked && <Lock className="size-3" aria-hidden />}{len} / {LIMIT} · {locked ? "Approved" : full ? "Limit reached" : "Typing"}
+          {locked && <Lock className="demo-lock-stamp size-3" aria-hidden />}<span key={len} className={locked ? "" : "demo-count inline-block"}>{len}</span> / {LIMIT} · {locked ? "Approved" : full ? "Limit reached" : "Typing"}
         </p>
       </div>
-      <div className={"mt-2 min-h-[2.75rem] rounded-md border px-3 py-2.5 text-sm transition-colors duration-300 " + (locked ? "border-seal/40 bg-seal/5" : full ? "border-foreground/30 bg-background" : "border-border bg-background")}>
+      <div className={"mt-2 min-h-[2.75rem] rounded-md border px-3 " + (full && !locked ? "bench-nudge " : "") + " py-2.5 text-sm transition-colors duration-300 " + (locked ? "border-seal/40 bg-seal/5" : full ? "border-foreground/30 bg-background" : "border-border bg-background")}>
         {text}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-caret" />}
       </div>
       <p className="text-meta mt-1.5">{locked ? "Approved by Northfold Studio · locked" : full ? `The field stops at ${LIMIT} characters, the limit your designer set.` : "Your client types. The count updates live."}</p>
