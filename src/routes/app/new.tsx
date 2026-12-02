@@ -9,7 +9,7 @@ import { createRequest, deleteTemplate, saveTemplate } from "@/lib/api.functions
 import { fmtDate, friendlyError, isFileField } from "@/lib/lockcopy";
 import { readableTextOn } from "@/lib/color";
 import { LimitCounter } from "@/components/spec";
-import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
+import { ChoiceList, PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { canCreateRequests, planAlert } from "@/lib/trial";
 import { useWorkspace, workspaceKey } from "@/lib/workspace";
 import { Badge, Btn, Card, inputClass } from "@/components/ui-bits";
@@ -35,13 +35,13 @@ type TemplateRow = {
   name: string;
   description: string | null;
   org_id: string | null;
-  template_sections: Array<{ id: string; title: string; order_index: number; template_fields: Array<{ id: string; label: string; field_type: string; order_index: number; help_text: string | null; char_limit: number | null; is_required?: boolean }> }>;
+  template_sections: Array<{ id: string; title: string; order_index: number; template_fields: Array<{ id: string; label: string; field_type: string; order_index: number; help_text: string | null; char_limit: number | null; is_required?: boolean; allowed_mime?: string[] | null }> }>;
 };
 
 async function loadTemplates(): Promise<TemplateRow[]> {
   const { data, error } = await getSupabase()
     .from("templates")
-    .select("id, name, description, org_id, template_sections(id, title, order_index, template_fields(id, label, field_type, order_index, help_text, char_limit, is_required))")
+    .select("id, name, description, org_id, template_sections(id, title, order_index, template_fields(id, label, field_type, order_index, help_text, char_limit, is_required, allowed_mime))")
     .eq("is_active", true)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
@@ -61,7 +61,7 @@ function NewRequest() {
   const [form, setForm] = useState({ client: "", clientEmail: "", title: "", deadline: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10) });
   const [error, setError] = useState("");
   const [skip, setSkip] = useState<Set<string>>(new Set());
-  const [extra, setExtra] = useState<Array<{ label: string; help: string; type: "text" | "textarea" | "image" | "file"; limit?: number; section?: string; required?: boolean }>>([]);
+  const [extra, setExtra] = useState<Array<{ label: string; help: string; type: "text" | "textarea" | "image" | "file" | "select"; limit?: number; section?: string; required?: boolean; options?: string[] }>>([]);
   /** Page the question being written goes to: a template page title, or null for a new page. */
   const [target, setTarget] = useState<string | null>(null);
   const [pageOpen, setPageOpen] = useState(false);
@@ -70,7 +70,7 @@ function NewRequest() {
   const [rename, setRename] = useState<Record<string, string>>({});
   const [limitEdit, setLimitEdit] = useState<Record<string, string>>({});
   const [repeat, setRepeat] = useState<Set<string>>(new Set());
-  const [draft, setDraft] = useState({ label: "", help: "", limit: "", required: false, type: "text" as "text" | "textarea" | "image" | "file" });
+  const [draft, setDraft] = useState({ label: "", help: "", limit: "", options: "", required: false, type: "text" as "text" | "textarea" | "image" | "file" | "select" });
   const [busy, setBusy] = useState(false);
   const done = useRef(false);
   const [view, setView] = useState<"edit" | "preview">("edit");
@@ -90,9 +90,11 @@ function NewRequest() {
   const k = (sec: string, label: string) => `${sec}\u0000${label}`;
   const kept = (t?.template_sections ?? []).reduce((n, s) => n + s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).length, 0) + extra.length;
   const toggle = (sec: string, label: string) => setSkip((prev) => { const n = new Set(prev); const id = k(sec, label); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const addExtra = () => { if (!draft.label.trim() || dupLabel()) return; const lim = Number(draft.limit); const item = { label: draft.label.trim(), help: draft.help.trim(), type: draft.type, ...(draft.required ? { required: true } : {}), ...(lim > 0 && (draft.type === "text" || draft.type === "textarea") ? { limit: Math.min(20000, Math.round(lim)) } : {}), ...(target ? { section: target } : {}) }; setExtra(editing !== null && editing < extra.length ? extra.map((x, j) => (j === editing ? item : x)) : [...extra, item]); setEditing(null); setDraft({ ...draft, label: "", help: "", limit: "", required: false }); };
-  const editExtra = (i: number) => { const x = extra[i]; if (!x) return; setEditing(i); setTarget(x.section ?? null); setDraft({ label: x.label, help: x.help, type: x.type, required: !!x.required, limit: x.limit ? String(x.limit) : "" }); };
-  const cancelEdit = () => { setEditing(null); setDraft({ ...draft, label: "", help: "", limit: "", required: false }); };
+  const draftOptions = () => [...new Set(draft.options.split(",").map((o) => o.trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
+  const badOptions = () => draft.type === "select" && draftOptions().length < 2;
+  const addExtra = () => { if (!draft.label.trim() || dupLabel() || badOptions()) return; const opts = draftOptions(); const lim = Number(draft.limit); const item = { label: draft.label.trim(), help: draft.help.trim(), type: draft.type, ...(draft.required ? { required: true } : {}), ...(draft.type === "select" ? { options: opts } : {}), ...(lim > 0 && (draft.type === "text" || draft.type === "textarea") ? { limit: Math.min(20000, Math.round(lim)) } : {}), ...(target ? { section: target } : {}) }; setExtra(editing !== null && editing < extra.length ? extra.map((x, j) => (j === editing ? item : x)) : [...extra, item]); setEditing(null); setDraft({ ...draft, label: "", help: "", limit: "", options: "", required: false }); };
+  const editExtra = (i: number) => { const x = extra[i]; if (!x) return; setEditing(i); setTarget(x.section ?? null); setDraft({ label: x.label, help: x.help, type: x.type, required: !!x.required, options: (x.options ?? []).join(", "), limit: x.limit ? String(x.limit) : "" }); };
+  const cancelEdit = () => { setEditing(null); setDraft({ ...draft, label: "", help: "", limit: "", options: "", required: false }); };
   const sectionTitle = extraTitle.trim() || "Extra questions";
   const group = (i: number) => extra.map((x, j) => ((x.section ?? null) === (extra[i]?.section ?? null) ? j : -1)).filter((j) => j >= 0);
   const move = (i: number, d: -1 | 1) => { const g = group(i); const j = g[g.indexOf(i) + d]; if (j === undefined) return; const n = [...extra]; [n[i], n[j]] = [n[j]!, n[i]!]; setExtra(n); };
@@ -105,11 +107,11 @@ function NewRequest() {
   const badLimit = Object.values(limitEdit).some((v) => v.trim() !== "" && !(Number(v) >= 1 && Number(v) <= 20000));
   const [tplName, setTplName] = useState("");
   const [tplMsg, setTplMsg] = useState("");
-  const asType = (x: string): "text" | "textarea" | "image" | "file" => (x === "textarea" || x === "image" || x === "file" ? x : "text");
+  const asType = (x: string): "text" | "textarea" | "image" | "file" | "select" => (x === "textarea" || x === "image" || x === "file" || x === "select" ? x : "text");
   const currentSections = () =>
     (t?.template_sections ?? [])
-      .map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: (shown(s.title, f.label).trim() || f.label), type: asType(f.field_type), ...(f.is_required ? { required: true } : {}), ...(f.help_text ? { help: f.help_text } : {}), ...(limitOf(s.title, f.label, f.char_limit) ? { limit: limitOf(s.title, f.label, f.char_limit)! } : {}) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, type: x.type, ...(x.required ? { required: true } : {}), ...(x.help ? { help: x.help } : {}), ...(x.limit ? { limit: x.limit } : {}) }))) }))
-      .concat(newPage.length ? [{ title: sectionTitle, fields: newPage.map((x) => ({ label: x.label, type: x.type, ...(x.required ? { required: true } : {}), ...(x.help ? { help: x.help } : {}), ...(x.limit ? { limit: x.limit } : {}) })) }] : [])
+      .map((s) => ({ title: s.title, fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: (shown(s.title, f.label).trim() || f.label), type: asType(f.field_type), ...(f.is_required ? { required: true } : {}), ...(f.field_type === "select" && f.allowed_mime?.length ? { options: f.allowed_mime } : {}), ...(f.help_text ? { help: f.help_text } : {}), ...(limitOf(s.title, f.label, f.char_limit) ? { limit: limitOf(s.title, f.label, f.char_limit)! } : {}) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, type: x.type, ...(x.required ? { required: true } : {}), ...(x.options?.length ? { options: x.options } : {}), ...(x.help ? { help: x.help } : {}), ...(x.limit ? { limit: x.limit } : {}) }))) }))
+      .concat(newPage.length ? [{ title: sectionTitle, fields: newPage.map((x) => ({ label: x.label, type: x.type, ...(x.required ? { required: true } : {}), ...(x.options?.length ? { options: x.options } : {}), ...(x.help ? { help: x.help } : {}), ...(x.limit ? { limit: x.limit } : {}) })) }] : [])
       .filter((s) => s.fields.length);
   const saveTpl = async () => {
     if (!org || !tplName.trim()) return;
@@ -163,7 +165,7 @@ function NewRequest() {
     return (
               <li key={i} className={"grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-1.5 " + (editing === i ? "bg-muted/40" : "")}>
                 <span className="flex flex-col"><button type="button" onClick={() => move(i, -1)} disabled={pos === 0 || editing !== null} className="text-xs leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label={`Move ${x.label} up`}>▲</button><button type="button" onClick={() => move(i, 1)} disabled={pos === g.length - 1 || editing !== null} className="text-xs leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label={`Move ${x.label} down`}>▼</button></span>
-                <button type="button" onClick={() => editExtra(i)} className="min-w-0 text-left hover:underline" aria-label={`Edit ${x.label}`}>{x.label}<span className="ml-1 text-xs tabular-nums text-muted-foreground">{x.type === "image" || x.type === "file" ? "files" : x.type === "textarea" ? "long text" : "text"}{x.limit ? ` · ${x.limit} chars` : ""}{x.required ? " · required" : " · optional"}</span>{x.help && <span className="block text-xs text-muted-foreground">{x.help}</span>}</button>
+                <button type="button" onClick={() => editExtra(i)} className="min-w-0 text-left hover:underline" aria-label={`Edit ${x.label}`}>{x.label}<span className="ml-1 text-xs tabular-nums text-muted-foreground">{x.type === "image" || x.type === "file" ? "files" : x.type === "textarea" ? "long text" : x.type === "select" ? `choice: ${(x.options ?? []).join(" / ")}` : "text"}{x.limit ? ` · ${x.limit} chars` : ""}{x.required ? " · required" : " · optional"}</span>{x.help && <span className="block text-xs text-muted-foreground">{x.help}</span>}</button>
                 <button type="button" onClick={() => { setExtra(extra.filter((_, j) => j !== i)); if (editing === i) cancelEdit(); }} className="text-xs text-muted-foreground hover:text-destructive" aria-label={`Remove ${x.label}`}>Remove</button>
               </li>
     );
@@ -174,17 +176,19 @@ function NewRequest() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
               <input className={inputClass} placeholder="Question, e.g. Opening hours" aria-label="Question" value={draft.label} maxLength={200} onChange={(e) => setDraft({ ...draft, label: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addExtra(); } }} />
               <select className={inputClass + " w-full sm:w-28"} value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as typeof draft.type })} aria-label="Answer type">
-                <option value="text">Short text</option><option value="textarea">Long text</option><option value="image">Images</option><option value="file">Files</option>
+                <option value="text">Short text</option><option value="textarea">Long text</option><option value="image">Images</option><option value="file">Files</option><option value="select">Choice</option>
               </select>
             </div>
             <input className={inputClass} placeholder="Note for the client (optional), e.g. Weekdays and weekends" aria-label="Note for the client" value={draft.help} maxLength={300} onChange={(e) => setDraft({ ...draft, help: e.target.value })} />
             {(draft.type === "text" || draft.type === "textarea") && <input className={inputClass} type="number" min={1} max={20000} placeholder="Character limit (optional), e.g. 60" value={draft.limit} onChange={(e) => setDraft({ ...draft, limit: e.target.value })} aria-label="Character limit" />}
             <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={draft.required} onChange={(e) => setDraft({ ...draft, required: e.target.checked })} className="h-3.5 w-3.5 accent-primary" />Required — shown to the client with a *</label>
+            {draft.type === "select" && <input className={inputClass} placeholder="Options, separated by commas, e.g. Yes, No, Not sure" aria-label="Options" value={draft.options} maxLength={1000} onChange={(e) => setDraft({ ...draft, options: e.target.value })} />}
+            {draft.type === "select" && badOptions() && draft.options.trim() && <p className="text-xs text-destructive" role="status">Add at least 2 different options, separated by commas.</p>}
             {dupLabel() && <p className="text-xs text-destructive" role="status">This page already has a question with that name.</p>}
             <div className="flex justify-end gap-2">
               {editing !== null && <Btn variant="outline" onClick={cancelEdit}>Cancel</Btn>}
-              {editing === null && target && <Btn variant="outline" onClick={() => { setTarget(null); setDraft({ ...draft, label: "", help: "", limit: "", required: false }); }}>Cancel</Btn>}
-              <Btn onClick={addExtra} disabled={!draft.label.trim() || dupLabel() || (editing === null && extra.length >= 30)}>{editing !== null ? "Save question" : "Add question"}</Btn>
+              {editing === null && target && <Btn variant="outline" onClick={() => { setTarget(null); setDraft({ ...draft, label: "", help: "", limit: "", options: "", required: false }); }}>Cancel</Btn>}
+              <Btn onClick={addExtra} disabled={!draft.label.trim() || dupLabel() || badOptions() || (editing === null && extra.length >= 30)}>{editing !== null ? "Save question" : "Add question"}</Btn>
             </div>
           </div>
   );
@@ -222,7 +226,7 @@ function NewRequest() {
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={"rounded px-3 py-1 font-medium transition-colors " + (view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{v === "edit" ? "Fields" : "Client preview"}</button>
           ))}
         </div>
-        {view === "preview" ? <ClientPreview org={org} branding={showBranding} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, repeat: repeat.has(s.title), fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label).trim() || f.label, required: !!f.is_required, file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) ? null : limitOf(s.title, f.label, f.char_limit) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, required: !!x.required, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ?? null }))) })).concat(newPage.length ? [{ title: sectionTitle, repeat: false, fields: newPage.map((x) => ({ label: x.label, required: !!x.required, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null })) }] : []).filter((s) => s.fields.length)} /> : <>
+        {view === "preview" ? <ClientPreview org={org} branding={showBranding} client={form.client} title={form.title} deadline={form.deadline} sections={(t?.template_sections ?? []).map((s) => ({ title: s.title, repeat: repeat.has(s.title), fields: s.template_fields.filter((f) => !skip.has(k(s.title, f.label))).map((f) => ({ label: shown(s.title, f.label).trim() || f.label, required: !!f.is_required, file: isFileField(f.field_type), help: f.help_text ?? "", long: f.field_type === "textarea", limit: isFileField(f.field_type) || f.field_type === "select" ? null : limitOf(s.title, f.label, f.char_limit), ...(f.field_type === "select" && f.allowed_mime?.length ? { options: f.allowed_mime } : {}) })).concat(extra.filter((x) => x.section === s.title).map((x) => ({ label: x.label, required: !!x.required, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ?? null, ...(x.options?.length ? { options: x.options } : {}) }))) })).concat(newPage.length ? [{ title: sectionTitle, repeat: false, fields: newPage.map((x) => ({ label: x.label, required: !!x.required, file: x.type === "image" || x.type === "file", help: x.help, long: x.type === "textarea", limit: x.limit ? Number(x.limit) : null, ...(x.options?.length ? { options: x.options } : {}) })) }] : []).filter((s) => s.fields.length)} /> : <>
         <div className="mb-3 flex items-baseline justify-between"><p className="eyebrow">The client will fill in</p><span className="text-xs tabular-nums text-muted-foreground">{kept} fields</span></div>
         <p className="mb-3 text-xs text-muted-foreground">Untick what you don't need and click any question to reword it. Set Max chars to match the space in your layout, or leave it empty for no limit.</p>
         {t?.template_sections.map((s) => (
@@ -256,10 +260,10 @@ function NewRequest() {
               })}
             </ul>
             {extra.some((x) => x.section === s.title) && <ul className="text-sm">{extra.map((x, i) => (x.section === s.title ? extraRow(x, i) : null))}</ul>}
-            {target === s.title || (editing !== null && extra[editing]?.section === s.title) ? draftForm() : <button type="button" onClick={() => { setEditing(null); setTarget(s.title); setDraft({ ...draft, label: "", help: "", limit: "", required: false }); }} className="mt-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add question to this page</button>}
+            {target === s.title || (editing !== null && extra[editing]?.section === s.title) ? draftForm() : <button type="button" onClick={() => { setEditing(null); setTarget(s.title); setDraft({ ...draft, label: "", help: "", limit: "", options: "", required: false }); }} className="mt-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add question to this page</button>}
           </div>
         ))}
-        {!(target === null && (pageOpen || newPage.length > 0 || draft.label.trim() || (editing !== null && (!extra[editing]?.section || !pageTitles.has(extra[editing]!.section!))))) ? <button type="button" onClick={() => { setEditing(null); setTarget(null); setPageOpen(true); setDraft({ ...draft, label: "", help: "", limit: "", required: false }); }} className="mt-2 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add a new page</button> : <div className="mt-2">
+        {!(target === null && (pageOpen || newPage.length > 0 || draft.label.trim() || (editing !== null && (!extra[editing]?.section || !pageTitles.has(extra[editing]!.section!))))) ? <button type="button" onClick={() => { setEditing(null); setTarget(null); setPageOpen(true); setDraft({ ...draft, label: "", help: "", limit: "", options: "", required: false }); }} className="mt-2 text-xs font-medium text-muted-foreground hover:text-foreground">+ Add a new page</button> : <div className="mt-2">
           <p className="font-display text-section">Add a new page</p>
           <p className="mt-1 text-xs text-muted-foreground">For questions that don't belong to any page above.</p>
           <label className="mt-2 block text-xs text-muted-foreground">Page name the client sees
@@ -285,7 +289,7 @@ function NewRequest() {
   );
 }
 
-type PreviewSection = { title: string; repeat?: boolean; fields: Array<{ label: string; required?: boolean; file: boolean; help: string; long: boolean; limit: number | null }> };
+type PreviewSection = { title: string; repeat?: boolean; fields: Array<{ label: string; required?: boolean; file: boolean; help: string; long: boolean; limit: number | null; options?: string[] }> };
 
 function ClientPreview({ org, branding, client, title, deadline, sections }: { branding: boolean; org: { name: string; logo_url?: string | null; brand_color?: string | null } | undefined; client: string; title: string; deadline: string; sections: PreviewSection[] }) {
   const color = /^#[0-9a-f]{6}$/i.test(org?.brand_color ?? "") ? org!.brand_color! : null;
@@ -312,6 +316,7 @@ function ClientPreview({ org, branding, client, title, deadline, sections }: { b
               {f.help && <p className="text-meta mt-0.5">{f.help}</p>}
               {f.file
                 ? <div className={dropzoneClass + " mt-2 cursor-default py-5"}><UploadCloud className="size-5 text-muted-foreground" aria-hidden />Choose files<span className="text-xs font-normal text-muted-foreground">Images are converted to WebP</span></div>
+                : f.options ? <ChoiceList name={`preview-${i}`} options={f.options} value="" disabled />
                 : f.long ? <textarea disabled rows={3} aria-label={f.label} className={inputClass + " mt-2 resize-none disabled:cursor-default"} /> : <input disabled aria-label={f.label} className={inputClass + " mt-2 disabled:cursor-default"} />}
               {f.limit ? <div className="mt-1.5 flex justify-end"><LimitCounter count={0} limit={f.limit} /></div> : null}
             </div>

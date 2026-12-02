@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Check, File as FileIcon, Lock, UploadCloud } from "lucide-react";
-import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
+import { ChoiceList, PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 
 import { getPortalSupabase } from "@/integrations/supabase/portal-client";
 import { portalAddRepeat, portalAttachWebp, portalLoad, portalRemoveRepeat, portalSectionsMeta, portalRegisterFile, portalRemoveFile, portalSave, portalSendToAgency, portalSetNote, portalNotes, type PortalField, type PortalSubmission } from "@/lib/api.functions";
@@ -305,7 +305,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
   };
 
   const files = sub?.files ?? [];
-  const accept = (field.allowed_mime ?? []).join(",") || undefined;
+  const accept = isFileField(field.field_type) ? (field.allowed_mime ?? []).join(",") || undefined : undefined;
 
   return (
     <div id={`field-${field.id}`} className="scroll-mt-24 border-t border-border py-6 first-of-type:border-0 first-of-type:pt-4">
@@ -321,7 +321,8 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
       {status === "rejected" && sub?.rejection_note && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm text-destructive">The agency asks: {sub.rejection_note}</p>}
       {locked && <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-seal"><Lock className="size-3" aria-hidden />Approved by the agency. You don't need to change anything here.</p>}
       {field.field_type === "textarea" && <textarea id={field.id} aria-label={field.label} disabled={locked} rows={4} maxLength={field.char_limit ?? 20000} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
-      {(field.field_type === "text" || field.field_type === "select") && <input id={field.id} aria-label={field.label} disabled={locked} maxLength={field.char_limit ?? 20000} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
+      {field.field_type === "select" && (field.allowed_mime?.length ?? 0) > 1 && <ChoiceList name={field.id} options={field.allowed_mime!} value={text} disabled={locked} onChange={setText} />}
+      {(field.field_type === "text" || (field.field_type === "select" && (field.allowed_mime?.length ?? 0) < 2)) && <input id={field.id} aria-label={field.label} disabled={locked} maxLength={field.char_limit ?? 20000} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
       {isFileField(field.field_type) && (
         <div className="mt-2 space-y-2">
           {!locked && (
@@ -336,7 +337,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
           <ul className="divide-y divide-border rounded-md border border-border text-sm empty:hidden">{files.map((x) => <li key={x.id} className="flex items-center gap-2 px-3 py-2.5"><FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-meta tabular-nums">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
         </div>
       )}
-      {(field.field_type === "text" || field.field_type === "textarea" || field.field_type === "select") && field.char_limit && !locked && <div className="mt-1.5 flex items-center justify-end gap-2">{text.length >= field.char_limit && <span className="text-meta">Limit reached, so it fits the design.</span>}<LimitCounter count={text.length} limit={field.char_limit} /></div>}
+      {(field.field_type === "text" || field.field_type === "textarea") && field.char_limit && !locked && <div className="mt-1.5 flex items-center justify-end gap-2">{text.length >= field.char_limit && <span className="text-meta">Limit reached, so it fits the design.</span>}<LimitCounter count={text.length} limit={field.char_limit} /></div>}
       {!locked && (note === null && !savedNote ? (
         <button type="button" onClick={() => setNote("")} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Ask the agency a question about this</button>
       ) : (

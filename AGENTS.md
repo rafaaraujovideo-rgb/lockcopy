@@ -47,7 +47,7 @@ use the editor.
 - Prices show € for Europe/* browser time zones and $ elsewhere (src/lib/currency.ts, USD on first render) — Stripe Adaptive Pricing converts at checkout, so no extra Price IDs.
 - New agencies start their trial on the Agency plan (db/0024) — the landing page promises the full Agency plan during the trial.
 
-- The client portal shows a small "Powered by Lockcopy" link with UTM tags (opens in a new tab) — every shared link is a passive acquisition channel without interrupting the client.
+- The client portal shows a small "Powered by Lockcopy" link with UTM tags — every shared link is a passive acquisition channel without interrupting the client.
 - Only paid Agency (portal_load, db/0027) can hide that link — white-label is the upgrade.
 - The onboarding sample request is pre-filled with client-style answers (src/lib/sample.ts, capped to each field limit) — new agencies review and approve within seconds instead of facing an empty request.
 - Landing testimonials come only from src/lib/testimonials.ts and the section hides while it is empty — the brand never shows invented social proof.
@@ -65,5 +65,6 @@ use the editor.
 - No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
 - The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
-- Landing: `sheet-grid` panels, flat snippets, sage only for approved; titles medium weight — avoids AI-default look.
+- Landing: sheet-grid panels, flat snippets, sage only for approved — avoids AI-default look.
 - Portal, /demo and in-app Client preview share src/components/portal-ui.tsx — preview matches what clients get.
+- Choice (select) options live in allowed_mime — already copied by every SQL copy function.

@@ -1,4 +1,5 @@
--- 0028: saved templates keep whether each question is required.
+-- 0028: saved templates keep whether each question is required, and choice options.
+-- Choice questions (field_type select) keep their options in allowed_mime, the text[] column already copied everywhere.
 -- Same function as 0019, now also reading f->>'required'. Safe to run more than once.
 -- Save: _sections = [{ "title": text, "fields": [{ "label", "help", "type", "limit", "required" }] }]
 create or replace function public.save_org_template(_org uuid, _name text, _sections jsonb)
@@ -41,14 +42,15 @@ begin
     si := si + 1;
     fi := 0;
     for f in select * from jsonb_array_elements(s->'fields') limit 100 loop
-      insert into public.template_fields (section_id, label, help_text, field_type, is_required, char_limit, order_index)
+      insert into public.template_fields (section_id, label, help_text, field_type, is_required, char_limit, allowed_mime, order_index)
       values (
         sid,
         left(coalesce(nullif(btrim(f->>'label'), ''), 'Question'), 200),
         nullif(left(coalesce(f->>'help', ''), 300), ''),
-        case when f->>'type' in ('text', 'textarea', 'image', 'file') then (f->>'type')::public.field_type else 'text' end,
+        case when f->>'type' in ('text', 'textarea', 'image', 'file', 'select') then (f->>'type')::public.field_type else 'text' end,
         coalesce((f->>'required')::boolean, false),
         case when (f->>'limit') ~ '^\d+$' and (f->>'limit')::int between 1 and 20000 then (f->>'limit')::int end,
+        case when f->>'type' = 'select' and jsonb_typeof(f->'options') = 'array' then array(select left(o, 80) from jsonb_array_elements_text(f->'options') o limit 20) end,
         fi
       );
       fi := fi + 1;

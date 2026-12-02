@@ -68,3 +68,17 @@ export function PoweredBy() {
     </a>
   );
 }
+
+/** Single-choice answer shown as tappable options; the chosen option is saved as the answer text. */
+export function ChoiceList({ name, options, value, disabled, onChange }: { name: string; options: string[]; value: string; disabled?: boolean; onChange?: (v: string) => void }) {
+  return (
+    <div role="radiogroup" className="mt-2 flex flex-wrap gap-2">
+      {options.map((o) => (
+        <label key={o} className={"rounded-md border px-3 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring " + (value === o ? "border-primary bg-primary/10 font-medium text-foreground" : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground") + (disabled ? " cursor-default opacity-70" : " cursor-pointer")}>
+          <input type="radio" className="sr-only" name={name} value={o} checked={value === o} disabled={disabled} onChange={() => onChange?.(o)} />
+          {o}
+        </label>
+      ))}
+    </div>
+  );
+}
