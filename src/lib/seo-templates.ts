@@ -1,4 +1,4 @@
-export type SeoField = { page: string; label: string; type: "Short text" | "Long text" | "Files"; limit?: number; note: string };
+export type SeoField = { page: string; label: string; type: "Short text" | "Long text" | "Files"; limit?: number; note: string; example?: string };
 export type SeoTemplate = {
   slug: string;
   keyword: string;
@@ -8,6 +8,11 @@ export type SeoTemplate = {
   fields: SeoField[];
   tips: string[];
   guidance?: { heading: string; paragraphs: string[] }[];
+  /** Direct 2–3 sentence answer shown above the checklist. */
+  summary?: string;
+  mistakes?: string[];
+  /** Slugs of closely related templates, linked before the full list. */
+  related?: string[];
 };
 
 export const SEO_TEMPLATES: SeoTemplate[] = [
@@ -36,19 +41,28 @@ export const SEO_TEMPLATES: SeoTemplate[] = [
   },
   {
     slug: "web-design-intake-form",
-    keyword: "Web design client intake form",
-    title: "Web design client intake form template — Lockcopy",
-    description: "Free web design intake form: brand assets, references, goals and content owners to collect from a new client before the project starts.",
+    keyword: "Web design intake form template",
+    title: "Web Design Intake Form Template (Free, Copy-Ready) — Lockcopy",
+    description: "Free web design intake form template: the 8 questions to ask a new client before design starts — goals, brand assets, references and who writes the content.",
+    summary: "A web design intake form collects what you need to start designing: what the business does, the goal of the new site, existing brand assets, reference sites and who will write the content. Send it in the first week, before the sitemap, and keep the page-by-page copy for a separate content questionnaire.",
+    mistakes: [
+      "Asking for every page's copy at intake. The client writes text for pages you may never build.",
+      "Accepting \u201ca modern website\u201d as the goal. Ask which action the site should drive instead.",
+      "Reference links without a reason. Ask what the client likes about each one.",
+      "No named content owner. Reminders and questions then go to someone who cannot answer them.",
+      "Collecting passwords in the form. Agree a safer way to share account access.",
+    ],
+    related: ["website-content-questionnaire", "webflow-cms-content-checklist"],
     intro: "An intake form for the first week of a web design project. It collects what you need to start designing: brand assets, references and who will supply the content.",
     fields: [
-      { page: "Business", label: "Business name", type: "Short text", limit: 60, note: "As it should appear on the site." },
-      { page: "Business", label: "What you do, in one sentence", type: "Short text", limit: 140, note: "Plain words, no slogans." },
-      { page: "Goals", label: "Main goal of the new site", type: "Long text", limit: 400, note: "For example: more bookings, fewer phone questions." },
+      { page: "Business", label: "Business name", type: "Short text", limit: 60, note: "As it should appear on the site.", example: "Harbour Physio" },
+      { page: "Business", label: "What you do, in one sentence", type: "Short text", limit: 140, note: "Plain words, no slogans.", example: "Sports physiotherapy clinic in Bristol for runners and cyclists." },
+      { page: "Goals", label: "Main goal of the new site", type: "Long text", limit: 400, note: "For example: more bookings, fewer phone questions.", example: "More online bookings for first assessments, fewer calls asking about prices." },
       { page: "Brand", label: "Current logos", type: "Files", note: "Every version you have." },
-      { page: "Brand", label: "Colours and fonts", type: "Short text", limit: 120, note: "Hex codes or names, if known." },
+      { page: "Brand", label: "Colours and fonts", type: "Short text", limit: 120, note: "Hex codes or names, if known.", example: "Navy #1F2A44, sand #E8DCC8. Font unknown." },
       { page: "References", label: "Sites you like", type: "Long text", limit: 400, note: "Links and what you like about each." },
       { page: "References", label: "Brand imagery", type: "Files", note: "Photos you already own and can use." },
-      { page: "Content", label: "Who writes the texts", type: "Short text", limit: 80, note: "Name and email of the person responsible." },
+      { page: "Content", label: "Who writes the texts", type: "Short text", limit: 80, note: "Name and email of the person responsible.", example: "Sam Lee, sam@harbourphysio.example" },
     ],
     tips: [
       "Keep intake separate from content collection: intake starts the design, content finishes the build.",
@@ -81,22 +95,46 @@ export const SEO_TEMPLATES: SeoTemplate[] = [
   },
   {
     slug: "webflow-cms-content-checklist",
-    keyword: "Webflow CMS content checklist",
-    title: "Webflow CMS content checklist for client projects — Lockcopy",
-    description: "Checklist of the content a client must supply for a Webflow CMS site, field by field, matched to collection fields and character limits.",
+    keyword: "Website content checklist for Webflow CMS",
+    title: "Website Content Checklist for Webflow CMS Projects (Free) — Lockcopy",
+    description: "Free website content checklist for Webflow CMS projects: every field a client must supply for Services and Team collections, with character limits that fit your cards.",
+    summary: "For a Webflow CMS site, ask the client for content in the same shape as your collections: one item per service or person, with a name, a short summary, a body and an image. Set each character limit from your design so cards never break, and let the client add as many items as they need.",
+    mistakes: [
+      "Asking for \u201ca list of services\u201d in one text box. You then split it into items by hand.",
+      "Using Webflow's own field limits. They are far longer than what fits your cards.",
+      "Mixed image sizes and formats. Agree orientation and ask for large originals.",
+      "Rich text pasted from Word. Ask for plain paragraphs and add formatting in Webflow.",
+      "Forgetting slugs. The item name becomes the slug, so keep it short and unique.",
+    ],
+    related: ["website-content-questionnaire", "web-design-intake-form"],
     intro: "Webflow CMS items have fixed fields. This checklist mirrors a typical Services and Team collection, so what the client sends maps one-to-one to your fields.",
     fields: [
-      { page: "Services collection", label: "Name", type: "Short text", limit: 40, note: "Becomes the item name and slug." },
-      { page: "Services collection", label: "Summary", type: "Short text", limit: 140, note: "Used on cards." },
+      { page: "Services collection", label: "Name", type: "Short text", limit: 40, note: "Becomes the item name and slug.", example: "Sports massage" },
+      { page: "Services collection", label: "Summary", type: "Short text", limit: 140, note: "Used on cards.", example: "Deep tissue work for recovery between races and heavy training weeks." },
       { page: "Services collection", label: "Body", type: "Long text", limit: 800, note: "Rich text field." },
       { page: "Services collection", label: "Image", type: "Files", note: "Converted to WebP before upload." },
-      { page: "Team collection", label: "Name and role", type: "Short text", limit: 60, note: "One item per person." },
+      { page: "Team collection", label: "Name and role", type: "Short text", limit: 60, note: "One item per person.", example: "Sam Lee, Lead physiotherapist" },
       { page: "Team collection", label: "Short bio", type: "Long text", limit: 300, note: "Third person, two or three sentences." },
       { page: "Team collection", label: "Portrait", type: "Files", note: "Square crop works best." },
     ],
     tips: [
       "Set limits from your design, not from Webflow. Webflow accepts long text that then breaks your cards.",
       "Let the client add another item for each service or person instead of guessing the count upfront.",
+    ],
+    guidance: [
+      {
+        heading: "Which content does a Webflow CMS site need from the client?",
+        paragraphs: [
+          "Static pages need a headline, a few paragraphs and images. CMS collections need the same set of fields for every item: name, summary, body and image for a service; name, role, bio and portrait for a team member. Ask for each item as its own block so the answers map to collection items without reformatting.",
+          "Keep collection content apart from page copy. Home, About and Contact text can follow the website content questionnaire, while repeatable items follow this checklist.",
+        ],
+      },
+      {
+        heading: "Moving the approved content into Webflow",
+        paragraphs: [
+          "Once each item is approved, import it as a CSV into the matching collection, or create the items as drafts through the Webflow API. Check the field names match your collection exactly before importing, and upload images in a web format such as WebP.",
+        ],
+      },
     ],
   },
   {
@@ -121,14 +159,22 @@ export const SEO_TEMPLATES: SeoTemplate[] = [
   {
     slug: "real-estate-website-content-template",
     keyword: "Real estate website content template",
-    title: "Real estate website content template for agents — Lockcopy",
-    description: "Free content template for real estate agency websites: listings, agent bios, areas served and photos, with character limits that fit the design.",
+    title: "Real Estate Website Content Template (Free Checklist) — Lockcopy",
+    description: "Free real estate website content template: what to ask an agent or agency for — headline, sample listings, agent bios, areas served and photos — with character limits.",
+    summary: "A real estate website needs four kinds of content from the client: a clear headline about the area and property type, two or three sample listings, a short profile for each agent and the areas they cover. Ask for listings and agents as repeatable blocks so they map straight to CMS items.",
+    mistakes: [
+      "Asking for every live listing. Live stock usually comes from a feed or is added in the CMS later.",
+      "Mixed portrait and landscape property photos. They break listing grids.",
+      "Agent bios of different lengths. A shared limit keeps the team page even.",
+      "Vague areas served. Ask for named neighbourhoods or towns, one per line.",
+    ],
+    related: ["website-content-questionnaire", "webflow-cms-content-checklist"],
     intro: "Use this when building a site for an estate agent or agency. Listings and agent profiles repeat, so each block maps to a CMS item and the client can add as many as they need.",
     fields: [
-      { page: "Home", label: "Main headline", type: "Short text", limit: 60, note: "Area and type of property you sell or let." },
+      { page: "Home", label: "Main headline", type: "Short text", limit: 60, note: "Area and type of property you sell or let.", example: "Family homes for sale and to let in north Leeds" },
       { page: "Home", label: "Cover photo", type: "Files", note: "A local street or property exterior, landscape." },
-      { page: "Listings", label: "Property title", type: "Short text", limit: 60, note: "For example: 3-bed house with garden, Riverside." },
-      { page: "Listings", label: "Price and key facts", type: "Short text", limit: 120, note: "Price, bedrooms, bathrooms, size." },
+      { page: "Listings", label: "Property title", type: "Short text", limit: 60, note: "For example: 3-bed house with garden, Riverside.", example: "3-bed semi with garden, Roundhay" },
+      { page: "Listings", label: "Price and key facts", type: "Short text", limit: 120, note: "Price, bedrooms, bathrooms, size.", example: "£385,000 · 3 bed · 2 bath · 1,150 sq ft" },
       { page: "Listings", label: "Property description", type: "Long text", limit: 700, note: "Layout, condition, nearby amenities." },
       { page: "Listings", label: "Property photos", type: "Files", note: "Same orientation; living room first." },
       { page: "Agents", label: "Name and role", type: "Short text", limit: 60, note: "One block per agent." },
@@ -139,6 +185,15 @@ export const SEO_TEMPLATES: SeoTemplate[] = [
     tips: [
       "Ask for two or three real listings only. Live listings usually come from a feed or are added later in the CMS.",
       "Agree photo orientation upfront; mixed portrait and landscape photos break listing grids.",
+    ],
+    guidance: [
+      {
+        heading: "What content does a real estate website need?",
+        paragraphs: [
+          "Visitors come to check two things: whether the agency covers their area and whether the agents can be trusted. The home headline should name the area and the type of property, the areas page should list the places served, and each agent profile should state experience and coverage in a few sentences.",
+          "Sample listings are for the design, not the launch. Two or three real properties let you test titles, prices and photos in the layout; the full stock is usually added later in the CMS or through a listings feed.",
+        ],
+      },
     ],
   },
   {

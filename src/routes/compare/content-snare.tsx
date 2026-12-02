@@ -83,6 +83,12 @@ function Comparar() {
           If you need a more mature product, with more generic integrations, more client languages and a larger support
           team, Content Snare is a solid, proven choice.
         </p>
+        <h2 className="text-section text-foreground">Free resources</h2>
+        <p>
+          Read <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>,
+          start from the <Link to="/templates/$slug" params={{ slug: "web-design-intake-form" }} className="font-medium text-foreground underline underline-offset-4">web design intake form</Link>,
+          or <Link to="/demo" className="font-medium text-foreground underline underline-offset-4">try the client portal demo</Link>.
+        </p>
         <p className="text-xs">Comparison based on public information available in December 2026 (Content Snare help center, plans and limits); confirm current prices and features on the respective sites.</p>
       </section>
 

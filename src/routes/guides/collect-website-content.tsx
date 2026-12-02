@@ -34,7 +34,7 @@ export const Route = createFileRoute("/guides/collect-website-content")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-11-24",
-        dateModified: "2026-11-24",
+        dateModified: "2026-12-02",
         image: IMG,
       }),
     }],
@@ -84,8 +84,15 @@ function Guide() {
         <h2 className="text-section text-foreground">Start with a ready-made checklist</h2>
         <p>
           Not sure which fields to ask for? Our <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">free website content checklist templates</Link> cover
-          the usual pages (home, about, services, contact) and can be downloaded as CSV.
+          the usual pages (home, about, services, contact).
         </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Before design starts: the <Link to="/templates/$slug" params={{ slug: "web-design-intake-form" }} className="font-medium text-foreground underline underline-offset-4">web design intake form</Link>.</li>
+          <li>Once the sitemap is agreed: the <Link to="/templates/$slug" params={{ slug: "website-content-questionnaire" }} className="font-medium text-foreground underline underline-offset-4">website content questionnaire</Link>.</li>
+          <li>For CMS collections: the <Link to="/templates/$slug" params={{ slug: "webflow-cms-content-checklist" }} className="font-medium text-foreground underline underline-offset-4">website content checklist for Webflow CMS</Link>.</li>
+          <li>For an estate agency: the <Link to="/templates/$slug" params={{ slug: "real-estate-website-content-template" }} className="font-medium text-foreground underline underline-offset-4">real estate website content template</Link>.</li>
+        </ul>
+        <p>Want to see the client side first? <Link to="/demo" className="font-medium text-foreground underline underline-offset-4">Try the client portal demo</Link>, no sign-up needed.</p>
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
