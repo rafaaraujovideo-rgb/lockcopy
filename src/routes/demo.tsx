@@ -75,7 +75,7 @@ function Demo() {
           <div className="space-y-4">
             <div>
               <p className="text-meta">What your agency sees next</p>
-              <h2 className="mt-1 text-title">Every answer arrives in one place, ready to approve.</h2>
+              <h1 className="mt-1 text-title">Every answer arrives in one place, ready to approve.</h1>
             </div>
             <Card className="rounded-xl border-0 p-0 [box-shadow:var(--shadow-window)]">
               <div className="border-b border-border px-5 py-3 text-sm font-medium">Halden Architects website · Home <span className="text-meta">(sample)</span></div>
