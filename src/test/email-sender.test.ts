@@ -24,8 +24,10 @@ describe("Transactional email sender", () => {
     // A failed email must never break the page.
     const helper = api.slice(api.indexOf("async function flushPendingEmails"), api.indexOf("async function flushPendingEmails") + 1100);
     expect(helper).toContain("catch");
-    // Opening the app, reviewing a field and pressing remind all flush the queue.
-    for (const fn of ["export const getWorkspace", "export const reviewField", "export const sendReminder"]) {
+    // Reviewing a field and pressing remind flush the queue; opening the app never sends.
+    const ws = api.indexOf("export const getWorkspace");
+    expect(api.slice(ws, api.indexOf("/** Agency requests"))).not.toContain("flushPendingEmails(");
+    for (const fn of ["export const reviewField", "export const sendReminder"]) {
       const at = api.indexOf(fn);
       expect(at, fn).toBeGreaterThan(-1);
       expect(api.slice(at, at + 1200), fn).toContain("flushPendingEmails(");

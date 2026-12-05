@@ -14,8 +14,7 @@ const text = (max: number) => z.string().trim().max(max);
 
 /**
  * Sends queued emails (deadline reminders queued by Supabase's daily job)
- * as soon as an agency opens the app, so nothing waits on an external
- * scheduler. Errors are swallowed: a failed email must never break the page.
+ * right after an explicit agency action (review, remind). Page loads never send. Errors are swallowed: a failed email must never break the page.
  */
 async function flushPendingEmails(supabase: { from: (t: "org_members") => any }, userId: string) {
   try {
@@ -35,9 +34,9 @@ async function flushPendingEmails(supabase: { from: (t: "org_members") => any },
 export const getWorkspace = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // No email sending here: opening the app must never trigger outbound mail.
+    // Scheduled reminders go out through the protected cron worker.
     const { supabase, userId } = context;
-
-    await flushPendingEmails(supabase, userId);
 
     const { data: membership, error: membershipError } = await supabase
       .from("org_members")
