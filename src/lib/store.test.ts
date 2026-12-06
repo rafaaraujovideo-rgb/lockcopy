@@ -4,7 +4,7 @@ import { PLANS, actions } from "./store";
 describe("plan rules", () => {
   it("prices and limits", () => {
     expect(PLANS.solo).toMatchObject({ month: 19, year: 190, requests: 15, users: 1, storageGb: 5 });
-    expect(PLANS.agency).toMatchObject({ month: 39, year: 390, requests: 50, users: 3, storageGb: 20 });
+    expect(PLANS.agency).toMatchObject({ month: 39, year: 390, requests: 50, users: 5, storageGb: 20 });
     expect(PLANS.teste.requests).toBe(1);
   });
   it("trial blocks the second active request", () => {

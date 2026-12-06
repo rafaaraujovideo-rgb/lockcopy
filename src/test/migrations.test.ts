@@ -55,6 +55,7 @@ describe("db/*.sql", () => {
     "0026_webflow_framer_templates.sql",
     "0027_white_label.sql",
     "0028_template_required.sql",
+    "0029_agency_five_seats.sql",
     ]);
   });
 

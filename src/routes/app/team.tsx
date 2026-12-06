@@ -133,7 +133,7 @@ function Team() {
       {isOwner && (
         <Card className="space-y-3">
           {limit <= 1 ? (
-            <p className="text-sm text-muted-foreground">Your plan includes 1 user. <Link to="/app/billing" className="font-medium text-foreground underline underline-offset-4">Switch to Agency</Link> to invite up to 3 people.</p>
+            <p className="text-sm text-muted-foreground">Your plan includes 1 user. <Link to="/app/billing" className="font-medium text-foreground underline underline-offset-4">Switch to Agency</Link> to invite up to 5 people.</p>
           ) : (
             <form onSubmit={invite} className="flex flex-col gap-2 sm:flex-row">
               <input className={inputClass} type="email" placeholder="colleague@studio.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={full} />

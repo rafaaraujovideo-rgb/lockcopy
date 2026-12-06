@@ -32,7 +32,7 @@ export type Plan = "teste" | "solo" | "agency";
 export const PLANS: Record<Plan, { name: string; month: number; year: number; requests: number; users: number; storageGb: number }> = {
   teste: { name: "Trial", month: 0, year: 0, requests: 1, users: 1, storageGb: 0.5 },
   solo: { name: "Solo", month: 19, year: 190, requests: 15, users: 1, storageGb: 5 },
-  agency: { name: "Agency", month: 39, year: 390, requests: 50, users: 3, storageGb: 20 },
+  agency: { name: "Agency", month: 39, year: 390, requests: 50, users: 5, storageGb: 20 },
 };
 
 const f = (id: string, label: string, type: FieldType, hint?: string): Field => ({ id, label, type, hint });
