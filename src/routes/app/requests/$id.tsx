@@ -53,6 +53,18 @@ function RequestPage() {
   const hasQ = (fid: string) => !!(subs.get(fid) as { client_note?: string | null } | undefined)?.client_note;
   const shows = (fid: string) => only === "all" || (only === "review" ? subs.get(fid)?.status === "submitted" : hasQ(fid));
   useEffect(() => setOrigin(window.location.origin), []);
+  // J from anywhere on the page jumps to the first answer waiting for review.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "j" && e.key !== "J") return;
+      const rows = [...document.querySelectorAll<HTMLElement>("[data-review-row]")];
+      const target = rows.find((x) => x.dataset["reviewRow"] === "sent") ?? rows[0];
+      if (target) { e.preventDefault(); target.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const d = q.data;
   const exp = useMemo<ExportInput | null>(() => (d ? toExport(d) : null), [d]);
@@ -172,6 +184,7 @@ function RequestPage() {
             </div>
           );
         })()}
+        {toReviewCount(d) > 0 && <p className="hidden text-xs text-muted-foreground lg:block">Keyboard: <Kbd k="J" /> <Kbd k="K" /> move between answers · <Kbd k="A" /> approve · <Kbd k="R" /> request change</p>}
         {only === "questions" && !d.fields.some((f) => hasQ(f.id)) && (
           <Card><p className="text-sm font-medium">No questions from the client</p><p className="mt-1 text-xs text-muted-foreground">Questions the client asks about a field will show up here.</p></Card>
         )}
@@ -195,7 +208,7 @@ function RequestPage() {
                   }} title={approvedText ? "Copies each approved answer under its question. To paste into a CMS field, use Copy on that question." : "Approve at least one text answer on this page to copy it."}>Copy page (with labels)</Btn>
                 );
                 return pending.length > 0 ? (
-                  <span className="flex flex-wrap justify-end gap-2">{copyBtn}<Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { for (const f of pending) await reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }); }, `${pending.length} fields approved.`)}>
+                  <span className="flex flex-wrap justify-end gap-2">{copyBtn}<Btn variant="outline" className="px-3 py-1 text-xs" disabled={!!busy} onClick={() => run(`all-${s.id}`, async () => { await Promise.all(pending.map((f) => reviewField({ data: { fieldId: f.id, decision: "approve", note: "" } }))); }, `${pending.length} fields approved.`)}>
                     {busy === `all-${s.id}` ? "Approving…" : `Approve all (${pending.length})`}
                   </Btn></span>
                 ) : copyBtn;
@@ -241,6 +254,8 @@ function RequestPage() {
     </div>
   );
 }
+
+function toReviewCount(d: Detail) { return d.submissions.filter((x) => x.status === "submitted").length; }
 
 function toExport(d: Detail): ExportInput {
   return {
@@ -289,17 +304,27 @@ function FieldReview({ field, sub, files, onDone }: { field: Detail["fields"][nu
 
   return (
     <div
-      tabIndex={status === "sent" && !asking ? 0 : -1}
-      aria-keyshortcuts={status === "sent" && !asking ? "A R" : undefined}
+      tabIndex={0}
+      data-review-row={status}
+      aria-label={field.label}
+      aria-keyshortcuts={status === "sent" && !asking ? "J K A R" : "J K"}
       onKeyDown={(e) => {
-        if (status !== "sent" || asking || busy || e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (asking || e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+        const step = e.key === "j" || e.key === "J" || e.key === "ArrowDown" ? 1 : e.key === "k" || e.key === "K" || e.key === "ArrowUp" ? -1 : 0;
+        if (step) {
+          const rows = [...document.querySelectorAll<HTMLElement>("[data-review-row]")];
+          const next = rows[rows.indexOf(e.currentTarget) + step];
+          if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({ block: "nearest" }); }
+          return;
+        }
+        if (status !== "sent" || busy) return;
         if (e.key === "a" || e.key === "A") { e.preventDefault(); void decide("approve"); }
         if (e.key === "r" || e.key === "R") { e.preventDefault(); setAsking(true); }
       }}
       className="-mx-2 rounded-md border-t border-border px-2 py-3 outline-hidden transition-colors focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/30"
     >
-      <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium">{field.label}</p><span className="flex items-center gap-2">{sub?.value_text && <button type="button" onClick={() => { void navigator.clipboard.writeText(sub.value_text ?? ""); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted">{copied ? "Copied" : "Copy"}</button>}<span key={status} className="inline-flex animate-in fade-in zoom-in-95 duration-300">{status === "approved" && <Check aria-hidden className="mr-1 h-3.5 w-3.5 self-center text-accent-foreground animate-in zoom-in-50 duration-500" />}<Badge s={status} /></span></span></div>
-      {sub?.value_text && <p className="mt-1 whitespace-pre-wrap text-sm">{sub.value_text}</p>}
+      <div className="flex items-center justify-between gap-2"><p className="min-w-0 text-xs font-medium text-muted-foreground">{field.label}</p><span className="flex shrink-0 items-center gap-2">{sub?.value_text && field.char_limit ? <span className={"text-xs tabular-nums " + (sub.value_text.length > field.char_limit ? "text-destructive" : "text-muted-foreground")} title="Characters used / limit">{sub.value_text.length}/{field.char_limit}</span> : null}{sub?.value_text && <button type="button" onClick={() => { void navigator.clipboard.writeText(sub.value_text ?? ""); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted">{copied ? "Copied" : "Copy"}</button>}<span key={status} className="inline-flex animate-in fade-in zoom-in-95 duration-300">{status === "approved" && <Check aria-hidden className="mr-1 h-3.5 w-3.5 self-center text-accent-foreground animate-in zoom-in-50 duration-500" />}<Badge s={status} /></span></span></div>
+      {sub?.value_text && <p className="mt-1 whitespace-pre-wrap text-base leading-relaxed text-foreground">{sub.value_text}</p>}
       {isFileField(field.field_type) && files.length > 0 && (
         <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
           {files.map((x) => (
