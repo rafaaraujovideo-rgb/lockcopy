@@ -57,7 +57,7 @@ function IntakeForm() {
     <SiteShell>
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
-      <h1 className="mt-3 text-title">SEO &amp; website content questionnaire</h1>
+      <h1 className="mt-3 text-title">Website design intake form</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-07">December 7, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">{INTRO}</p>
 
