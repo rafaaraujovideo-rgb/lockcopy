@@ -2,4 +2,4 @@
 
 | Finding | Level | State |
 |---|---|---|
-| Expand the website content template guide | low | failing |
+| Some public pages need a clear page heading | mid | failing |
