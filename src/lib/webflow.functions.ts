@@ -39,7 +39,7 @@ export const webflowCollections = createServerFn({ method: "POST" })
 
 export const webflowFields = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ token, collectionId: z.string().min(5).max(64) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ token, collectionId: z.string().regex(/^[a-f0-9]{24}$/i, "Invalid collection") }).parse(d))
   .handler(async ({ data }) => {
     const c = await wf(data.token, `/collections/${data.collectionId}`);
     return (c.fields ?? []).map((f: { slug: string; displayName: string; type: string; isRequired?: boolean }) => ({
@@ -53,7 +53,7 @@ export const webflowPublish = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z.object({
       token,
-      collectionId: z.string().min(5).max(64),
+      collectionId: z.string().regex(/^[a-f0-9]{24}$/i, "Invalid collection"),
       items: z.array(z.record(z.string(), z.unknown())).min(1).max(50),
     }).parse(d))
   .handler(async ({ data }) => {

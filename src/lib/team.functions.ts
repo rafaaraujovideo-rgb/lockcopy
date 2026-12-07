@@ -10,6 +10,16 @@ export const inviteMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const db = supabase as unknown as { from: (t: string) => any; rpc: (f: string, a: unknown) => any };
+    // Only owners invite, and a small cap on open invites stops the form being used to mass-email strangers.
+    const { data: isOwner } = await db.rpc("org_has_role", { _org: data.orgId, _role: "owner" });
+    if (!isOwner) throw new Error("Only the agency owner can invite teammates.");
+    const { count: openInvites } = await db
+      .from("org_invites")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", data.orgId)
+      .is("accepted_at", null)
+      .gt("expires_at", new Date().toISOString());
+    if ((openInvites ?? 0) >= 10) throw new Error("You have too many open invites. Cancel some before sending more.");
     const { data: members } = await db.rpc("list_org_members", { _org: data.orgId });
     if ((members ?? []).some((m: { email: string }) => m.email?.toLowerCase() === data.email)) {
       throw new Error("This person is already on your team.");

@@ -36,7 +36,7 @@ export function WebflowPublish({ exp, approved }: { exp: ExportInput; approved: 
     const urls: Record<string, string[]> = {};
     for (const f of exp.files) {
       if (!approved.has(f.field_id)) continue;
-      const { data } = await getSupabase().storage.from("client-uploads").createSignedUrl(f.webp_storage_path ?? f.storage_path, 600);
+      const { data } = await getSupabase().storage.from("client-uploads").createSignedUrl(f.webp_storage_path ?? f.storage_path, 120);
       if (data?.signedUrl) (urls[f.field_id] ??= []).push(data.signedUrl);
     }
     const items = buildWebflowItems(exp, fields, approved, urls).filter((i) => i.matched.length).map((i) => i.fieldData);

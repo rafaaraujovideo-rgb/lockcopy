@@ -37,7 +37,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
 
     for (const orgId of soloOrgs) {
       const { data: files } = await admin.from("submission_files").select("storage_path, webp_storage_path").eq("org_id", orgId);
-      const paths = ((files ?? []) as { storage_path: string; webp_storage_path: string | null }[]).flatMap((f) => [f.storage_path, f.webp_storage_path]).filter((p): p is string => !!p);
+      const paths = ((files ?? []) as { storage_path: string; webp_storage_path: string | null }[]).flatMap((f) => [f.storage_path, f.webp_storage_path]).filter((p): p is string => !!p && p.startsWith(`${orgId}/`) && !p.includes(".."));
       const { data: logos } = await admin.storage.from("brand-logos").list(orgId);
       // Delete the agency first: if that fails, the client's files are still there.
       const { error } = await admin.from("organizations").delete().eq("id", orgId);
