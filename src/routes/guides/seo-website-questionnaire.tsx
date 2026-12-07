@@ -74,7 +74,7 @@ function SeoQuestionnaire() {
       <section className="mt-12 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <h2 className="text-section text-foreground">Why the character limits matter</h2>
         <p>Google cuts titles at around 60 characters and descriptions at around 155. A headline written without a limit also breaks the layout you designed. Asking with the limit up front saves a round of rewrites.</p>
-        <p>More ready-made lists: <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">website content templates</Link> and <Link to="/guides/client-content-email-templates" className="font-medium text-foreground underline underline-offset-4">emails to ask clients for content</Link>.</p>
+        <p>More ready-made lists: <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">website content templates</Link>, <Link to="/guides/website-design-intake-form" className="font-medium text-foreground underline underline-offset-4">website design intake form</Link> and <Link to="/guides/client-content-email-templates" className="font-medium text-foreground underline underline-offset-4">emails to ask clients for content</Link>.</p>
       </section>
 
       <div className="mt-16 border-t border-foreground pt-8">
