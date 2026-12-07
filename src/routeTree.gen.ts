@@ -35,6 +35,7 @@ import { Route as CompareGoogleDocsRouteImport } from './routes/compare/google-d
 import { Route as GuidesClientContentEmailTemplatesRouteImport } from './routes/guides/client-content-email-templates'
 import { Route as GuidesCollectWebsiteContentRouteImport } from './routes/guides/collect-website-content'
 import { Route as GuidesSeoWebsiteQuestionnaireRouteImport } from './routes/guides/seo-website-questionnaire'
+import { Route as GuidesWebsiteContentTemplateRouteImport } from './routes/guides/website-content-template'
 import { Route as GuidesWebsiteDesignIntakeFormRouteImport } from './routes/guides/website-design-intake-form'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as TemplatesSlugRouteImport } from './routes/templates_.$slug'
@@ -175,6 +176,12 @@ const GuidesSeoWebsiteQuestionnaireRoute =
     path: '/guides/seo-website-questionnaire',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesWebsiteContentTemplateRoute =
+  GuidesWebsiteContentTemplateRouteImport.update({
+    id: '/guides/website-content-template',
+    path: '/guides/website-content-template',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuidesWebsiteDesignIntakeFormRoute =
   GuidesWebsiteDesignIntakeFormRouteImport.update({
     id: '/guides/website-design-intake-form',
@@ -234,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
@@ -267,6 +275,7 @@ export interface FileRoutesByTo {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
@@ -302,6 +311,7 @@ export interface FileRoutesById {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates_/$slug': typeof TemplatesSlugRoute
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
     | '/join/$token'
     | '/templates/$slug'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
     | '/join/$token'
     | '/templates/$slug'
@@ -405,6 +417,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
     | '/join/$token'
     | '/templates_/$slug'
@@ -435,6 +448,7 @@ export interface RootRouteChildren {
   GuidesClientContentEmailTemplatesRoute: typeof GuidesClientContentEmailTemplatesRoute
   GuidesCollectWebsiteContentRoute: typeof GuidesCollectWebsiteContentRoute
   GuidesSeoWebsiteQuestionnaireRoute: typeof GuidesSeoWebsiteQuestionnaireRoute
+  GuidesWebsiteContentTemplateRoute: typeof GuidesWebsiteContentTemplateRoute
   GuidesWebsiteDesignIntakeFormRoute: typeof GuidesWebsiteDesignIntakeFormRoute
   JoinTokenRoute: typeof JoinTokenRoute
   TemplatesSlugRoute: typeof TemplatesSlugRoute
@@ -626,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesSeoWebsiteQuestionnaireRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/website-content-template': {
+      id: '/guides/website-content-template'
+      path: '/guides/website-content-template'
+      fullPath: '/guides/website-content-template'
+      preLoaderRoute: typeof GuidesWebsiteContentTemplateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/website-design-intake-form': {
       id: '/guides/website-design-intake-form'
       path: '/guides/website-design-intake-form'
@@ -715,6 +736,7 @@ const rootRouteChildren: RootRouteChildren = {
     GuidesClientContentEmailTemplatesRoute,
   GuidesCollectWebsiteContentRoute: GuidesCollectWebsiteContentRoute,
   GuidesSeoWebsiteQuestionnaireRoute: GuidesSeoWebsiteQuestionnaireRoute,
+  GuidesWebsiteContentTemplateRoute: GuidesWebsiteContentTemplateRoute,
   GuidesWebsiteDesignIntakeFormRoute: GuidesWebsiteDesignIntakeFormRoute,
   JoinTokenRoute: JoinTokenRoute,
   TemplatesSlugRoute: TemplatesSlugRoute,

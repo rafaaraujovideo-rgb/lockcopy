@@ -87,6 +87,7 @@ function Guide() {
           the usual pages (home, about, services, contact).
         </p>
         <ul className="list-disc space-y-2 pl-5">
+          <li>For any marketing site: the page-by-page <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
           <li>Before design starts: the <Link to="/templates/$slug" params={{ slug: "web-design-intake-form" }} className="font-medium text-foreground underline underline-offset-4">web design intake form</Link>.</li>
           <li>Once the sitemap is agreed: the <Link to="/templates/$slug" params={{ slug: "website-content-questionnaire" }} className="font-medium text-foreground underline underline-offset-4">website content questionnaire</Link>.</li>
           <li>For CMS collections: the <Link to="/templates/$slug" params={{ slug: "webflow-cms-content-checklist" }} className="font-medium text-foreground underline underline-offset-4">website content checklist for Webflow CMS</Link>.</li>
