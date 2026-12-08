@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const API = "https://api.webflow.com/v2";
+const FILE_REF = "lockcopy-file:";
 
 async function wf(token: string, path: string, init?: RequestInit) {
   const res = await fetch(`${API}${path}`, {
@@ -68,9 +69,25 @@ export const webflowPublish = createServerFn({ method: "POST" })
         ).refine((r) => Object.keys(r).length <= 100, "Too many fields"),
       ).min(1).max(50),
     }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    // Files are signed here, as the signed-in member (storage rules apply now), for 60 seconds,
+    // right before Webflow copies them — a removed member can no longer get a file link.
+    const sign = async (v: { url: string; alt?: string | undefined }) => {
+      if (!v.url.startsWith(FILE_REF)) return v;
+      const path = decodeURIComponent(v.url.slice(FILE_REF.length));
+      if (!path || path.includes("..")) throw new Error("Invalid file.");
+      const { data: s, error } = await context.supabase.storage.from("client-uploads").createSignedUrl(path, 60);
+      if (error || !s?.signedUrl) throw new Error("You no longer have access to one of these files.");
+      return { ...v, url: s.signedUrl };
+    };
     let created = 0;
-    for (const fieldData of data.items) {
+    for (const raw of data.items) {
+      const fieldData: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(raw)) {
+        if (Array.isArray(v)) fieldData[k] = await Promise.all(v.map(sign));
+        else if (v && typeof v === "object") fieldData[k] = await sign(v);
+        else fieldData[k] = v;
+      }
       await wf(data.token, `/collections/${data.collectionId}/items`, {
         method: "POST",
         body: JSON.stringify({ isDraft: true, isArchived: false, fieldData }),

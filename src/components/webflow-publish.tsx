@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { getSupabase } from "@/lib/supabase-browser";
 import { friendlyError } from "@/lib/lockcopy";
 import type { ExportInput } from "@/lib/exports";
 import { buildWebflowItems, type WfField } from "@/lib/webflow";
@@ -36,8 +35,8 @@ export function WebflowPublish({ exp, approved }: { exp: ExportInput; approved: 
     const urls: Record<string, string[]> = {};
     for (const f of exp.files) {
       if (!approved.has(f.field_id)) continue;
-      const { data } = await getSupabase().storage.from("client-uploads").createSignedUrl(f.webp_storage_path ?? f.storage_path, 120);
-      if (data?.signedUrl) (urls[f.field_id] ??= []).push(data.signedUrl);
+      // The server signs each file just before Webflow copies it, so no file link ever reaches the browser.
+      (urls[f.field_id] ??= []).push(`lockcopy-file:${encodeURIComponent(f.webp_storage_path ?? f.storage_path)}`);
     }
     const items = buildWebflowItems(exp, fields, approved, urls).filter((i) => i.matched.length).map((i) => i.fieldData);
     if (!items.length) throw new Error("No approved answers match this collection's fields.");
