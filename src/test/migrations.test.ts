@@ -57,6 +57,7 @@ describe("db/*.sql", () => {
     "0028_template_required.sql",
     "0029_agency_five_seats.sql",
     "0030_white_label_grace.sql",
+    "0031_review_email_no_free_text.sql",
     ]);
   });
 
