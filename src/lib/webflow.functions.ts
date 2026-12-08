@@ -54,7 +54,19 @@ export const webflowPublish = createServerFn({ method: "POST" })
     z.object({
       token,
       collectionId: z.string().regex(/^[a-f0-9]{24}$/i, "Invalid collection"),
-      items: z.array(z.record(z.string(), z.unknown())).min(1).max(50),
+      items: z.array(
+        z.record(
+          z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/, "Invalid field"),
+          z.union([
+            z.string().max(100_000),
+            z.number(),
+            z.boolean(),
+            z.null(),
+            z.object({ url: z.string().url().max(2000), alt: z.string().max(500).optional() }).strict(),
+            z.array(z.object({ url: z.string().url().max(2000), alt: z.string().max(500).optional() }).strict()).max(50),
+          ]),
+        ).refine((r) => Object.keys(r).length <= 100, "Too many fields"),
+      ).min(1).max(50),
     }).parse(d))
   .handler(async ({ data }) => {
     let created = 0;
