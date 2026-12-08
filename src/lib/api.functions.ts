@@ -613,6 +613,17 @@ export const portalRegisterFile = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }) => {
+    // Storage quota counts the stored object's real size, never the size the browser reports.
+    const { createAdminSupabase } = await import("@/integrations/supabase/client.server");
+    const admin = createAdminSupabase();
+    const slash = data.path.lastIndexOf("/");
+    const dir = data.path.slice(0, slash);
+    const base = data.path.slice(slash + 1);
+    if (slash < 1 || !base || data.path.includes("..")) throw new Error("caminho_invalido");
+    const { data: objs } = await admin.storage.from("client-uploads").list(dir, { search: base, limit: 100 });
+    const obj = (objs ?? []).find((o) => o.name === base);
+    const realSize = Number((obj?.metadata as { size?: number } | null)?.size ?? 0);
+    if (!obj || !(realSize > 0)) throw new Error("ficheiro_invalido");
     const supabase = await portalClient();
     const { data: result, error } = await supabase.rpc("portal_register_file", {
       _token: data.token,
@@ -620,7 +631,7 @@ export const portalRegisterFile = createServerFn({ method: "POST" })
       _path: data.path,
       _name: data.name,
       _mime: data.mime,
-      _size: data.size,
+      _size: realSize,
     });
     if (error) throw new Error(error.message);
     return result as { file_id: string; image_status: string };

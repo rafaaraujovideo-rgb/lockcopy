@@ -80,10 +80,14 @@ export const webflowPublish = createServerFn({ method: "POST" })
       if (error || !s?.signedUrl) throw new Error("You no longer have access to one of these files.");
       return { ...v, url: s.signedUrl };
     };
+    // Only fields that exist in the chosen collection are sent.
+    const col = await wf(data.token, `/collections/${data.collectionId}`);
+    const allowed = new Set<string>((col.fields ?? []).map((f: { slug: string }) => f.slug));
     let created = 0;
     for (const raw of data.items) {
       const fieldData: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(raw)) {
+        if (!allowed.has(k)) continue;
         if (Array.isArray(v)) fieldData[k] = await Promise.all(v.map(sign));
         else if (v && typeof v === "object") fieldData[k] = await sign(v);
         else fieldData[k] = v;
