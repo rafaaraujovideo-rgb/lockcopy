@@ -4,8 +4,11 @@ import { Lock, Copy } from "lucide-react";
 import { Card, inputClass } from "@/components/ui-bits";
 import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { SiteShell } from "@/components/site-chrome";
+import { findSeoTemplate, type SeoTemplate } from "@/lib/seo-templates";
 
 export const Route = createFileRoute("/demo")({
+  validateSearch: (search: Record<string, unknown>): { template?: string } =>
+    typeof search["template"] === "string" && search["template"] ? { template: search["template"] } : {},
   staticData: { sitemap: true },
   head: () => ({
     meta: [
@@ -40,7 +43,6 @@ const PAGES: Page[] = [
   ] },
 ];
 
-const ALL = PAGES.flatMap((p) => p.fields);
 
 // Sample client-style answers, each within its field limit (labelled as sample in the UI).
 const SAMPLE: Record<string, string> = {
@@ -52,7 +54,35 @@ const SAMPLE: Record<string, string> = {
   address: "14 Mill Lane, Bristol BS1 4QA, United Kingdom",
 };
 
+type Config = { pages: Page[]; sample: Record<string, string>; title: string; context: string; template?: string };
+
+const DEFAULT_CONFIG: Config = { pages: PAGES, sample: SAMPLE, title: "Halden Architects website", context: "For Halden Architects · sample request" };
+
+/** Turns a public template into demo pages; sample answers come only from the template's labelled examples. */
+function configFromTemplate(t: SeoTemplate): Config {
+  const pages: Page[] = [];
+  const sample: Record<string, string> = {};
+  t.fields.forEach((f, i) => {
+    const id = `t${i}`;
+    let page = pages.find((p) => p.title === f.page);
+    if (!page) { page = { title: f.page, description: `Sample ${t.keyword.toLowerCase()} fields.`, fields: [] }; pages.push(page); }
+    const kind: Field["kind"] = f.type === "Files" ? "image" : f.type === "Long text" ? "long" : "text";
+    page.fields.push({ id, label: f.label, help: f.note, kind, ...(f.limit ? { max: f.limit } : {}) });
+    if (f.example && kind !== "image") sample[id] = f.limit ? f.example.slice(0, f.limit) : f.example;
+  });
+  return { pages, sample, title: t.keyword, context: "Sample request from a free template", template: t.keyword };
+}
+
 function Demo() {
+  const { template } = Route.useSearch();
+  const t = template ? findSeoTemplate(template) : undefined;
+  const cfg = t ? configFromTemplate(t) : DEFAULT_CONFIG;
+  return <DemoPortal key={t?.slug ?? "default"} cfg={cfg} />;
+}
+
+function DemoPortal({ cfg }: { cfg: Config }) {
+  const PAGES = cfg.pages;
+  const ALL = PAGES.flatMap((p) => p.fields);
   const [tab, setTab] = useState(0);
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(ALL.map((f) => [f.id, f.initial ?? ""])));
   const [sent, setSent] = useState(false);
@@ -66,7 +96,7 @@ function Demo() {
     <SiteShell>
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-6 py-2 text-sm">
-          <p className="min-w-0">Demo portal. This is what your client sees. Nothing you type is saved.</p>
+          <p className="min-w-0">{cfg.template ? `Testing the ${cfg.template.toLowerCase()} as your client. Nothing you type is saved.` : "Demo portal. This is what your client sees. Nothing you type is saved."}</p>
           <Link to="/login" search={{ mode: "signup" }} className="shrink-0 font-medium underline underline-offset-2">Start free trial</Link>
         </div>
       </div>
@@ -78,7 +108,7 @@ function Demo() {
               <h1 className="mt-1 text-title">Every answer arrives in one place, ready to approve.</h1>
             </div>
             <Card className="rounded-xl border-0 p-0 [box-shadow:var(--shadow-window)]">
-              <div className="border-b border-border px-5 py-3 text-sm font-medium">Halden Architects website · Home <span className="text-meta">(sample)</span></div>
+              <div className="border-b border-border px-5 py-3 text-sm font-medium">{cfg.title} · {PAGES[0]!.title} <span className="text-meta">(sample)</span></div>
               <ul className="divide-y divide-border">
                 {PAGES[0]!.fields.filter((f) => f.kind !== "image").map((f) => (
                   <li key={f.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 px-5 py-3">
@@ -109,10 +139,10 @@ function Demo() {
         ) : (<>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <p className="text-meta min-w-0">Autosaved as you type in the real portal. Here, answers vanish when you leave.</p>
-            <button onClick={() => setVals((s) => ({ ...s, ...SAMPLE }))} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Fill with sample answers</button>
+            {Object.keys(cfg.sample).length > 0 && <button onClick={() => setVals((s) => ({ ...s, ...cfg.sample }))} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Fill with sample answers</button>}
           </div>
           <div className="surface-sheet overflow-hidden rounded-2xl border border-border">
-            <PortalHeader mark={<PortalMark name="Northfold Studio" />} agency="Northfold Studio" context="For Halden Architects · sample request" title="Halden Architects website" pct={pct} />
+            <PortalHeader mark={<PortalMark name="Northfold Studio" />} agency="Northfold Studio" context={cfg.context} title={cfg.title} pct={pct} />
             <PortalTabs current={tab} onSelect={setTab} items={PAGES.map((s) => ({ key: s.title, title: s.title, total: s.fields.length, done: s.fields.filter(filled).length }))} />
             <section key={sec.title} className="px-5 py-6 md:px-8 md:py-8">
               <h2 className="text-section">{sec.title}</h2>

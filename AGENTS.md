@@ -68,3 +68,4 @@ use the editor.
 - Landing: sheet-grid panels, flat snippets, sage only for approved — avoids AI-default look.
 - Portal, /demo and in-app Client preview share src/components/portal-ui.tsx — preview matches what clients get.
 - Choice (select) options live in allowed_mime — already copied by every SQL copy function.
+- Template pages send visitors to /demo?template=<slug>, which builds the demo from SEO_TEMPLATES (examples only as labelled sample answers) — visitors try the exact template before any sign-up.

@@ -67,7 +67,7 @@ function TemplatePage() {
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <CopyChecklist t={t} />
-          <Link to="/demo" className="text-sm font-medium underline underline-offset-4">See what your client fills in</Link>
+          <Link to="/demo" search={{ template: t.slug }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Try this template as your client</Link>
         </div>
 
         <div className="mt-10 space-y-6">
@@ -127,9 +127,14 @@ function TemplatePage() {
             In Lockcopy the client fills it without an account, cannot go over the character limits, and photos arrive as WebP.
             You approve field by field and send it to Webflow CMS. 14-day trial.
           </p>
-          <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold">
-            Use this template
-          </Link>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/demo" search={{ template: t.slug }} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">
+              Try it in the live demo
+            </Link>
+            <Link to="/login" search={{ mode: "signup" }} className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">
+              Start free trial
+            </Link>
+          </div>
         </div>
 
         <section className="mt-12 text-sm leading-relaxed text-muted-foreground">
