@@ -37,6 +37,7 @@ import { Route as GuidesCollectWebsiteContentRouteImport } from './routes/guides
 import { Route as GuidesSeoWebsiteQuestionnaireRouteImport } from './routes/guides/seo-website-questionnaire'
 import { Route as GuidesWebsiteContentTemplateRouteImport } from './routes/guides/website-content-template'
 import { Route as GuidesWebsiteDesignIntakeFormRouteImport } from './routes/guides/website-design-intake-form'
+import { Route as GuidesWebsiteLaunchChecklistRouteImport } from './routes/guides/website-launch-checklist'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as TemplatesSlugRouteImport } from './routes/templates_.$slug'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
@@ -188,6 +189,12 @@ const GuidesWebsiteDesignIntakeFormRoute =
     path: '/guides/website-design-intake-form',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesWebsiteLaunchChecklistRoute =
+  GuidesWebsiteLaunchChecklistRouteImport.update({
+    id: '/guides/website-launch-checklist',
+    path: '/guides/website-launch-checklist',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const JoinTokenRoute = JoinTokenRouteImport.update({
   id: '/join/$token',
   path: '/join/$token',
@@ -243,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
+  '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/app/': typeof AppIndexRoute
@@ -277,6 +285,7 @@ export interface FileRoutesByTo {
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
+  '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/app': typeof AppIndexRoute
@@ -313,6 +322,7 @@ export interface FileRoutesById {
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
+  '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates_/$slug': typeof TemplatesSlugRoute
   '/app/': typeof AppIndexRoute
@@ -350,6 +360,7 @@ export interface FileRouteTypes {
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
+    | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates/$slug'
     | '/app/'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
+    | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates/$slug'
     | '/app'
@@ -419,6 +431,7 @@ export interface FileRouteTypes {
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
     | '/guides/website-design-intake-form'
+    | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates_/$slug'
     | '/app/'
@@ -450,6 +463,7 @@ export interface RootRouteChildren {
   GuidesSeoWebsiteQuestionnaireRoute: typeof GuidesSeoWebsiteQuestionnaireRoute
   GuidesWebsiteContentTemplateRoute: typeof GuidesWebsiteContentTemplateRoute
   GuidesWebsiteDesignIntakeFormRoute: typeof GuidesWebsiteDesignIntakeFormRoute
+  GuidesWebsiteLaunchChecklistRoute: typeof GuidesWebsiteLaunchChecklistRoute
   JoinTokenRoute: typeof JoinTokenRoute
   TemplatesSlugRoute: typeof TemplatesSlugRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
@@ -654,6 +668,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesWebsiteDesignIntakeFormRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/website-launch-checklist': {
+      id: '/guides/website-launch-checklist'
+      path: '/guides/website-launch-checklist'
+      fullPath: '/guides/website-launch-checklist'
+      preLoaderRoute: typeof GuidesWebsiteLaunchChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join/$token': {
       id: '/join/$token'
       path: '/join/$token'
@@ -738,6 +759,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesSeoWebsiteQuestionnaireRoute: GuidesSeoWebsiteQuestionnaireRoute,
   GuidesWebsiteContentTemplateRoute: GuidesWebsiteContentTemplateRoute,
   GuidesWebsiteDesignIntakeFormRoute: GuidesWebsiteDesignIntakeFormRoute,
+  GuidesWebsiteLaunchChecklistRoute: GuidesWebsiteLaunchChecklistRoute,
   JoinTokenRoute: JoinTokenRoute,
   TemplatesSlugRoute: TemplatesSlugRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,

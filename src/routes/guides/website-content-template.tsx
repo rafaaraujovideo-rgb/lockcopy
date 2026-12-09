@@ -34,7 +34,8 @@ export const Route = createFileRoute("/guides/website-content-template")({
         url: URL,
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
-        datePublished: "2026-12-07",
+        datePublished: "2026-12-07T22:50:28Z",
+        dateModified: "2026-12-07T22:50:28Z",
         image: IMG,
       }),
     }],
@@ -136,6 +137,7 @@ function Guide() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Setting limits from your own layout: the <Link to="/guides/website-design-intake-form" className="font-medium text-foreground underline underline-offset-4">website design intake form guide</Link>.</li>
           <li>Running the whole process: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
+          <li>Before go-live: the <Link to="/guides/website-launch-checklist" className="font-medium text-foreground underline underline-offset-4">website launch checklist</Link>.</li>
           <li>Industry versions: the <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">content checklist templates</Link>.</li>
         </ul>
       </section>
