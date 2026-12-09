@@ -1,5 +1,6 @@
-1 finding failing.
+2 findings are failing.
 
 | Finding | Level | State |
 |---|---|---|
-| Some public pages need a clear page heading | mid | failing |
+| Article markup has an invalid publication date | mid | failing |
+| Improve the website content template page | low | failing |
