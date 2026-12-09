@@ -64,8 +64,7 @@ use the editor.
 - Landing order: left-aligned hero over a coded portal window (stays inside the page grid so nothing is cut, inline over-limit/locked states, no floating cards), the layout-pain comparison, one 3-step value funnel on ink (setup, client writes, approve+ship; no separate features block repeating it), pricing, FAQ, CTA — user rejected simulators and alternating rows.
 - No interactive simulators or gadget widgets on the landing (no LayoutBench, HeroStage, ROI calculator, fake emails) — the user found them AI-generic; HeroStage stays only on comparison pages.
 - Segmented controls use the `segmented` recessed track and raised sheets use `surface-sheet`/shadow-window (src/styles.css); btn-primary hover derives from --primary so agency brand colours survive in the portal.
-- The public /demo portal is fully client-side (local state, nothing saved, no database calls) — visitors can try the client experience without touching any real request.
+- /demo is fully client-side (nothing saved); ?template=<slug> builds it from SEO_TEMPLATES — visitors try the exact template before sign-up.
 - Landing: sheet-grid panels, flat snippets, sage only for approved — avoids AI-default look.
 - Portal, /demo and in-app Client preview share src/components/portal-ui.tsx — preview matches what clients get.
 - Choice (select) options live in allowed_mime — already copied by every SQL copy function.
-- Template pages send visitors to /demo?template=<slug>, which builds the demo from SEO_TEMPLATES (examples only as labelled sample answers) — visitors try the exact template before any sign-up.
