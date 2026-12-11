@@ -60,7 +60,7 @@ function Landing() {
           <div className="max-w-3xl">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
             <h1 className="text-display mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Stop waiting weeks for copy that doesn't fit. Your client fills every page through one private link, within your layout's limits. You approve and export.</p>
+            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">No logins, no back-and-forth emails. Your client fills every page through one private link, within your layout's limits, with automatic deadline reminders. You approve each field as final and export to Webflow or Framer.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
@@ -82,7 +82,7 @@ function Landing() {
           <Reveal className="grid items-center gap-12 md:grid-cols-2">
             <div className="min-w-0">
               <p className="text-title max-w-[24ch]">Your layout holds 40 characters. <span className="text-ink-soft">Your client sends 46.</span></p>
-              <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste.</p>
+              <p className="text-body mt-6 max-w-xl text-ink-soft">Then the project stalls: rewrites, chasing emails, a launch date that slips and a final invoice you can't send. Lockcopy shows the limit while they type, so copy arrives ready to paste. Approved copy locks, so no surprise rewrites after you've built the page.</p>
             </div>
             <FitCompare />
           </Reveal>
@@ -97,7 +97,7 @@ function Landing() {
             <Step n={1} k="You set it up" t="Start from a template, limits included" d="Pick a business site, landing page, store or rebrand. Every field already has a limit: adjust it to your design, add your own questions and copy the link.">
               <TemplateSnip />
             </Step>
-            <Step n={2} k="Your client writes" t="One link, no login, written to fit" d="They fill each page from any phone, saving as they type. Fields stop at your limit and photos arrive as WebP. Reminders go out before and after the deadline, so you never chase.">
+            <Step n={2} k="Your client writes" t="One link, no login. Reminders do the chasing" d="They fill each page from any phone, saving as they type. Fields stop at your limit and photos arrive as WebP. Reminders go out before and after the deadline, so you never chase.">
               <LimitSnip />
             </Step>
             <Step n={3} k="You approve and ship" t="Approve field by field, then paste or export" d="Approve with one click or ask for a change with a note. Approved fields lock. Copy a page's text straight into Webflow or Framer, or download the CSV, JSON or ZIP." wide>
