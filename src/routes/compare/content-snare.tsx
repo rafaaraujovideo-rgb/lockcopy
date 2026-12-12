@@ -4,6 +4,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { money, useCurrency, type Currency } from "@/lib/currency";
 
 import { Card } from "@/components/ui-bits";
+import { HeroStage } from "@/components/hero-stage";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { PLANS } from "@/lib/store";
 
 export const Route = createFileRoute("/compare/content-snare")({
@@ -21,14 +24,21 @@ export const Route = createFileRoute("/compare/content-snare")({
       { name: "twitter:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com/compare/content-snare" }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({
+      "@context": "https://schema.org", "@type": "Article",
+      headline: "Content Snare alternative for Webflow & Framer agencies",
+      description: "Content Snare alternative for Webflow and Framer designers: enforced character limits, WebP images, direct Webflow CMS publishing, from $19/month.",
+      mainEntityOfPage: "https://lockcopy.com/compare/content-snare",
+      author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
+    }) }],
   }),
   component: Comparar,
 });
 
 const rows = (c: Currency): [string, string, string][] => [
   ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Basic $35/month billed yearly or $42 monthly, for 20 active requests and 2 users"],
-  ["Character limits", "Enforced: the client cannot type past the limit", "Not confirmed in our review"],
-  ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not confirmed in our review"],
+  ["Character limits", "Enforced per layout field: the client cannot type past the limit", "Not documented in its public help center"],
+  ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not documented in its public help center"],
   ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with unlimited reminders"],
   ["Send to Webflow", "Creates CMS drafts directly via the Webflow API, or CSV", "Generic exports; Webflow via integration"],
   ["Export to Framer", "JSON ready to paste into Framer", "Not a focus of the product"],
@@ -48,6 +58,11 @@ function Comparar() {
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
         agencies and freelancers who build sites in Webflow or Framer and want content to arrive already in import format.
       </p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Button asChild><Link to="/login" search={{ mode: "signup" }}>Start your free trial <ArrowRight /></Link></Button>
+        <Button asChild variant="outline"><Link to="/demo">Try the client demo</Link></Button>
+      </div>
+      <div className="mt-10"><HeroStage /></div>
 
       <Card className="mt-10 overflow-hidden p-0">
         <HScroll hint="Swipe the table to compare →" left={false}>
@@ -95,9 +110,10 @@ function Comparar() {
       <div className="mt-16 border-t border-foreground pt-8">
         <h2 className="text-title">Try it with no commitment</h2>
         <p className="mt-2 text-sm text-muted-foreground">14-day trial. Nothing is charged during the trial.</p>
-        <Link to="/login" search={{ mode: "signup" }} className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold">
-          Start the trial
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Button asChild><Link to="/login" search={{ mode: "signup" }}>Start the trial <ArrowRight /></Link></Button>
+          <Button asChild variant="outline"><Link to="/demo">Try the client demo</Link></Button>
+        </div>
       </div>
     </div>
     </SiteShell>
