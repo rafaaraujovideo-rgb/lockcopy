@@ -131,8 +131,8 @@ function Landing() {
                   {k === "agency" ? <span className="text-meta rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
                                 <p className="text-meta mt-1">{k === "agency" ? "For studios with a team" : "One person, a few clients at a time"}</p>
-                <p key={billing} className="price-swap mt-6"><span className="text-title tabular-nums">{money(billing === "month" ? p.month : p.year, currency)}</span><span className="text-muted-foreground"> /{billing === "month" ? "month" : "year"}</span></p>
-                {billing === "year" && <p className="price-swap text-meta mt-1">Billed yearly · you save {money(p.month * 12 - p.year, currency)}</p>}
+                <p key={billing} className="price-swap mt-6"><span className="text-title tabular-nums">{billing === "year" ? `${currency === "EUR" ? "€" : "$"}${(p.year / 12).toFixed(2)}` : money(p.month, currency)}</span><span className="text-muted-foreground"> /month</span></p>
+                {billing === "year" && <><p className="price-swap text-meta mt-1">{money(p.year, currency)} billed yearly</p><p className="text-meta mt-1 font-medium text-seal">Save {money(p.month * 12 - p.year, currency)} a year · 2 months free</p></>}
                 <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
