@@ -112,7 +112,8 @@ function Landing() {
 
       <section id="pricing" className="scroll-mt-16 mx-auto max-w-6xl px-6 section-y">
         <div className="max-w-2xl">
-          <h2 className="text-title">Two plans. <span className="text-muted-foreground">Same features, different capacity.</span></h2>
+          <h2 className="text-title">Client copy, ready for your next website.</h2>
+          <p className="text-body mt-3 text-ink-soft">Set character limits, approve each answer, and export the copy. Choose a plan for yourself or your team.</p>
           <div className="segmented relative mt-6 inline-grid grid-cols-2 rounded-md p-1 text-sm">
             <span aria-hidden className="pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded bg-card shadow-card" style={{ transform: billing === "year" ? "translateX(100%)" : "none" }} />
             {(["month", "year"] as const).map((b) => (
@@ -130,7 +131,7 @@ function Landing() {
                   <h3 className="text-section">{p.name}</h3>
                   {k === "agency" ? <span className="text-meta rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
-                                <p className="text-meta mt-1">{k === "agency" ? "For studios with a team" : "One person, a few clients at a time"}</p>
+                <p className="text-meta mt-1">{k === "agency" ? "Assign requests and review client copy together." : "Collect and approve client copy without juggling documents."}</p>
                 <p key={billing} className="price-swap mt-6"><span className="text-title tabular-nums">{billing === "year" ? `${currency === "EUR" ? "€" : "$"}${(p.year / 12).toFixed(2)}` : money(p.month, currency)}</span><span className="text-muted-foreground"> /month</span></p>
                 {billing === "year" && <><p className="price-swap text-meta mt-1">{money(p.year, currency)} billed yearly</p><p className="text-meta mt-1 font-medium text-seal">Save {money(p.month * 12 - p.year, currency)} a year · 2 months free</p></>}
                 <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
@@ -138,8 +139,9 @@ function Landing() {
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
                   ))}
                 </dl>
-                <p className="text-meta mt-4">{k === "agency" ? "Keep your agency front and centre: use your logo and colour, and hide the “Powered by Lockcopy” link on a paid Agency plan." : "Your logo and colour, with a small “Powered by Lockcopy” link."}</p>
-                <Link to="/login" search={{ mode: "signup" }} className={"mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link>
+                {k === "agency" && <p className="text-meta mt-4 font-medium">One subscription for your team, not a price per user.</p>}
+                <p className="text-meta mt-4">{k === "agency" ? "Hide the “Powered by Lockcopy” link on a paid Agency plan." : "Your logo and colour, with a small “Powered by Lockcopy” link."}</p>
+                <div className="mt-auto pt-8"><Link to="/login" search={{ mode: "signup" }} className={"block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link></div>
               </div>
             );
           })}

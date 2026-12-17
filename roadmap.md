@@ -75,3 +75,7 @@
 - [x] Bloquear envio da demo e portal com respostas acima do limite em qualquer página.
 - [x] Preservar gravações entre páginas e aguardar gravações válidas antes de enviar.
 - [x] Testes de regressão e simulação da demo no navegador; portal com chamadas simuladas nos testes.
+
+## Proposta dos planos (2026-12-17)
+- [x] Distinguir Solo para trabalho individual e Agency para atribuição e revisão em equipa, sem alterar preços.
+- [x] Verificar apresentação, preços mensal/anual e botões de registo em computador e telemóvel.
