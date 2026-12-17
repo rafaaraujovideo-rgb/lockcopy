@@ -70,3 +70,8 @@
 - [x] Testes isolados das permissões, convites, atribuições e interface; revisão independente e proteção sem sessão no navegador.
 - [ ] Verificação com sessão real da área Team e pedidos — depende do proprietário, pois o ambiente não pode emitir sessões deste Supabase externo.
 - [ ] Aplicar atualizações SQL no Supabase externo — execução manual pelo proprietário.
+
+## Envio do portal (2026-12-17)
+- [x] Bloquear envio da demo e portal com respostas acima do limite em qualquer página.
+- [x] Preservar gravações entre páginas e aguardar gravações válidas antes de enviar.
+- [x] Testes de regressão e simulação da demo no navegador; portal com chamadas simuladas nos testes.

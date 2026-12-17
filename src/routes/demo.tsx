@@ -5,6 +5,7 @@ import { Card, inputClass } from "@/components/ui-bits";
 import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 import { SiteShell } from "@/components/site-chrome";
 import { findSeoTemplate, type SeoTemplate } from "@/lib/seo-templates";
+import { exceedsLimit } from "@/lib/portal-saves";
 
 export const Route = createFileRoute("/demo")({
   validateSearch: (search: Record<string, unknown>): { template?: string } =>
@@ -86,7 +87,8 @@ function DemoPortal({ cfg }: { cfg: Config }) {
   const [tab, setTab] = useState(0);
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(ALL.map((f) => [f.id, f.initial ?? ""])));
   const [sent, setSent] = useState(false);
-  const filled = (f: Field) => { const v = vals[f.id] ?? ""; return v.trim() !== "" && (!f.max || v.length <= f.max); };
+  const filled = (f: Field) => { const v = vals[f.id] ?? ""; return v.trim() !== "" && !exceedsLimit(v, f.max); };
+  const overLimit = ALL.some((f) => exceedsLimit(vals[f.id] ?? "", f.max));
   const done = ALL.filter(filled).length;
   const pct = Math.round((done / ALL.length) * 100);
   const sec = PAGES[tab]!;
@@ -153,8 +155,9 @@ function DemoPortal({ cfg }: { cfg: Config }) {
               <button disabled={tab === 0} onClick={() => go(tab - 1)} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
               {tab < PAGES.length - 1
                 ? <button onClick={() => go(tab + 1)} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
-                : <button disabled={done === 0} onClick={() => { setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
+                : <button disabled={done === 0 || overLimit} onClick={() => { if (overLimit || done === 0) return; setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
             </div>
+            {overLimit && <p role="alert" className="px-5 py-3 text-sm text-destructive md:px-8">Shorten answers above their character limit before sending, including those on other pages.</p>}
             <PoweredBy />
           </div>
         </>)}
@@ -165,18 +168,19 @@ function DemoPortal({ cfg }: { cfg: Config }) {
 
 function DemoField({ f, value, onChange }: { f: Field; value: string; onChange: (v: string) => void }) {
   const id = `demo-${f.id}`;
-  const over = !!f.max && value.length > f.max;
+  const count = Array.from(value).length;
+  const over = exceedsLimit(value, f.max);
   if (f.kind === "image") return <DemoImage f={f} value={value} onChange={onChange} />;
   const props = { id, value, onChange: (e: { target: { value: string } }) => onChange(e.target.value), "aria-invalid": over || undefined, className: inputClass + (over ? " border-destructive" : "") };
   return (
     <div className="mt-6">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium">{f.label}</label>
-        {f.max && <span className={"text-meta tabular-nums " + (over ? "text-destructive" : "")}>{value.length}/{f.max}</span>}
+        {f.max && <span className={"text-meta tabular-nums " + (over ? "text-destructive" : "")}>{count}/{f.max}</span>}
       </div>
       {f.help && <p className="mt-0.5 text-xs text-muted-foreground">{f.help}</p>}
       <div className="mt-2">{f.kind === "long" ? <textarea rows={4} {...props} /> : <input type="text" {...props} />}</div>
-      {over && <p className="mt-1 text-xs text-destructive">{value.length - f.max!} characters over. Shorten it so it fits the design.</p>}
+      {over && <p className="mt-1 text-xs text-destructive">{count - f.max!} characters over. Shorten it so it fits the design.</p>}
     </div>
   );
 }

@@ -3,13 +3,14 @@ import { LimitCounter } from "@/components/spec";
 import type React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AlertCircle, Check, File as FileIcon, Lock, UploadCloud } from "lucide-react";
 import { ChoiceList, PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "@/components/portal-ui";
 
 import { getPortalSupabase } from "@/integrations/supabase/portal-client";
 import { portalAddRepeat, portalAttachWebp, portalLoad, portalRemoveRepeat, portalSectionsMeta, portalRegisterFile, portalRemoveFile, portalSave, portalSendToAgency, portalSetNote, portalNotes, type PortalField, type PortalSubmission } from "@/lib/api.functions";
 import { answerLabel, fmtDate, fmtMb, friendlyError, isFileField, uploadLabel, uploadProblem, uploadsFor, type SubmissionStatus } from "@/lib/lockcopy";
+import { exceedsLimit, PortalSaves } from "@/lib/portal-saves";
 import { Badge, inputClass } from "@/components/ui-bits";
 
 export const Route = createFileRoute("/c/$token")({
@@ -78,13 +79,40 @@ function Portal() {
     refetchOnWindowFocus: false,
   });
   const qc = useQueryClient();
+  const saves = useMemo(() => new PortalSaves(async (fieldId, text) => {
+    await portalSave({ data: { token, fieldId, text } });
+    try {
+      const key = `lc-draft:${token}:${fieldId}`;
+      if (localStorage.getItem(key) === text) localStorage.removeItem(key);
+    } catch { /* storage blocked */ }
+    await qc.invalidateQueries({ queryKey: ["portal", token] });
+  }), [token, qc]);
+  useSyncExternalStore(saves.subscribe, saves.snapshot, saves.snapshot);
+  useEffect(() => () => saves.dispose(), [saves]);
+  useEffect(() => {
+    if (!q.data) return;
+    const fields = q.data.sections.flatMap((s) => s.fields ?? []);
+    saves.retain(new Set(fields.map((f) => f.id)));
+    for (const field of fields) {
+      if (isFileField(field.field_type)) continue;
+      const sub = q.data.submissions?.find((s) => s.field_id === field.id);
+      const fresh = saves.init(field.id, sub?.value_text ?? "", field.char_limit ?? null);
+      if (fresh && sub?.status !== "approved") {
+        try {
+          const text = localStorage.getItem(`lc-draft:${token}:${field.id}`);
+          if (text !== null && text !== sub?.value_text) saves.edit(field.id, text);
+        } catch { /* storage blocked */ }
+      }
+    }
+  }, [q.data, saves, token]);
   const [repBusy, setRepBusy] = useState(false);
   const [repError, setRepError] = useState("");
   const [sent, setSent] = useState<"idle" | "sending" | "sent">("idle");
   const [sendError, setSendError] = useState("");
   const sendNow = async () => {
+    if (sent !== "idle" || saves.blocked) return;
     setSent("sending"); setSendError("");
-    try { await portalSendToAgency({ data: { token } }); setSent("sent"); window.scrollTo(0, 0); }
+    try { await saves.flush(); await portalSendToAgency({ data: { token } }); setSent("sent"); window.scrollTo(0, 0); }
     catch (e) { setSendError(friendlyError(e)); setSent("idle"); }
   };
 
@@ -167,7 +195,7 @@ function Portal() {
             <section key={sec.id} className="px-5 py-6 md:px-8 md:py-8">
               <h2 className="text-section">{sec.title}</h2>
               {sec.description && <p className="mt-1 text-body text-muted-foreground">{sec.description}</p>}
-              <div className="mt-2">{(sec.fields ?? []).map((f) => <FieldInput key={f.id} token={token} field={f} sub={subs.get(f.id)} />)}</div>
+              <div className="mt-2">{(sec.fields ?? []).map((f) => <FieldInput key={f.id} token={token} field={f} sub={subs.get(f.id)} saves={saves} sending={sent === "sending"} />)}</div>
               {baseId && (
                 <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
                   <button disabled={repBusy} onClick={() => repeatAction(() => portalAddRepeat({ data: { token, sectionId: baseId } }), (ids) => { const fresh = qc.getQueryData<typeof p>(["portal", token]); const i = (fresh?.sections ?? []).findIndex((x) => x.id === ids[0]); if (i >= 0) { setTab(i); window.scrollTo(0, 0); } })} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{repBusy ? "Working…" : `+ Add another ${baseTitle}`}</button>
@@ -186,7 +214,7 @@ function Portal() {
             {cur < p.sections.length - 1
               ? <button aria-label={`Next page: ${p.sections[cur + 1]?.title ?? ""}`} onClick={() => { setTab(cur + 1); window.scrollTo(0, 0); }} className="btn-primary col-start-3 rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
               : <button
-                  disabled={sent !== "idle" || done === 0}
+                  disabled={sent !== "idle" || (done === 0 && !saves.pending) || saves.blocked || repBusy}
                   onClick={sendNow}
                   className="btn-primary col-start-3 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
                 >{sent === "sending" ? "Sending…" : sent === "sent" ? "Sent" : "Send to agency"}</button>}
@@ -194,21 +222,26 @@ function Portal() {
           {cur < p.sections.length - 1 && done > 0 && sent !== "sent" && (
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border px-5 py-3 md:px-8">
               <p className="text-meta min-w-0">Done for now? Send what you have. You can keep adding later.</p>
-              <button type="button" disabled={sent !== "idle"} onClick={sendNow} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{sent === "sending" ? "Sending…" : "Send to agency"}</button>
+              <button type="button" disabled={sent !== "idle" || saves.blocked || repBusy} onClick={sendNow} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{sent === "sending" ? "Sending…" : "Send to agency"}</button>
             </div>
           )}
           {p.request.show_branding !== false && <PoweredBy />}
         </div>
         <p className="text-meta mt-3 text-center sm:hidden"><span className="tabular-nums">Page {cur + 1} of {p.sections.length}</span> · {done === 0 ? "Fill in at least one answer to send." : "Autosaved as you type. Come back anytime with this link."}{todo && todo.i !== cur && <> · <button type="button" onClick={goTodo} className="font-medium text-foreground underline underline-offset-2">Go to next</button></>}</p>
+        {saves.blocked && <p role="alert" className="mt-4 text-sm text-destructive">Fix answers above their limit or not saved before sending, including those on other pages.</p>}
         {sendError && <p className="mt-4 rounded-md bg-destructive/10 p-2 text-sm text-destructive">{sendError}</p>}
       </main>
     </div>
   );
 }
 
-function FieldInput({ token, field, sub }: { token: string; field: PortalField; sub: PortalSubmission | undefined }) {
+function FieldInput({ token, field, sub, saves, sending }: { token: string; field: PortalField; sub: PortalSubmission | undefined; saves: PortalSaves; sending: boolean }) {
   const qc = useQueryClient();
-  const [text, setText] = useState(sub?.value_text ?? "");
+  saves.init(field.id, sub?.value_text ?? "", field.char_limit ?? null);
+  const draft = saves.get(field.id)!;
+  const text = draft.text;
+  const saved = draft.state;
+  const setText = (value: string) => saves.edit(field.id, value);
   const notesQ = useQuery({ queryKey: ["portal-notes", token], queryFn: () => portalNotes({ data: { token } }), staleTime: Infinity, refetchOnWindowFocus: false });
   const savedNote = notesQ.data?.[field.id] ?? "";
   const [note, setNote] = useState<string | null>(null);
@@ -227,13 +260,11 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
     }
   };
   const [status, setStatus] = useState<SubmissionStatus>((sub?.status as SubmissionStatus) ?? "pending");
-  const [saved, setSaved] = useState<"" | "saving" | "saved" | "error">("");
   const [uploads, setUploads] = useState<string[]>([]);
   // Thumbnails for images picked in this visit (stored files stay private).
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<string[]>([]);
-  const lastSaved = useRef(sub?.value_text ?? "");
-  const locked = status === "approved";
+  const locked = status === "approved" || sending;
 
   useEffect(() => {
     if (sub?.status) setStatus(sub.status as SubmissionStatus);
@@ -243,33 +274,12 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
   const draftKey = `lc-draft:${token}:${field.id}`;
   useEffect(() => {
     if (locked) return;
-    try { const d = localStorage.getItem(draftKey); if (d !== null && d !== lastSaved.current) setText(d); } catch { /* storage blocked */ }
-  }, [draftKey, locked]);
+    try { const d = localStorage.getItem(draftKey); if (d !== null && d !== saves.get(field.id)?.savedText) saves.edit(field.id, d); } catch { /* storage blocked */ }
+  }, [draftKey, locked, saves, field.id]);
   useEffect(() => {
     if (locked) return;
-    try { if (text === lastSaved.current) localStorage.removeItem(draftKey); else localStorage.setItem(draftKey, text); } catch { /* storage blocked */ }
-  }, [text, draftKey, locked]);
-
-  useEffect(() => {
-    if (text === lastSaved.current || locked) return;
-    // Over the limit: keep what the client typed, but never save a cut-off version.
-    if (field.char_limit && text.length > field.char_limit) { setSaved(""); return; }
-    setSaved("saving");
-    const t = setTimeout(async () => {
-      try {
-        const r = await portalSave({ data: { token, fieldId: field.id, text } });
-        lastSaved.current = text;
-        try { localStorage.removeItem(draftKey); } catch { /* storage blocked */ }
-        setStatus(r.status as SubmissionStatus);
-        setSaved("saved");
-        void qc.invalidateQueries({ queryKey: ["portal", token] });
-      } catch (e) {
-        setSaved("error");
-        setErrors([friendlyError(e)]);
-      }
-    }, 800);
-    return () => clearTimeout(t);
-  }, [text, token, field.id, field.char_limit, locked, qc, draftKey]);
+    try { if (text === draft.savedText) localStorage.removeItem(draftKey); else localStorage.setItem(draftKey, text); } catch { /* storage blocked */ }
+  }, [text, draftKey, locked, draft.savedText]);
 
   const onFiles = async (list: FileList | null) => {
     if (!list) return;
@@ -343,10 +353,10 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
       </div>
       {field.help_text && <p className="mt-0.5 text-meta">{field.help_text}</p>}
       {status === "rejected" && sub?.rejection_note && <p className="mt-2 rounded-md bg-destructive/10 p-2 text-sm text-destructive">The agency asks: {sub.rejection_note}</p>}
-      {locked && <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-seal"><Lock className="size-3" aria-hidden />Approved by the agency. You don't need to change anything here.</p>}
-      {field.field_type === "textarea" && <textarea id={field.id} aria-label={field.label} disabled={locked} rows={4} maxLength={20000} aria-invalid={!!field.char_limit && text.length > field.char_limit} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
+      {status === "approved" && <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-seal"><Lock className="size-3" aria-hidden />Approved by the agency. You don't need to change anything here.</p>}
+      {field.field_type === "textarea" && <textarea id={field.id} aria-label={field.label} disabled={locked} rows={4} maxLength={20000} aria-invalid={exceedsLimit(text, field.char_limit)} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
       {field.field_type === "select" && (field.allowed_mime?.length ?? 0) > 1 && <ChoiceList name={field.id} options={field.allowed_mime!} value={text} disabled={locked} onChange={setText} />}
-      {(field.field_type === "text" || (field.field_type === "select" && (field.allowed_mime?.length ?? 0) < 2)) && <input id={field.id} aria-label={field.label} disabled={locked} maxLength={20000} aria-invalid={!!field.char_limit && text.length > field.char_limit} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
+      {(field.field_type === "text" || (field.field_type === "select" && (field.allowed_mime?.length ?? 0) < 2)) && <input id={field.id} aria-label={field.label} disabled={locked} maxLength={20000} aria-invalid={exceedsLimit(text, field.char_limit)} className={inputClass + " mt-2"} value={text} onChange={(e) => setText(e.target.value)} />}
       {isFileField(field.field_type) && (
         <div className="mt-2 space-y-2">
           {!locked && (
@@ -361,7 +371,7 @@ function FieldInput({ token, field, sub }: { token: string; field: PortalField; 
           <ul className="divide-y divide-border rounded-md border border-border text-sm empty:hidden">{files.map((x) => <li key={x.id} className="flex items-center gap-2 px-3 py-2.5">{thumbs[x.file_name] ? <img src={thumbs[x.file_name]} alt="" className="size-10 shrink-0 rounded border border-border object-cover" /> : <FileIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}<span className="min-w-0 flex-1 truncate">{x.file_name} <span className="text-meta tabular-nums">{fmtMb(x.size_bytes)}</span></span>{!locked && <button type="button" onClick={() => removeFile(x.id)} className="text-xs text-muted-foreground hover:text-destructive">Remove</button>}</li>)}</ul>
         </div>
       )}
-      {(field.field_type === "text" || field.field_type === "textarea") && field.char_limit && !locked && <div className="mt-1.5 flex items-center justify-end gap-2">{text.length > field.char_limit ? <span role="alert" className="text-xs font-medium text-destructive">{text.length - field.char_limit} over the limit. Shorten it to save.</span> : text.length === field.char_limit && <span className="text-meta">Limit reached, so it fits the design.</span>}<LimitCounter count={text.length} limit={field.char_limit} /></div>}
+      {(field.field_type === "text" || field.field_type === "textarea") && field.char_limit && !locked && <div className="mt-1.5 flex items-center justify-end gap-2">{exceedsLimit(text, field.char_limit) ? <span role="alert" className="text-xs font-medium text-destructive">{Array.from(text).length - field.char_limit} over the limit. Shorten it to save.</span> : Array.from(text).length === field.char_limit && <span className="text-meta">Limit reached, so it fits the design.</span>}<LimitCounter count={Array.from(text).length} limit={field.char_limit} /></div>}
       {!locked && (note === null && !savedNote ? (
         <button type="button" onClick={() => setNote("")} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Ask the agency a question about this</button>
       ) : (
