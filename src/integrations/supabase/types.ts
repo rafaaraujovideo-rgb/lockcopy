@@ -225,7 +225,9 @@ export type Database = {
           expires_at: string
           id: string
           invited_by: string | null
+          last_sent_at: string | null
           org_id: string
+          role: Database["public"]["Enums"]["org_role"]
           token: string
         }
         ComputedFields: never
@@ -236,7 +238,9 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          last_sent_at?: string | null
           org_id: string
+          role?: Database["public"]["Enums"]["org_role"]
           token?: string
         }
         Update: {
@@ -246,7 +250,9 @@ export type Database = {
           expires_at?: string
           id?: string
           invited_by?: string | null
+          last_sent_at?: string | null
           org_id?: string
+          role?: Database["public"]["Enums"]["org_role"]
           token?: string
         }
         Relationships: [
@@ -438,6 +444,7 @@ export type Database = {
       }
       requests: {
         Row: {
+          assigned_to: string | null
           client_email: string
           client_name: string
           client_phone: string | null
@@ -455,6 +462,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assigned_to?: string | null
           client_email: string
           client_name: string
           client_phone?: string | null
@@ -471,6 +479,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          assigned_to?: string | null
           client_email?: string
           client_name?: string
           client_phone?: string | null
@@ -487,6 +496,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "requests_assignee_member_fk"
+            columns: ["org_id", "assigned_to"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
           {
             foreignKeyName: "requests_org_id_fkey"
             columns: ["org_id"]
@@ -856,6 +872,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      assign_request: {
+        Args: { _request: string; _user?: string }
+        Returns: undefined
+      }
+      can_manage_team: { Args: { _org: string }; Returns: boolean }
       claim_notifications: {
         Args: { _batch?: number }
         Returns: {
@@ -1090,9 +1111,25 @@ export type Database = {
         Args: { _field: string; _token: string }
         Returns: string
       }
+      prepare_team_invite: {
+        Args: {
+          _email?: string
+          _invite?: string
+          _org: string
+          _role?: string
+        }
+        Returns: Json
+      }
       queue_auto_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      request_assignments: {
+        Args: { _org: string; _request?: string }
+        Returns: {
+          assigned_to: string
+          request_id: string
+        }[]
       }
       request_in_org: { Args: { _request: string }; Returns: boolean }
       review_field: {
@@ -1112,10 +1149,16 @@ export type Database = {
         Args: { _request: string; _revoke: boolean }
         Returns: Json
       }
+      set_team_role: {
+        Args: { _org: string; _role: string; _user: string }
+        Returns: undefined
+      }
       start_trial: {
         Args: { _org: string; _plan: Database["public"]["Enums"]["app_plan"] }
         Returns: undefined
       }
+      team_collaboration_version: { Args: { _org: string }; Returns: number }
+      team_seats_in_use: { Args: { _org: string }; Returns: number }
       token_from_path: { Args: { _path: string }; Returns: string }
     }
     Enums: {
@@ -1132,7 +1175,7 @@ export type Database = {
         | "sent"
         | "failed"
         | "cancelled"
-      org_role: "owner" | "member"
+      org_role: "owner" | "member" | "admin"
       request_status:
         | "draft"
         | "sent"
@@ -1287,7 +1330,7 @@ export const Constants = {
         "failed",
         "cancelled",
       ],
-      org_role: ["owner", "member"],
+      org_role: ["owner", "member", "admin"],
       request_status: ["draft", "sent", "in_progress", "completed", "archived"],
       submission_status: ["pending", "submitted", "approved", "rejected"],
       subscription_status: [
