@@ -117,12 +117,12 @@ function Landing() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
           <div className="segmented inline-grid grid-cols-2 rounded-md p-1 text-sm">
             {(["month", "year"] as const).map((b) => (
-              <button key={b} aria-label={b === "month" ? "Monthly" : "Yearly"} aria-pressed={billing === b} onClick={() => setBilling(b)} className={"inline-flex items-center justify-center gap-2 rounded px-3 py-2 font-medium transition-colors " + (billing === b ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground")}>
+              <button key={b} aria-label={b === "month" ? "Monthly" : "Yearly"} aria-pressed={billing === b} onClick={() => setBilling(b)} className={"inline-flex items-center justify-center gap-2 rounded px-3 py-2 font-medium transition-colors " + (billing === b ? "bg-primary text-primary-foreground shadow-btn" : "text-muted-foreground hover:text-foreground")}>
                 {b === "month" ? "Monthly" : "Yearly"}
               </button>
             ))}
           </div>
-          <span className="text-meta">2 months free with yearly billing</span>
+          <span className="text-meta font-medium text-primary">2 months free with yearly billing</span>
           </div>
         </div>
         <Reveal className="mt-8"><div className="grid gap-4 md:grid-cols-2 md:gap-px md:overflow-hidden md:rounded-lg md:border md:border-border md:bg-border">
@@ -132,14 +132,14 @@ function Landing() {
               <div key={k} className={"cell relative flex flex-col rounded-lg border border-border p-6 md:rounded-none md:border-0 md:p-8 " + (k === "agency" ? "cell-lead" : "")}>
                 <div className="grid min-h-7 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <h3 className="text-section">{p.name}</h3>
-                  {k === "agency" ? <span className="text-meta font-medium text-primary">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
+                  {k === "agency" ? <span className="text-meta rounded border border-primary/10 bg-primary/5 px-2 py-1 font-medium text-primary">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
                 <p className="text-meta mt-2 md:min-h-10">{k === "agency" ? "Assign requests and review client copy together." : "Collect and approve client copy without juggling documents."}</p>
                 <p key={billing} className="price-swap mt-6 flex items-baseline gap-1"><span className="text-title tabular-nums">{billing === "year" ? `${currency === "EUR" ? "€" : "$"}${(p.year / 12).toFixed(2)}` : money(p.month, currency)}</span><span className="text-muted-foreground">/month</span></p>
                 {billing === "year" && <div className="mt-2"><p className="price-swap text-meta">{money(p.year, currency)} billed yearly</p><p className="text-meta mt-1 font-medium">Save {money(p.month * 12 - p.year, currency)} a year · 2 months free</p></div>}
-                <dl className="bezel mt-6 grid grid-cols-3 divide-x divide-border rounded-md text-sm">
+                <dl className="mt-6 grid grid-cols-3 divide-x divide-primary/10 rounded-md border border-primary/10 bg-background text-sm shadow-field">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
-                    <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
+                    <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums text-primary">{v}</dd></div>
                   ))}
                 </dl>
                 {k === "agency" && <p className="text-meta mt-4 font-medium">One subscription for your team, not a price per user.</p>}
