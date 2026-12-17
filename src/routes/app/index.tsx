@@ -3,6 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { sortRequests, type SortKey } from "@/lib/request-sort";
 import { SearchX } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { getTeamState } from "@/lib/team.functions";
+import { matchesAssignee } from "@/lib/team";
 
 import { listRequests, setArchived } from "@/lib/api.functions";
 import { useWorkspace } from "@/lib/workspace";
@@ -13,8 +16,10 @@ import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/app/")({
   staticData: { sitemap: false },
-  validateSearch: (s: Record<string, unknown>): { checkout?: "ok" | "cancel" } =>
-    s["checkout"] === "ok" || s["checkout"] === "cancel" ? { checkout: s["checkout"] } : {},
+  validateSearch: (s: Record<string, unknown>): { checkout?: "ok" | "cancel"; assignee?: string } => ({
+    ...(s["checkout"] === "ok" || s["checkout"] === "cancel" ? { checkout: s["checkout"] } : {}),
+    ...(typeof s["assignee"] === "string" ? { assignee: s["assignee"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Requests — Lockcopy" },
@@ -30,10 +35,15 @@ export const Route = createFileRoute("/app/")({
 });
 
 function Dashboard() {
-  const { checkout } = Route.useSearch();
+  const { checkout, assignee } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const responsibleFilter = assignee === "me" || assignee === "unassigned" ? assignee : "all";
   const ws = useWorkspace();
   const { session } = useSession();
   const q = useQuery({ queryKey: ["requests"], queryFn: () => listRequests() });
+  const readTeam = useServerFn(getTeamState);
+  const team = useQuery({ queryKey: ["team", ws.data?.org?.id, session?.user.id], enabled: !!ws.data?.org && !!session, queryFn: () => readTeam({ data: { orgId: ws.data!.org!.id } }) });
+  const assignments = new Map((team.data?.assignments ?? []).map((a) => [a.request_id, a.assigned_to]));
   const limit = ws.data?.limits?.requests_limit ?? 1;
   const active = ws.data?.activeRequests ?? 0;
   const qc = useQueryClient();
@@ -45,7 +55,7 @@ function Dashboard() {
   const toggleDensity = () => setCompact((c) => { try { localStorage.setItem("lc-density", c ? "comfortable" : "compact"); } catch { /* ignore */ } return !c; });
   const all = q.data ?? [];
   const term = search.trim().toLowerCase();
-  const rows = sortRequests(all.filter((r) => tabMatch(tab, r) && (!term || `${r.client_name} ${r.title} ${r.client_email ?? ""}`.toLowerCase().includes(term))), sort);
+  const rows = sortRequests(all.filter((r) => tabMatch(tab, r) && (!team.data?.available || matchesAssignee(assignments.get(r.id) ?? null, responsibleFilter, session?.user.id)) && (!term || `${r.client_name} ${r.title} ${r.client_email ?? ""}`.toLowerCase().includes(term))), sort);
   const toggleArchive = async (e: React.MouseEvent, id: string, archived: boolean) => {
     e.preventDefault(); e.stopPropagation();
     await setArchived({ data: { requestId: id, archived } });
@@ -84,6 +94,7 @@ function Dashboard() {
         <Onboarding org={ws.data.org} email={session?.user.email ?? ""} />
       ) : (
         <div className="space-y-4">
+          {team.error && <p role="alert" className="text-xs text-destructive">Responsible teammates could not be loaded. {friendlyError(team.error)}</p>}
           <dl className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm">
             {[
               ["Active", active],
@@ -106,7 +117,8 @@ function Dashboard() {
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 sm:ml-auto">
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+              {team.data?.available && <select aria-label="Filter by responsible teammate" className="btn-quiet h-8 rounded-md px-2 text-xs" value={responsibleFilter} onChange={(e) => navigate({ to: ".", search: (prev) => ({ ...prev, assignee: e.target.value }) })}><option value="all">All teammates</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option></select>}
               <select aria-label="Sort requests" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="btn-quiet h-8 rounded-md px-2 text-xs">
                 <option value="recent">Newest first</option>
                 <option value="due">Due soonest</option>
@@ -121,7 +133,7 @@ function Dashboard() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground"><SearchX className="h-4 w-4" /></span>
                 <p className="text-sm font-medium">No requests match{term ? ` "${search.trim()}"` : " this view"}</p>
                 <p className="text-xs text-muted-foreground">Try another client name, or switch tabs.</p>
-                {(term || tab !== "all") && <button type="button" onClick={() => { setSearch(""); setTab("all"); }} className="mt-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs shadow-card hover:bg-muted">Clear filters</button>}
+                {(term || tab !== "all" || responsibleFilter !== "all") && <button type="button" onClick={() => { setSearch(""); setTab("all"); void navigate({ to: ".", search: (prev) => ({ ...prev, assignee: "all" }) }); }} className="mt-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs shadow-card hover:bg-muted">Clear filters</button>}
               </div>
             )}
             <div className="hidden grid-cols-[1fr_9rem_10rem_7rem] gap-4 border-b border-border bg-muted/50 px-4 py-2 sm:grid">
@@ -134,6 +146,7 @@ function Dashboard() {
                   <div className="min-w-0">
                     <p className="truncate text-base font-semibold tracking-tight">{r.client_name}</p>
                     {!compact && <p className="truncate text-xs text-muted-foreground">{r.title}</p>}
+                    {team.data?.available && <p className="mt-1 truncate text-xs text-muted-foreground" title={team.data.members.find((m) => m.user_id === assignments.get(r.id))?.email ?? "Unassigned"}>{assignments.get(r.id) === session?.user.id ? "Assigned to you" : team.data.members.find((m) => m.user_id === assignments.get(r.id))?.email ?? "Unassigned"}</p>}
                   </div>
                   <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">{fmtDate(r.due_date)}</span>
                   <div className="col-span-2 flex items-center gap-2 sm:col-span-1">

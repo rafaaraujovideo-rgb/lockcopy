@@ -12,6 +12,7 @@ import { nextReminderDate } from "@/lib/reminders";
 import { Badge, Btn, Card, download, inputClass } from "@/components/ui-bits";
 import { Bell, Check, Send, User } from "lucide-react";
 import { WebflowPublish } from "@/components/webflow-publish";
+import { RequestAssignee } from "@/components/request-assignee";
 
 export const Route = createFileRoute("/app/requests/$id")({
   staticData: { sitemap: false },
@@ -164,6 +165,7 @@ function RequestPage() {
           <Link to="/app" className="text-sm text-muted-foreground hover:underline">← Requests</Link>
           <h1 className="font-display text-title">{r.client_name}</h1>
           <p className="mt-1 text-xs tabular-nums text-muted-foreground">{r.title} · {done}/{total} fields · {r.due_date ? `due ${fmtDate(r.due_date)}` : "no deadline"}</p>
+          <div className="mt-3"><RequestAssignee requestId={r.id} orgId={r.org_id} /></div>
           <div className="mt-3 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} /></div>
             <span className="text-xs tabular-nums text-muted-foreground">{total ? Math.round((done / total) * 100) : 0}% done</span>

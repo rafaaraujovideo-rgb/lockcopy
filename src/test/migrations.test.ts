@@ -58,6 +58,8 @@ describe("db/*.sql", () => {
     "0029_agency_five_seats.sql",
     "0030_white_label_grace.sql",
     "0031_review_email_no_free_text.sql",
+    "0032_team_admin_role.sql",
+    "0033_team_collaboration.sql",
     ]);
   });
 

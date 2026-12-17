@@ -115,6 +115,7 @@ function Crumb() {
 }
 
 function PlanBanner({ alert }: { alert: PlanAlert }) {
+  const ws = useWorkspace();
   const key = `lc-plan-banner-${alert.kind}-${new Date().toISOString().slice(0, 10)}`;
   const [hidden, setHidden] = useState(true);
   useEffect(() => { setHidden(localStorage.getItem(key) === "1"); }, [key]);
@@ -124,7 +125,7 @@ function PlanBanner({ alert }: { alert: PlanAlert }) {
     <div role="status" className={"flex min-h-9 items-center gap-3 border-b px-4 py-1.5 text-xs " + (urgent ? "border-destructive/20 bg-destructive/5 text-foreground" : "border-warn-foreground/15 bg-warn text-warn-foreground")}>
       <span className={"h-1.5 w-1.5 shrink-0 rounded-full " + (urgent ? "bg-destructive" : "bg-warn-foreground")} />
       <span className="min-w-0 flex-1">{alertText(alert)}</span>
-      <Link to="/app/billing" className="shrink-0 font-medium underline underline-offset-2">{alert.kind === "past_due" ? "Update card" : "Choose a plan"}</Link>
+      {ws.data?.role === "owner" ? <Link to="/app/billing" className="shrink-0 font-medium underline underline-offset-2">{alert.kind === "past_due" ? "Update card" : "Choose a plan"}</Link> : <span className="text-xs text-muted-foreground">Ask the owner to manage billing.</span>}
       {alert.kind === "ending" && (
         <button aria-label="Dismiss for today" onClick={() => { localStorage.setItem(key, "1"); setHidden(true); }} className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100"><X className="h-3.5 w-3.5" /></button>
       )}
@@ -190,7 +191,7 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
           <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground">Agency</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {workspace.map(item)}
+              {workspace.filter((i) => i.to !== "/app/billing" || ws.data?.role === "owner").map(item)}
               {isAdminUser(session?.user) && item({ to: "/app/admin", label: "Admin", icon: Shield, on: path === "/app/admin" })}
             </SidebarMenu>
           </SidebarGroupContent>
@@ -212,7 +213,7 @@ function AppSidebar({ onFeedback, onAccount }: { onFeedback: () => void; onAccou
             <div className="h-full rounded-full bg-seal" style={{ width: `${Math.min(100, (active / Math.max(1, limit)) * 100)}%` }} />
           </div>
           <p className="mt-1.5 flex justify-between text-xs text-muted-foreground"><span>Active requests</span><span className="tabular-nums">{active} / {limit}</span></p>
-          <Link to="/app/billing" onClick={() => setOpenMobile(false)} className={alert.kind === "ok" ? "mt-2 inline-block text-xs font-medium underline-offset-2 hover:underline" : "mt-2.5 flex h-7 items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90"}>{alert.kind === "ok" ? "Manage plan" : alert.kind === "past_due" ? "Update card" : "Upgrade"}</Link>
+          {ws.data?.role === "owner" && <Link to="/app/billing" onClick={() => setOpenMobile(false)} className={alert.kind === "ok" ? "mt-2 inline-block text-xs font-medium underline-offset-2 hover:underline" : "mt-2.5 flex h-7 items-center justify-center rounded-md bg-primary text-xs font-medium text-primary-foreground shadow-btn hover:opacity-90"}>{alert.kind === "ok" ? "Manage plan" : alert.kind === "past_due" ? "Update card" : "Upgrade"}</Link>}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -62,3 +62,11 @@
 - [x] Fase C (resto) — Funcionalidades contadas como fluxo real (enviar → preencher → lembrar → rever → exportar).
 - [x] Fases D, E, F — Contagens da agência em linha compacta; verificação final feita nas páginas públicas.
 - [ ] Confirmar portal e área da agência com sessão iniciada (utilizador).
+
+## Equipa Agency (2026-12-17)
+- [x] Reenvio de convites e lugares reservados com validação no servidor.
+- [x] Papel Admin com gestão de membros, sem faturação nem promoção de papéis.
+- [x] Responsável por pedido, filtro na lista e notificações direcionadas.
+- [x] Testes isolados das permissões, convites, atribuições e interface; revisão independente e proteção sem sessão no navegador.
+- [ ] Verificação com sessão real da área Team e pedidos — depende do proprietário, pois o ambiente não pode emitir sessões deste Supabase externo.
+- [ ] Aplicar atualizações SQL no Supabase externo — execução manual pelo proprietário.

@@ -1,55 +1,72 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Assignment, TeamInvite, TeamMember, TeamState } from "@/lib/team";
 
-/** Creates a team invite (owner only, enforced by RLS) and emails the join link. */
+const orgId = z.string().uuid();
+
+/** Authenticated, agency-scoped data, with explicit pre-migration state. */
+export const getTeamState = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orgId, requestId: z.string().uuid().optional() }).parse(d))
+  .handler(async ({ data, context }): Promise<TeamState> => {
+    const db = context.supabase as unknown as { rpc: (f: string, a: unknown) => any; from: (t: string) => any };
+    const { data: members, error: memberError } = await db.rpc("list_org_members", { _org: data.orgId });
+    if (memberError) throw new Error(memberError.message);
+    if (!(members ?? []).some((m: TeamMember) => m.user_id === context.userId)) throw new Error("No access to this agency.");
+    const version = await db.rpc("team_collaboration_version", { _org: data.orgId });
+    if (version.error) {
+      if (version.error.code === "PGRST202" || version.error.code === "42883") return { available: false, seatsUsed: (members ?? []).length, members: members ?? [], invites: [], assignments: [] };
+      throw new Error(version.error.message);
+    }
+    const manager = (members as TeamMember[]).some((m) => m.user_id === context.userId && (m.role === "owner" || m.role === "admin"));
+    const [invites, assignments, seats] = await Promise.all([
+      manager ? db.from("org_invites").select("id,email,token,role,expires_at,last_sent_at").eq("org_id", data.orgId).is("accepted_at", null).order("expires_at", { ascending: false }).limit(100) : Promise.resolve({ data: [], error: null }),
+      db.rpc("request_assignments", { _org: data.orgId, _request: data.requestId ?? null }),
+      db.rpc("team_seats_in_use", { _org: data.orgId }),
+    ]);
+    if (invites.error) throw new Error(invites.error.message);
+    if (assignments.error) throw new Error(assignments.error.message);
+    if (seats.error) throw new Error(seats.error.message);
+    return { available: true, seatsUsed: Number(seats.data), members: members as TeamMember[], invites: invites.data as TeamInvite[], assignments: assignments.data as Assignment[] };
+  });
+
 export const inviteMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ orgId: z.string().uuid(), email: z.string().trim().toLowerCase().email().max(200) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ orgId, email: z.string().trim().toLowerCase().email().max(200), role: z.enum(["admin", "member"]).default("member") }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const db = supabase as unknown as { from: (t: string) => any; rpc: (f: string, a: unknown) => any };
-    // Only owners invite, and a small cap on open invites stops the form being used to mass-email strangers.
-    const { data: isOwner } = await db.rpc("org_has_role", { _org: data.orgId, _role: "owner" });
-    if (!isOwner) throw new Error("Only the agency owner can invite teammates.");
-    const { count: openInvites } = await db
-      .from("org_invites")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", data.orgId)
-      .is("accepted_at", null)
-      .gt("expires_at", new Date().toISOString());
-    if ((openInvites ?? 0) >= 10) throw new Error("You have too many open invites. Cancel some before sending more.");
-    const { data: members } = await db.rpc("list_org_members", { _org: data.orgId });
-    if ((members ?? []).some((m: { email: string }) => m.email?.toLowerCase() === data.email)) {
-      throw new Error("This person is already on your team.");
-    }
-    const { data: inv, error } = await db
-      .from("org_invites")
-      .insert({ org_id: data.orgId, email: data.email, invited_by: userId })
-      .select("token")
-      .single();
-    if (error) throw new Error(error.message);
-    const { data: org } = await db.from("organizations").select("name").eq("id", data.orgId).maybeSingle();
+    const db = context.supabase as unknown as { rpc: (f: string, a: unknown) => any };
+    const result = await db.rpc("prepare_team_invite", { _org: data.orgId, _email: data.email, _role: data.role });
+    if (result.error) throw new Error(result.error.message);
+    const { sendTeamInvite } = await import("@/lib/team-email.server");
+    return sendTeamInvite(result.data);
+  });
 
-    const origin = (process.env["APP_URL"] ?? "").trim() || "https://lockcopy.com";
-    const link = `${origin}/join/${inv.token}`;
-    const apiKey = (process.env["BREVO_API_KEY"] ?? "").trim();
-    const fromRaw = (process.env["EMAIL_FROM"] ?? "").trim() || "Lockcopy <notify@lockcopy.com>";
-    const m = /<([^>]+)>/.exec(fromRaw) ?? /([^\s<>()]+@[^\s<>()]+\.[^\s<>()]+)/.exec(fromRaw);
-    let emailed = false;
-    if (apiKey) {
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({
-          sender: { name: "Lockcopy", email: m?.[1] ?? "notify@lockcopy.com" },
-          to: [{ email: data.email }],
-          subject: `Join ${org?.name ?? "an agency"} on Lockcopy`,
-          textContent: `Hi,\n\n${org?.name ?? "An agency"} invited you to join their team on Lockcopy. Use ${data.email} to sign in or create an account, then accept the invite here:\n\n${link}\n\nThis invite expires in 14 days.`,
-        }),
-      });
-      emailed = res.ok;
-    }
-    return { link, emailed };
+export const resendInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orgId, inviteId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const db = context.supabase as unknown as { rpc: (f: string, a: unknown) => any };
+    const result = await db.rpc("prepare_team_invite", { _org: data.orgId, _invite: data.inviteId });
+    if (result.error) throw new Error(result.error.message);
+    const { sendTeamInvite } = await import("@/lib/team-email.server");
+    return sendTeamInvite(result.data);
+  });
+
+export const changeTeamRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orgId, userId: z.string().uuid(), role: z.enum(["member", "admin"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const db = context.supabase as unknown as { rpc: (f: string, a: unknown) => any };
+    const { error } = await db.rpc("set_team_role", { _org: data.orgId, _user: data.userId, _role: data.role });
+    if (error) throw new Error(error.message);
+  });
+
+export const assignRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ requestId: z.string().uuid(), userId: z.string().uuid().nullable() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const db = context.supabase as unknown as { rpc: (f: string, a: unknown) => any };
+    const { error } = await db.rpc("assign_request", { _request: data.requestId, _user: data.userId });
+    if (error) throw new Error(error.message);
   });

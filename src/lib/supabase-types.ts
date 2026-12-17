@@ -3,7 +3,7 @@
 // because this project uses an external Supabase without the type generator.
 
 export type AppPlan = "teste" | "solo" | "agency";
-export type OrgRole = "owner" | "member";
+export type OrgRole = "owner" | "admin" | "member";
 export type RequestStatus = "draft" | "sent" | "in_progress" | "completed" | "archived";
 export type FieldType = "text" | "textarea" | "image" | "file" | "select";
 export type SubmissionStatus = "pending" | "submitted" | "approved" | "rejected";

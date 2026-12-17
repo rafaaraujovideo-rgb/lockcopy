@@ -35,7 +35,7 @@ describe("Transactional email sender", () => {
   });
 
   it("sends team invites from the same sender", () => {
-    const team = readFileSync("src/lib/team.functions.ts", "utf8");
+    const team = readFileSync("src/lib/team-email.server.ts", "utf8");
     expect(team).toContain(`Lockcopy <${SENDER}>`);
     expect(team).not.toContain("hello@lockcopy.com");
     expect(team).not.toContain("gmail.com");

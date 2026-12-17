@@ -80,9 +80,15 @@ export const getWorkspace = createServerFn({ method: "POST" })
 export const listRequests = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { data: membership, error: membershipError } = await context.supabase
+      .from("org_members").select("org_id").eq("user_id", context.userId)
+      .order("created_at", { ascending: true }).limit(1).maybeSingle();
+    if (membershipError) throw new Error(membershipError.message);
+    if (!membership) return [];
     const { data, error } = await context.supabase
       .from("requests")
       .select("id, org_id, title, client_name, client_email, status, token, due_date, expires_at, revoked_at, created_at, updated_at")
+      .eq("org_id", membership.org_id)
       .order("created_at", { ascending: false })
       .limit(100);
 

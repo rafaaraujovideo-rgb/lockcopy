@@ -64,6 +64,7 @@ function Billing() {
     },
   });
   if (!org) return null;
+  if (ws.data?.role !== "owner") return <Card><h1 className="font-display text-title">Billing</h1><p className="mt-2 text-sm text-muted-foreground">Only the agency owner can access billing. Ask them to manage your plan.</p></Card>;
   const soloLocked = !!seats.data && soloBlocked(seats.data.members, seats.data.invites);
   const used = seats.data ? seatsInUse(seats.data.members, seats.data.invites) : 0;
   const hasCard = !!org.current_period_ends_at || org.subscription_status === "active" || org.subscription_status === "past_due";

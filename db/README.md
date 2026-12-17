@@ -5,6 +5,28 @@ Não são migrações do Lovable Cloud: o Cloud continua desligado neste projeto
 
 ## Como correr
 
+### Equipa Agency: atualização de uma instalação existente
+
+Sem voltar a executar a base inicial:
+1. Aplicar as migrações numeradas em falta até `0031_review_email_no_free_text.sql`.
+2. Executar `0032_team_admin_role.sql` sozinho e aguardar a conclusão.
+3. Numa nova execução, correr `0033_team_collaboration.sql`.
+
+O passo separado é obrigatório: PostgreSQL tem de confirmar o novo papel Admin antes de o utilizar.
+O código deteta a atualização em falta e não apresenta ações novas como se estivessem disponíveis.
+As duas atualizações acrescentam Admin, reenvio de convites, reserva de lugares no servidor,
+responsáveis por pedido e notificações direcionadas. O proprietário continua a ser o único
+com acesso à faturação e à promoção de papéis. Convites anteriores mantêm o papel Member.
+Não enviar convites de teste a pessoas reais durante a instalação.
+
+### Instalação nova
+
+Executar todos os ficheiros `NNNN_*.sql` por ordem, de 0001 a 0033, respeitando
+as instruções de cada ficheiro e criando os buckets indicados antes das políticas de storage.
+`ALL_IN_ONE.sql` é apenas a base 0001–0006, não uma instalação completa da versão atual.
+Depois dessa base, também é obrigatório executar 0007–0033.
+
+
 ### Atualização dos emails numa instalação existente
 
 Executar `0027_white_label.sql` no SQL Editor depois do 0026. Acrescenta a opção de esconder o link "Powered by Lockcopy" no portal do cliente; só tem efeito com o plano Agency pago (o trial e o Solo mostram sempre o link). Pode ser corrido várias vezes.
@@ -15,7 +37,7 @@ Executar `0019_saved_templates.sql` no SQL Editor depois do 0018. Permite a cada
 
 Executar `0018_natural_email_copy.sql` no SQL Editor depois das atualizações anteriores. Atualiza apenas o texto dos novos emails de ajustes, lembretes manuais e envio de conteúdo. Não altera permissões, destinatários, prazos ou emails já em fila. Os lembretes automáticos, convites e avisos de feedback são atualizados no código da aplicação.
 
-**Recomendado:** no SQL Editor do projeto, criar uma query nova, colar TODO o
+**Apenas para a base inicial:** no SQL Editor do projeto, criar uma query nova, colar TODO o
 conteúdo de `ALL_IN_ONE.sql` e carregar em **Run**. É a junção exata dos seis
 ficheiros, pela mesma ordem, cada um na sua transação.
 
@@ -24,7 +46,7 @@ políticas de storage apontam para ele.
 
 No fim, a última query mostra um resumo — tabelas, políticas de RLS, políticas
 de storage, planos e modelos ativos. Se os números aparecerem, a instalação
-ficou completa.
+base inicial ficou criada. Aplicar depois os restantes ficheiros numerados.
 
 O script pára à partida com uma mensagem clara se as tabelas já existirem,
 para não correr duas vezes por engano.
