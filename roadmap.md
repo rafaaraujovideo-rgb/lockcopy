@@ -79,3 +79,7 @@
 ## Proposta dos planos (2026-12-17)
 - [x] Distinguir Solo para trabalho individual e Agency para atribuição e revisão em equipa, sem alterar preços.
 - [x] Verificar apresentação, preços mensal/anual e botões de registo em computador e telemóvel.
+
+## Acabamento visual dos preços (2026-12-17)
+- [x] Integrar desconto no seletor anual, estabilizar preços e substituir etiquetas por uma faixa contínua.
+- [x] Verificar alinhamento, alternância e legibilidade em computador e telemóvel.
