@@ -114,52 +114,53 @@ function Landing() {
         <div className="max-w-2xl">
           <h2 className="text-title">Client copy, ready for your next website.</h2>
           <p className="text-body mt-3 text-ink-soft">Set character limits, approve each answer, and export the copy. Choose a plan for yourself or your team.</p>
-          <div className="segmented mt-6 inline-grid grid-cols-[auto_auto] rounded-md p-1 text-sm">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="segmented inline-grid grid-cols-2 rounded-md p-1 text-sm">
             {(["month", "year"] as const).map((b) => (
               <button key={b} aria-label={b === "month" ? "Monthly" : "Yearly"} aria-pressed={billing === b} onClick={() => setBilling(b)} className={"inline-flex items-center justify-center gap-2 rounded px-3 py-2 font-medium transition-colors " + (billing === b ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground")}>
                 {b === "month" ? "Monthly" : "Yearly"}
-                {b === "year" && <span className="text-meta whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 font-medium text-foreground">2 months free</span>}
               </button>
             ))}
           </div>
+          <span className="text-meta">2 months free with yearly billing</span>
+          </div>
         </div>
-        <Reveal className="mt-12"><div className="sheet-grid grid md:grid-cols-2">
+        <Reveal className="mt-8"><div className="grid gap-4 md:grid-cols-2 md:gap-px md:overflow-hidden md:rounded-lg md:border md:border-border md:bg-border">
           {(["solo", "agency"] as const).map((k) => {
             const p = PLANS[k];
             return (
-              <div key={k} className={"cell relative flex flex-col p-8 " + (k === "agency" ? "cell-lead" : "")}>
-                <div className="flex min-h-7 items-center justify-between gap-4">
+              <div key={k} className={"cell relative flex flex-col rounded-lg border border-border p-6 md:rounded-none md:border-0 md:p-8 " + (k === "agency" ? "cell-lead" : "")}>
+                <div className="grid min-h-7 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <h3 className="text-section">{p.name}</h3>
-                  {k === "agency" ? <span className="text-meta rounded-md border border-primary bg-primary px-2.5 py-0.5 font-medium text-primary-foreground shadow-card">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
+                  {k === "agency" ? <span className="text-meta font-medium text-primary">Included in your trial</span> : <span className="text-meta">For freelancers</span>}
                 </div>
-                <p className="text-meta mt-1">{k === "agency" ? "Assign requests and review client copy together." : "Collect and approve client copy without juggling documents."}</p>
+                <p className="text-meta mt-2 md:min-h-10">{k === "agency" ? "Assign requests and review client copy together." : "Collect and approve client copy without juggling documents."}</p>
                 <p key={billing} className="price-swap mt-6 flex items-baseline gap-1"><span className="text-title tabular-nums">{billing === "year" ? `${currency === "EUR" ? "€" : "$"}${(p.year / 12).toFixed(2)}` : money(p.month, currency)}</span><span className="text-muted-foreground">/month</span></p>
-                <div className="min-h-18">
-                  {billing === "year" && <><p className="price-swap text-meta mt-1">{money(p.year, currency)} billed yearly</p><p className="text-meta mt-1 font-medium">Save {money(p.month * 12 - p.year, currency)} a year · 2 months free</p></>}
-                </div>
-                <dl className="bezel mt-8 grid grid-cols-3 divide-x divide-border rounded-lg text-sm">
+                {billing === "year" && <div className="mt-2"><p className="price-swap text-meta">{money(p.year, currency)} billed yearly</p><p className="text-meta mt-1 font-medium">Save {money(p.month * 12 - p.year, currency)} a year · 2 months free</p></div>}
+                <dl className="bezel mt-6 grid grid-cols-3 divide-x divide-border rounded-md text-sm">
                   {([["Active requests", p.requests], [p.users > 1 ? "Users" : "User", p.users], ["GB of files", p.storageGb]] as const).map(([l, v]) => (
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
                   ))}
                 </dl>
                 {k === "agency" && <p className="text-meta mt-4 font-medium">One subscription for your team, not a price per user.</p>}
                 <p className="text-meta mt-4">{k === "agency" ? "Hide the “Powered by Lockcopy” link on a paid Agency plan." : "Your logo and colour, with a small “Powered by Lockcopy” link."}</p>
-                <div className="mt-auto pt-8"><Link to="/login" search={{ mode: "signup" }} className={"block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link></div>
+                <div className="mt-auto pt-6"><Link to="/login" search={{ mode: "signup" }} className={"block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link></div>
               </div>
             );
           })}
-          <div className="cell p-6 md:col-span-2 md:px-8">
-            <p className="text-meta"><span className="font-semibold text-foreground">What counts as an active request?</span> Unarchived requests with the client link switched on. Archive a request or switch off its link to free a slot. Completing it alone does not free a slot.</p>
-          </div>
-          <div className="cell bg-muted/50 p-6 md:col-span-2 md:px-8">
+        </div></Reveal>
+          <div className="mt-8 border-y border-border py-6">
             <p className="shrink-0 text-sm font-semibold">Both plans include</p>
-            <ul className="mt-4 grid divide-y divide-border text-sm md:grid-cols-4 md:divide-x md:divide-y-0">
+            <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
               {["Field-by-field approval and lock", "Automatic WebP conversion", "Webflow, Framer and ZIP export", "Your logo and color"].map((x) => (
-                <li key={x} className="flex min-w-0 items-start gap-2 py-3 text-ink-soft md:px-4 md:py-1 md:first:pl-0 md:last:pr-0"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />{x}</li>
+                <li key={x} className="flex min-w-0 items-start gap-2 text-ink-soft"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />{x}</li>
               ))}
             </ul>
           </div>
-        </div></Reveal>
+          <div className="mt-5 max-w-3xl">
+            <p className="text-meta font-semibold text-foreground">What counts as an active request?</p>
+            <p className="text-meta mt-1">Unarchived requests with the client link switched on. Archive a request or switch off its link to free a slot. Completing it alone does not free a slot.</p>
+          </div>
         <p className="text-meta mt-4 max-w-2xl">During the 14-day trial you get the full Agency plan, with no credit card. VAT is included where it applies; outside Europe, checkout shows your local currency.</p>
       </section>
 

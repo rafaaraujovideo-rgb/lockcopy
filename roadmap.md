@@ -83,3 +83,7 @@
 ## Acabamento visual dos preços (2026-12-17)
 - [x] Integrar desconto no seletor anual, estabilizar preços e substituir etiquetas por uma faixa contínua.
 - [x] Verificar alinhamento, alternância e legibilidade em computador e telemóvel.
+
+## Correção dos espaçamentos dos preços
+- [x] Remover vazio mensal, separar cartões no telemóvel e retirar notas da moldura de compra.
+- [x] Verificar mensal/anual, alinhamentos e leitura em computador e telemóvel (360, 411, 768 e 1280px).
