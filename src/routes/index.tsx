@@ -138,11 +138,14 @@ function Landing() {
                     <div key={l} className="flex min-w-0 flex-col justify-between px-3 py-3 sm:px-4"><dt className="text-meta break-words">{l}</dt><dd className="mt-1 text-section tabular-nums">{v}</dd></div>
                   ))}
                 </dl>
-                <p className="text-meta mt-4">{k === "agency" ? "White-label: remove the Lockcopy link from client portals" : "Client portals show a small Lockcopy link"}</p>
+                <p className="text-meta mt-4">{k === "agency" ? "Keep your agency front and centre: use your logo and colour, and hide the “Powered by Lockcopy” link on a paid Agency plan." : "Your logo and colour, with a small “Powered by Lockcopy” link."}</p>
                 <Link to="/login" search={{ mode: "signup" }} className={"mt-8 block rounded-md py-3 text-center text-sm font-medium " + (k === "agency" ? "btn-primary" : "btn-quiet")}>Try 14 days</Link>
               </div>
             );
           })}
+          <div className="cell p-6 md:col-span-2 md:px-8">
+            <p className="text-meta"><span className="font-semibold text-foreground">What counts as an active request?</span> Unarchived requests with the client link switched on. Archive a request or switch off its link to free a slot. Completing it alone does not free a slot.</p>
+          </div>
           <div className="cell flex flex-col gap-4 bg-muted/50 p-6 md:col-span-2 md:flex-row md:items-center md:gap-6 md:px-8">
             <p className="shrink-0 text-sm font-semibold">Both plans include</p>
             <ul className="flex flex-wrap gap-2 text-sm">
