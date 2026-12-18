@@ -30,6 +30,8 @@ export const Route = createFileRoute("/compare/content-snare")({
       description: "Content Snare alternative for Webflow and Framer designers: enforced character limits, WebP images, direct Webflow CMS publishing, from $19/month.",
       mainEntityOfPage: "https://lockcopy.com/compare/content-snare",
       author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
+      publisher: { "@type": "Organization", name: "Lockcopy" },
+      datePublished: "2026-11-23", dateModified: "2026-12-12",
     }) }],
   }),
   component: Comparar,
@@ -54,6 +56,7 @@ function Comparar() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Comparisons</p>
       <h1 className="mt-3 text-title">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-23">November 23, 2026</time> · Updated <time dateTime="2026-12-12">December 12, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
         agencies and freelancers who build sites in Webflow or Framer and want content to arrive already in import format.

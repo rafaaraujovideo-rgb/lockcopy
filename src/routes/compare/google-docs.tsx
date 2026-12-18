@@ -27,6 +27,8 @@ export const Route = createFileRoute("/compare/google-docs")({
     scripts: [{ type: "application/ld+json", children: JSON.stringify({
       "@context": "https://schema.org", "@type": "Article", headline: title,
       description, mainEntityOfPage: url, author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
+      publisher: { "@type": "Organization", name: "Lockcopy" },
+      datePublished: "2026-11-26", dateModified: "2026-12-01",
     }) }],
   }),
   component: GoogleDocsComparison,
@@ -51,6 +53,7 @@ function GoogleDocsComparison() {
         <div className="page page-y">
           <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Comparisons</p>
           <h1 className="mt-4 max-w-3xl text-title">Google Docs alternative for website content collection</h1>
+          <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time> · Updated <time dateTime="2026-12-01">December 1, 2026</time></p>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">Google Docs is great for writing together. Lockcopy is for collecting the final copy and photos for a website: one client link, limits that protect your layout, and a clear approval status for every field.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button asChild><Link to="/login" search={{ mode: "signup" }}>Start your free trial <ArrowRight /></Link></Button>
