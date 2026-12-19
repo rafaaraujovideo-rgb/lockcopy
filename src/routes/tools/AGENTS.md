@@ -1,0 +1,1 @@
+- Free tools here run fully in the browser (logic in src/lib, nothing saved) and hand off to `/demo` through a validated search param, so they attract search visitors without accounts or backend cost.
