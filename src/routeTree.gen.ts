@@ -40,6 +40,7 @@ import { Route as GuidesWebsiteDesignIntakeFormRouteImport } from './routes/guid
 import { Route as GuidesWebsiteLaunchChecklistRouteImport } from './routes/guides/website-launch-checklist'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as TemplatesSlugRouteImport } from './routes/templates_.$slug'
+import { Route as ToolsCopySpecGeneratorRouteImport } from './routes/tools/copy-spec-generator'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as AppRequestsIdRouteImport } from './routes/app/requests/$id'
 import { Route as ApiPublicCronNotificationsRouteImport } from './routes/api/public/cron/notifications'
@@ -205,6 +206,11 @@ const TemplatesSlugRoute = TemplatesSlugRouteImport.update({
   path: '/templates/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsCopySpecGeneratorRoute = ToolsCopySpecGeneratorRouteImport.update({
+  id: '/tools/copy-spec-generator',
+  path: '/tools/copy-spec-generator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
+  '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -288,6 +295,7 @@ export interface FileRoutesByTo {
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
+  '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/app': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
   '/templates_/$slug': typeof TemplatesSlugRoute
+  '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates/$slug'
+    | '/tools/copy-spec-generator'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -398,6 +408,7 @@ export interface FileRouteTypes {
     | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates/$slug'
+    | '/tools/copy-spec-generator'
     | '/app'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -434,6 +445,7 @@ export interface FileRouteTypes {
     | '/guides/website-launch-checklist'
     | '/join/$token'
     | '/templates_/$slug'
+    | '/tools/copy-spec-generator'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -466,6 +478,7 @@ export interface RootRouteChildren {
   GuidesWebsiteLaunchChecklistRoute: typeof GuidesWebsiteLaunchChecklistRoute
   JoinTokenRoute: typeof JoinTokenRoute
   TemplatesSlugRoute: typeof TemplatesSlugRoute
+  ToolsCopySpecGeneratorRoute: typeof ToolsCopySpecGeneratorRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicCronNotificationsRoute: typeof ApiPublicCronNotificationsRoute
 }
@@ -689,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplatesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/copy-spec-generator': {
+      id: '/tools/copy-spec-generator'
+      path: '/tools/copy-spec-generator'
+      fullPath: '/tools/copy-spec-generator'
+      preLoaderRoute: typeof ToolsCopySpecGeneratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -762,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesWebsiteLaunchChecklistRoute: GuidesWebsiteLaunchChecklistRoute,
   JoinTokenRoute: JoinTokenRoute,
   TemplatesSlugRoute: TemplatesSlugRoute,
+  ToolsCopySpecGeneratorRoute: ToolsCopySpecGeneratorRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicCronNotificationsRoute: ApiPublicCronNotificationsRoute,
 }

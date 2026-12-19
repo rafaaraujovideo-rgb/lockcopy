@@ -6,10 +6,16 @@ import { PortalHeader, PortalMark, PortalTabs, PoweredBy, dropzoneClass } from "
 import { SiteShell } from "@/components/site-chrome";
 import { findSeoTemplate, type SeoTemplate } from "@/lib/seo-templates";
 import { exceedsLimit } from "@/lib/portal-saves";
+import { parseSpec, type SpecSection } from "@/lib/copy-spec";
 
 export const Route = createFileRoute("/demo")({
-  validateSearch: (search: Record<string, unknown>): { template?: string } =>
-    typeof search["template"] === "string" && search["template"] ? { template: search["template"] } : {},
+  validateSearch: (search: Record<string, unknown>): { template?: string; spec?: SpecSection[] } => {
+    const spec = parseSpec(search["spec"]);
+    return {
+      ...(typeof search["template"] === "string" && search["template"] ? { template: search["template"] } : {}),
+      ...(spec ? { spec } : {}),
+    };
+  },
   staticData: { sitemap: true },
   head: () => ({
     meta: [
@@ -74,11 +80,21 @@ function configFromTemplate(t: SeoTemplate): Config {
   return { pages, sample, title: t.keyword, context: "Sample request from a free template", template: t.keyword };
 }
 
+/** Turns a spec built in the free copy spec generator into demo pages. It carries no sample answers. */
+function configFromSpec(spec: SpecSection[]): Config {
+  const pages: Page[] = spec.map((s, i) => ({
+    title: s.title,
+    description: "Texts from your copy spec, each with its limit.",
+    fields: s.fields.map((f, j) => ({ id: `s${i}-${j}`, label: f.label, kind: f.max > 80 ? "long" as const : "text" as const, max: f.max })),
+  }));
+  return { pages, sample: {}, title: "Your copy spec", context: "Sample request from your copy spec", template: "copy spec you built" };
+}
+
 function Demo() {
-  const { template } = Route.useSearch();
+  const { template, spec } = Route.useSearch();
   const t = template ? findSeoTemplate(template) : undefined;
-  const cfg = t ? configFromTemplate(t) : DEFAULT_CONFIG;
-  return <DemoPortal key={t?.slug ?? "default"} cfg={cfg} />;
+  const cfg = t ? configFromTemplate(t) : spec ? configFromSpec(spec) : DEFAULT_CONFIG;
+  return <DemoPortal key={t?.slug ?? (spec ? JSON.stringify(spec) : "default")} cfg={cfg} />;
 }
 
 function DemoPortal({ cfg }: { cfg: Config }) {

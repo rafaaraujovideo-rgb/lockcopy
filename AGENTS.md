@@ -68,3 +68,4 @@ use the editor.
 - Landing: sheet-grid panels, flat snippets, sage only for approved — avoids AI-default look.
 - Portal, /demo and in-app Client preview share src/components/portal-ui.tsx — preview matches what clients get.
 - Choice (select) options live in allowed_mime — already copied by every SQL copy function.
+- Free tools live under `/tools`, run fully in the browser (logic in src/lib, nothing saved) and hand off to `/demo` through a validated search param — they attract search visitors without accounts or backend cost.

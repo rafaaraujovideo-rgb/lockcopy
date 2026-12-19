@@ -1,0 +1,211 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { SiteShell } from "@/components/site-chrome";
+import { download, inputClass } from "@/components/ui-bits";
+import {
+  DEFAULT_SECTIONS, MAX_FIELDS, MAX_LIMIT, MAX_SECTIONS, SECTION_PRESETS,
+  clampLimit, cleanSpec, sectionTotal, specToMarkdown,
+} from "@/lib/copy-spec";
+
+const URL = "https://lockcopy.com/tools/copy-spec-generator";
+const TITLE = "Free website copy spec generator with character limits | Lockcopy";
+const DESC = "Build a website copy spec in a minute: pick the sections, set a character limit for every text, then copy or download the brief for your client. Free, no sign-up.";
+
+export const Route = createFileRoute("/tools/copy-spec-generator")({
+  staticData: { sitemap: true },
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: URL },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: URL }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: "Website copy spec generator",
+        description: DESC,
+        url: URL,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        publisher: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
+      }),
+    }],
+  }),
+  component: CopySpecTool,
+});
+
+type Row = { id: number; label: string; max: string };
+type Section = { id: number; title: string; rows: Row[] };
+
+/** Deterministic ids for the first render, so server and browser output match. */
+function initialSections(): { sections: Section[]; next: number } {
+  let next = 1;
+  const sections = DEFAULT_SECTIONS.flatMap((name) => {
+    const preset = SECTION_PRESETS.find((p) => p.title === name);
+    if (!preset) return [];
+    return [{ id: next++, title: preset.title, rows: preset.fields.map((f) => ({ id: next++, label: f.label, max: String(f.max) })) }];
+  });
+  return { sections, next };
+}
+
+const smallInput = inputClass + " py-2";
+
+function CopySpecTool() {
+  const start = useRef(initialSections());
+  const nextId = useRef(start.current.next);
+  const [project, setProject] = useState("");
+  const [sections, setSections] = useState<Section[]>(start.current.sections);
+  const [copied, setCopied] = useState(false);
+
+  const id = () => nextId.current++;
+  const spec = sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) }));
+  const clean = cleanSpec(spec);
+  const markdown = specToMarkdown(project, spec);
+  const fieldCount = clean.reduce((n, s) => n + s.fields.length, 0);
+  const full = sections.length >= MAX_SECTIONS;
+
+  const patch = (sid: number, fn: (s: Section) => Section) => setSections((all) => all.map((s) => (s.id === sid ? fn(s) : s)));
+  const patchRow = (sid: number, rid: number, change: Partial<Row>) =>
+    patch(sid, (s) => ({ ...s, rows: s.rows.map((r) => (r.id === rid ? { ...r, ...change } : r)) }));
+  const addSection = (title: string, fields: { label: string; max: number }[]) => {
+    if (full) return;
+    setSections((all) => [...all, { id: id(), title, rows: fields.map((f) => ({ id: id(), label: f.label, max: String(f.max) })) }]);
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <SiteShell>
+      <div className="page page-y">
+        <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Free tools</p>
+        <h1 className="mt-3 max-w-3xl text-title">Website copy spec generator</h1>
+        <p className="mt-4 max-w-2xl text-body text-ink-soft">
+          Pick the sections of the site, set a character limit for every text, and hand your client a brief that says exactly
+          how much to write. Free, no sign-up, and nothing you type leaves your browser.
+        </p>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
+          <div className="min-w-0 space-y-6">
+            <div>
+              <label htmlFor="spec-project" className="text-sm font-medium">Project or client name <span className="font-normal text-muted-foreground">(optional)</span></label>
+              <input id="spec-project" type="text" maxLength={60} value={project} onChange={(e) => setProject(e.target.value)} placeholder="Halden Architects" className={inputClass + " mt-2 max-w-md"} />
+            </div>
+
+            {sections.map((s) => (
+              <section key={s.id} aria-label={s.title || "Untitled section"} className="rounded-lg border border-border bg-card shadow-card">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3">
+                  <input aria-label="Section name" type="text" maxLength={60} value={s.title} onChange={(e) => patch(s.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-md bg-transparent px-1 py-1 text-base font-semibold outline-none focus:bg-muted" />
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="text-meta tabular-nums">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: clampLimit(r.max) })) }).toLocaleString("en-US")} characters</span>
+                    <button type="button" aria-label={`Remove section ${s.title || "Untitled section"}`} onClick={() => setSections((all) => all.filter((x) => x.id !== s.id))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                </div>
+                <ul className="divide-y divide-border">
+                  {s.rows.map((r) => (
+                    <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] items-center gap-2 px-4 py-2.5">
+                      <input aria-label="Text name" type="text" maxLength={80} value={r.label} onChange={(e) => patchRow(s.id, r.id, { label: e.target.value })} placeholder="Name this text" className={smallInput + " min-w-0"} />
+                      <input aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value })} onBlur={() => patchRow(s.id, r.id, { max: String(clampLimit(r.max)) })} className={smallInput + " tabular-nums"} />
+                      <button type="button" aria-label={`Remove ${r.label || "this text"}`} onClick={() => patch(s.id, (x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) }))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-border px-4 py-3">
+                  <button type="button" disabled={s.rows.length >= MAX_FIELDS} onClick={() => patch(s.id, (x) => ({ ...x, rows: [...x.rows, { id: id(), label: "", max: "80" }] }))} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"><Plus className="h-4 w-4" />Add a text</button>
+                </div>
+              </section>
+            ))}
+
+            <div>
+              <h2 className="text-sm font-semibold">Add a section</h2>
+              <p className="mt-1 text-meta">Each one comes with starting limits you can change. {full ? `You have reached ${MAX_SECTIONS} sections.` : ""}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SECTION_PRESETS.map((p) => (
+                  <button key={p.title} type="button" disabled={full} onClick={() => addSection(p.title, p.fields)} className="btn-quiet rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50">{p.title}</button>
+                ))}
+                <button type="button" disabled={full} onClick={() => addSection("New section", [{ label: "", max: 80 }])} className="btn-quiet inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50"><Plus className="h-4 w-4" />Blank section</button>
+              </div>
+            </div>
+          </div>
+
+          <aside aria-label="Your copy spec" className="surface-sheet min-w-0 overflow-hidden rounded-xl lg:sticky lg:top-20">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-5 py-3">
+              <h2 className="min-w-0 truncate text-sm font-semibold">Your copy spec</h2>
+              <span className="text-meta tabular-nums">{clean.length} {clean.length === 1 ? "section" : "sections"} · {fieldCount} {fieldCount === 1 ? "text" : "texts"}</span>
+            </div>
+            <div className="max-h-[28rem] overflow-y-auto px-5 py-4">
+              {clean.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Add a section and name at least one text to build the spec.</p>
+              ) : clean.map((s, si) => (
+                <div key={si} className="mb-5 last:mb-0">
+                  <h3 className="text-sm font-semibold">{s.title}</h3>
+                  <ul className="mt-2 space-y-1.5">
+                    {s.fields.map((f, i) => (
+                      <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
+                        <span className="min-w-0 break-words text-ink-soft">{f.label}</span>
+                        <span className="text-meta tabular-nums">max {f.max.toLocaleString("en-US")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-3 border-t border-border bg-muted/30 px-5 py-4">
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={clean.length === 0} onClick={copy} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied ? "Copied" : "Copy the spec"}</button>
+                <button type="button" disabled={clean.length === 0} onClick={() => download("website-copy-spec.md", markdown, "text/markdown")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Download .md</button>
+              </div>
+              {clean.length > 0 && (
+                <p className="text-meta">
+                  A brief asks for the limit. To make the form refuse longer text,{" "}
+                  <Link to="/demo" search={{ spec: clean }} className="font-medium text-foreground underline underline-offset-4">try this spec as your client</Link>.
+                </p>
+              )}
+            </div>
+          </aside>
+        </div>
+
+        <section className="mt-16 max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground">
+          <h2 className="text-section text-foreground">How to choose the limits</h2>
+          <p>
+            Take each limit from the design, not from a rule of thumb. Paste the longest text that still looks right into the
+            layout at the narrowest width you support, count its characters, and use that number. The starting values here suit a
+            typical marketing site and match our <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.
+          </p>
+          <p>
+            Repeated blocks need the most care. One service card with three times the text of its neighbours breaks the grid, so
+            give every card the same limit. Count spaces too, since they take room on the line.
+          </p>
+          <p>
+            For the full process, read <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link> or start from an <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">industry template</Link>.
+          </p>
+        </section>
+
+        <div className="mt-16 max-w-3xl border-t border-foreground pt-8">
+          <h2 className="text-title">Send the spec as one link</h2>
+          <p className="mt-2 text-sm text-muted-foreground">In Lockcopy, clients write each text inside its limit and you approve it text by text. 14-day trial, no card.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link to="/login" search={{ mode: "signup" }} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
+            <Link to="/demo" className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
+          </div>
+        </div>
+      </div>
+    </SiteShell>
+  );
+}

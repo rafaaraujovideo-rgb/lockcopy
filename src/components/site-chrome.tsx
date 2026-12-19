@@ -68,6 +68,7 @@ export function SiteFooter() {
           </FooterCol>
           <FooterCol title="Resources">
             <li><Link to="/templates" className={flDark}>Free templates</Link></li>
+            <li><Link to="/tools/copy-spec-generator" className={flDark}>Copy spec generator</Link></li>
             <li><Link to="/guides/collect-website-content" className={flDark}>How to collect client content</Link></li>
             <li><Link to="/compare/content-snare" className={flDark}>Lockcopy vs Content Snare</Link></li>
             <li><Link to="/compare/brieflasso" className={flDark}>Lockcopy vs BriefLasso</Link></li>
