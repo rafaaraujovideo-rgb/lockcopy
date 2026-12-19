@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampLimit, cleanSpec, parseSpec, sectionTotal, specToMarkdown, MAX_LIMIT, MAX_SECTIONS } from "@/lib/copy-spec";
+import { clampLimit, cleanSpec, moveSpecSection, parseSpec, sectionTotal, specToMarkdown, MAX_LIMIT, MAX_SECTIONS } from "@/lib/copy-spec";
 
 describe("copy spec generator", () => {
   it("keeps limits between 1 and the maximum", () => {
@@ -40,5 +40,26 @@ describe("copy spec generator", () => {
     ]);
     const many = Array.from({ length: 40 }, (_, i) => ({ title: `S${i}`, fields: [{ label: "x", max: 10 }] }));
     expect(parseSpec(many)).toHaveLength(MAX_SECTIONS);
+  });
+});
+
+describe("section ordering", () => {
+  const sections = [
+    { id: 1, title: "Hero", fields: [{ label: "Headline", max: 60 }] },
+    { id: 2, title: "About", fields: [{ label: "Story", max: 120 }] },
+  ];
+  it("moves sections without changing their fields and exports in the new order", () => {
+    const moved = moveSpecSection(sections, 2, -1);
+    expect(moved.map((s) => s.id)).toEqual([2, 1]);
+    expect(moved[0]).toBe(sections[1]);
+    expect(parseSpec(moved)?.map((s) => s.title)).toEqual(["About", "Hero"]);
+    expect(specToMarkdown("", moved).indexOf("## About")).toBeLessThan(specToMarkdown("", moved).indexOf("## Hero"));
+    expect(moveSpecSection(moved, 2, 1)).toEqual(sections);
+    expect(sections.map((s) => s.id)).toEqual([1, 2]);
+  });
+  it("does not move beyond either end or move an unknown section", () => {
+    expect(moveSpecSection(sections, 1, -1)).toBe(sections);
+    expect(moveSpecSection(sections, 2, 1)).toBe(sections);
+    expect(moveSpecSection(sections, 99, 1)).toBe(sections);
   });
 });

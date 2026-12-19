@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-chrome";
 import { download, inputClass } from "@/components/ui-bits";
 import {
   DEFAULT_SECTIONS, MAX_FIELDS, MAX_LIMIT, MAX_SECTIONS, SECTION_PRESETS,
-  clampLimit, cleanSpec, sectionTotal, specToMarkdown,
+  clampLimit, cleanSpec, moveSpecSection, sectionTotal, specToMarkdown,
 } from "@/lib/copy-spec";
 
 const URL = "https://lockcopy.com/tools/copy-spec-generator";
@@ -65,6 +65,8 @@ function CopySpecTool() {
   const [project, setProject] = useState("");
   const [sections, setSections] = useState<Section[]>(start.current.sections);
   const [copied, setCopied] = useState(false);
+  const focusRow = useRef<number | undefined>(undefined);
+  const [announcement, setAnnouncement] = useState("");
 
   const id = () => nextId.current++;
   const spec = sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) }));
@@ -79,6 +81,24 @@ function CopySpecTool() {
   const addSection = (title: string, fields: { label: string; max: number }[]) => {
     if (full) return;
     setSections((all) => [...all, { id: id(), title, rows: fields.map((f) => ({ id: id(), label: f.label, max: String(f.max) })) }]);
+  };
+
+  const addRow = (sid: number, after?: number) => {
+    const section = sections.find((s) => s.id === sid);
+    if (!section || section.rows.length >= MAX_FIELDS) return;
+    const row = { id: id(), label: "", max: "80" };
+    focusRow.current = row.id;
+    patch(sid, (s) => {
+      const rows = [...s.rows];
+      const index = after === undefined ? rows.length : rows.findIndex((r) => r.id === after) + 1;
+      rows.splice(index, 0, row);
+      return { ...s, rows };
+    });
+  };
+  const moveSection = (sid: number, direction: -1 | 1) => {
+    const index = sections.findIndex((s) => s.id === sid);
+    setSections((all) => moveSpecSection(all, sid, direction));
+    setAnnouncement(`${sections[index]?.title || "Untitled section"} moved to position ${index + direction + 1}.`);
   };
 
   const copy = async () => {
@@ -103,31 +123,35 @@ function CopySpecTool() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
           <div className="min-w-0 space-y-6">
+            <p id="spec-keyboard-hint" className="text-meta">Enter adds a text below the current row. Tab moves between controls.</p>
+            <p role="status" className="sr-only">{announcement}</p>
             <div>
               <label htmlFor="spec-project" className="text-sm font-medium">Project or client name <span className="font-normal text-muted-foreground">(optional)</span></label>
               <input id="spec-project" type="text" maxLength={60} value={project} onChange={(e) => setProject(e.target.value)} placeholder="Halden Architects" className={inputClass + " mt-2 max-w-md"} />
             </div>
 
-            {sections.map((s) => (
-              <section key={s.id} aria-label={s.title || "Untitled section"} className="rounded-lg border border-border bg-card shadow-card">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3">
-                  <input aria-label="Section name" type="text" maxLength={60} value={s.title} onChange={(e) => patch(s.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-md bg-transparent px-1 py-1 text-base font-semibold outline-none focus:bg-muted" />
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-meta tabular-nums">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: clampLimit(r.max) })) }).toLocaleString("en-US")} characters</span>
+            {sections.map((s, si) => (
+              <section key={s.id} aria-label={s.title || "Untitled section"} className="rounded-lg border border-border bg-card shadow-card transition-colors duration-200 focus-within:border-foreground/30 motion-reduce:transition-none">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-4 py-3">
+                  <input aria-label="Section name" type="text" maxLength={60} value={s.title} onChange={(e) => patch(s.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-md bg-transparent px-1 py-1 text-base font-semibold focus:bg-muted" />
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" aria-label={`Move section ${s.title || "Untitled section"} up`} title="Move section up" disabled={si === 0} onClick={() => moveSection(s.id, -1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                    <button type="button" aria-label={`Move section ${s.title || "Untitled section"} down`} title="Move section down" disabled={si === sections.length - 1} onClick={() => moveSection(s.id, 1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                    <span className="hidden text-meta tabular-nums xl:inline">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: clampLimit(r.max) })) }).toLocaleString("en-US")} characters</span>
                     <button type="button" aria-label={`Remove section ${s.title || "Untitled section"}`} onClick={() => setSections((all) => all.filter((x) => x.id !== s.id))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
                 <ul className="divide-y divide-border">
                   {s.rows.map((r) => (
                     <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] items-center gap-2 px-4 py-2.5">
-                      <input aria-label="Text name" type="text" maxLength={80} value={r.label} onChange={(e) => patchRow(s.id, r.id, { label: e.target.value })} placeholder="Name this text" className={smallInput + " min-w-0"} />
-                      <input aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value })} onBlur={() => patchRow(s.id, r.id, { max: String(clampLimit(r.max)) })} className={smallInput + " tabular-nums"} />
+                      <input ref={(node) => { if (node && focusRow.current === r.id) { node.focus(); focusRow.current = undefined; } }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label="Text name" type="text" maxLength={80} value={r.label} onChange={(e) => patchRow(s.id, r.id, { label: e.target.value })} placeholder="Name this text" className={smallInput + " min-w-0"} />
+                      <input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value })} onBlur={() => patchRow(s.id, r.id, { max: String(clampLimit(r.max)) })} className={smallInput + " tabular-nums"} />
                       <button type="button" aria-label={`Remove ${r.label || "this text"}`} onClick={() => patch(s.id, (x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) }))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                     </li>
                   ))}
                 </ul>
                 <div className="border-t border-border px-4 py-3">
-                  <button type="button" disabled={s.rows.length >= MAX_FIELDS} onClick={() => patch(s.id, (x) => ({ ...x, rows: [...x.rows, { id: id(), label: "", max: "80" }] }))} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"><Plus className="h-4 w-4" />Add a text</button>
+                  <button type="button" disabled={s.rows.length >= MAX_FIELDS} onClick={() => addRow(s.id)} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"><Plus className="h-4 w-4" />Add a text</button>
                 </div>
               </section>
             ))}
@@ -159,7 +183,7 @@ function CopySpecTool() {
                     {s.fields.map((f, i) => (
                       <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 text-sm">
                         <span className="min-w-0 break-words text-ink-soft">{f.label}</span>
-                        <span className="text-meta tabular-nums">max {f.max.toLocaleString("en-US")}</span>
+                        <span className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-meta tabular-nums shadow-field">max {f.max.toLocaleString("en-US")}</span>
                       </li>
                     ))}
                   </ul>

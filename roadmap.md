@@ -87,3 +87,7 @@
 ## Correção dos espaçamentos dos preços
 - [x] Remover vazio mensal, separar cartões no telemóvel e retirar notas da moldura de compra.
 - [x] Verificar mensal/anual, alinhamentos e leitura em computador e telemóvel (360, 411, 768 e 1280px).
+
+## Refinamento da ferramenta gratuita
+- [x] Reordenação de secções, Enter para inserir texto e limites discretos com relevo.
+- [x] Verificar teclado, exportação, demo e apresentação no computador e telemóvel; 161 testes passam.

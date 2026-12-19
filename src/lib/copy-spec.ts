@@ -107,3 +107,15 @@ export function parseSpec(raw: unknown): SpecSection[] | undefined {
   }
   return out.length > 0 ? out : undefined;
 }
+
+/** Moves the same section objects; field values and export order stay intact. */
+export function moveSpecSection<T extends { id: number }>(sections: T[], id: number, direction: -1 | 1): T[] {
+  const from = sections.findIndex((s) => s.id === id);
+  const to = from + direction;
+  const section = sections[from];
+  if (!section || to < 0 || to >= sections.length) return sections;
+  const next = [...sections];
+  next.splice(from, 1);
+  next.splice(to, 0, section);
+  return next;
+}
