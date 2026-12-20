@@ -13,10 +13,10 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Lockcopy · Client content collection for Webflow & Framer agencies" },
-      { name: "description", content: "Client content collection for Webflow and Framer. One private link, page-by-page checklists with character limits, field-by-field approval and Webflow CMS or Framer export. 14 days free." },
-      { property: "og:title", content: "Lockcopy · Client content collection for Webflow & Framer agencies" },
-      { property: "og:description", content: "Client content collection for Webflow and Framer. One private link, page-by-page checklists with character limits, field-by-field approval and Webflow CMS or Framer export. 14 days free." },
+      { title: "Client Content Collection for Webflow & Framer | Lockcopy" },
+      { name: "description", content: "Collect client content for Webflow and Framer agencies. Set character limits, approve copy and export. Try the full Agency plan free for 14 days. No card." },
+      { property: "og:title", content: "Client Content Collection for Webflow & Framer | Lockcopy" },
+      { property: "og:description", content: "Collect client content for Webflow and Framer agencies. Set character limits, approve copy and export. Try the full Agency plan free for 14 days. No card." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://lockcopy.com" },
@@ -46,7 +46,7 @@ function FitCompare() {
   );
 }
 
-const HEADLINE = "Collect client website content on time, fitted to your design.";
+const HEADLINE = "Collect client content that fits your design.";
 
 function Landing() {
   const [billing, setBilling] = useState<"month" | "year">("month");
@@ -58,9 +58,9 @@ function Landing() {
       <section className="hero-wash overflow-hidden border-b border-border">
         <div className="mx-auto max-w-6xl px-6 pt-14 md:pt-20">
           <div className="max-w-3xl">
-            <p className="text-meta font-semibold text-primary">For Webflow and Framer studios</p>
+            <p className="text-meta font-semibold text-primary">For Webflow and Framer agencies</p>
             <h1 className="text-display mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">No logins, no back-and-forth emails. Your client fills every page through one private link, within your layout's limits, with automatic deadline reminders. You approve each field as final and export to Webflow or Framer.</p>
+            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Collect website copy and images through one private client link. Set character limits to protect your layout, let automatic deadline reminders do the chasing, then approve each field and export to Webflow or Framer. No client login required.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>
