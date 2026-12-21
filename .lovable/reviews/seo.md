@@ -4,11 +4,11 @@
 
 | Finding | Level | State |
 | --- | --- | --- |
-| The client demo page has no main heading | mid | failing |
-| No clear additional search-content action | low | passing |
-| Page metadata clearly describes each page | low | passing |
-| Shared page previews are relevant | low | passing |
-| Structured data matches the product and articles | low | passing |
+| Expand the website content collection guide | low | failing |
+| Page content is clear and descriptive | low | passing |
+| Search metadata describes the site | low | passing |
+| Shared-link previews describe each page | low | passing |
+| Structured data matches the page content | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
