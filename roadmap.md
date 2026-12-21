@@ -1,5 +1,9 @@
 # Roadmap — Lockcopy
 
+## Oportunidade SEO (2026-12-21)
+- [x] Criar um guia de entrega de sites ao cliente, sustentado por pesquisa de palavras-chave e documentação oficial.
+- [x] Ligar ao guia de lançamento, verificar no navegador e registar a correção do alerta.
+
 ## Correções SEO (2026-12-01)
 - [x] Dar nomes acessíveis aos campos de agência, email e palavra-passe no login/registo.
 - [x] Confirmar e corrigir a ligação de criação de contas usada pelos CTAs de teste gratuito.

@@ -139,6 +139,7 @@ function Guide() {
         <ul className="list-disc space-y-2 pl-5">
           <li>What to ask for on each page: the <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
           <li>Running content collection end to end: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
+          <li>After go-live: the <Link to="/guides/website-handover-checklist" className="font-medium text-foreground underline underline-offset-4">website handover checklist</Link> covers client access, billing ownership, CMS editing and support.</li>
         </ul>
       </section>
 

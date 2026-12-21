@@ -1,0 +1,154 @@
+import { SiteShell } from "@/components/site-chrome";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+const URL = "https://lockcopy.com/guides/website-handover-checklist";
+const TITLE = "Website handover checklist for Webflow & Framer — Lockcopy";
+const DESC = "Hand a Webflow or Framer site to your client with verified account access, billing ownership, safe CMS edits, approved content and a clear support agreement.";
+const DATE = "2026-12-21";
+
+export const Route = createFileRoute("/guides/website-handover-checklist")({
+  staticData: { sitemap: true },
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:type", content: "article" },
+      { property: "og:url", content: URL },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: URL }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: "Website handover checklist",
+        description: DESC,
+        url: URL,
+        author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
+        publisher: { "@type": "Organization", name: "Lockcopy" },
+        datePublished: DATE,
+        dateModified: DATE,
+      }),
+    }],
+  }),
+  component: Guide,
+});
+
+const STAGES = [
+  {
+    title: "Confirm ownership and access",
+    explanation: "An invitation sent is not access verified. Ask the client to sign in with their own account before you mark this complete.",
+    items: [
+      "Record the owner of the domain registrar, Webflow or Framer project, hosting plan, analytics and every connected service.",
+      "Write down who pays each bill, the renewal date and where the client can change billing details.",
+      "Verify that the client can reach project settings and the domain account with the agreed permissions.",
+      "Use individual account invitations, not passwords in the handover document. Agree which agency access remains and when to remove it.",
+    ],
+  },
+  {
+    title: "Deliver the approved content and assets",
+    explanation: "Keep the final wording separate from the operational handover. Accepting a site does not mean every draft was approved.",
+    items: [
+      "Give the client the final copy deck, approved images and design files included in your agreement.",
+      "Record any stock-image, font or template licenses and who is responsible for renewing them.",
+      "List the editable CMS fields, their purpose and the content limits used in the design.",
+      "Record where the final files and available content exports are stored. Note what those exports do not include; a CMS CSV is not a full site backup.",
+    ],
+  },
+  {
+    title: "Rehearse one safe edit with the client",
+    explanation: "Use a draft item or a safe preview. The client should do the edit themselves, rather than only watch a walkthrough.",
+    items: [
+      "Have the client update a title, summary and image in one CMS item using their own account.",
+      "Check the longest allowed title and summary on a narrow phone layout, including real words that wrap differently.",
+      "Show how to preview the change, where publishing happens and which actions require the designer's help.",
+      "Document how to undo an edit or restore an available version in this project. Do not promise recovery you have not checked.",
+    ],
+  },
+  {
+    title: "Check the live site after the transfer",
+    explanation: "Ownership changes are not the end of the checklist. Verify the working site and its connected services again.",
+    items: [
+      "Open the primary domain and a CMS detail page. Confirm HTTPS and the expected canonical domain.",
+      "Send a clearly labelled test inquiry and ask the business owner to confirm receipt in the intended inbox.",
+      "Verify analytics access and record who investigates a broken form or failed integration.",
+      "Confirm the hosting plan is active and record any third-party connections the client must reconnect or authorize.",
+    ],
+  },
+  {
+    title: "Agree support and accept the handover",
+    explanation: "Make the next request predictable. A defect, a new page and a copy change should not silently become the same support commitment.",
+    items: [
+      "Record the agreed support window, its end date, contact method and what is included.",
+      "Separate repairs from paid content changes or new design work, using the terms in your actual agreement.",
+      "List unresolved items with a named owner and target date; do not mark them complete because the site is live.",
+      "Ask the client to confirm receipt of files, verified access, editing instructions and the remaining responsibilities in writing.",
+    ],
+  },
+];
+
+function Guide() {
+  return (
+    <SiteShell>
+      <div className="page-article page-y">
+        <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
+        <h1 className="mt-3 text-title">Website handover checklist</h1>
+        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time></p>
+        <p className="mt-4 text-body text-ink-soft">A website handover checklist records what the client receives, which accounts they control and how they will maintain the site. For a Webflow or Framer project, handover is complete when the client can sign in, make an agreed edit and understand the bills and support terms—not when you send the last link.</p>
+
+        <section className="mt-10 border-y border-border py-6">
+          <h2 className="text-section">Launch checks first, handover second</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Use the <Link to="/guides/website-launch-checklist" className="font-medium text-foreground underline underline-offset-4">website launch checklist</Link> for final copy, layout, SEO and forms before go-live. This checklist covers the next task: transferring control and teaching the client to work safely with the finished site. Agree the ownership model before starting the project; some clients want ongoing agency management instead of a transfer.</p>
+        </section>
+
+        {STAGES.map((stage) => (
+          <section key={stage.title} className="mt-12">
+            <h2 className="text-section">{stage.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{stage.explanation}</p>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+              {stage.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </section>
+        ))}
+
+        <section className="mt-12 space-y-4">
+          <h2 className="text-section">Webflow and Framer transfer checks</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">In Webflow, transfer requirements depend on the source and destination Workspace plans and the Site plan. Paid-site transfers from a Freelancer or Agency Workspace to a non-Enterprise Workspace can retain connected domains; free Starter transfers unpublish the staging site and require republishing. Check the <a href="https://help.webflow.com/hc/en-us/articles/33961238786963-Transfer-a-site-to-another-user-or-Workspace" className="font-medium text-foreground underline underline-offset-4">official Webflow transfer instructions</a> for the actual project before arranging the handover.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">In Framer, the recipient becomes the owner after accepting the transfer. An active Site subscription is canceled on acceptance, and the new owner selects a Site plan if paid features are needed. Agree that billing step with the client before sending the invitation. Follow the <a href="https://www.framer.com/help/articles/how-to-transfer-your-site-to-someone-else/" className="font-medium text-foreground underline underline-offset-4">official Framer project transfer instructions</a>.</p>
+          <p className="text-meta">Platform instructions checked December 21, 2026. Requirements can change; neither transferring the project nor granting editor access transfers every external account.</p>
+        </section>
+
+        <section className="mt-12">
+          <h2 className="text-section">A handover record you can reuse</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">For each service, record: service name, account owner, billing owner, renewal date, client access verified on, agency access retained and remaining action. Leave credentials out. Add the following acceptance notes to your project document and complete them with the client.</p>
+          <div className="mt-5 border-y border-border py-5 text-sm leading-relaxed text-muted-foreground">
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Handover date and client acceptance owner.</li>
+              <li>Final copy and asset folder location.</li>
+              <li>Account access verified, with a date for each account.</li>
+              <li>CMS editing rehearsal completed and instructions stored.</li>
+              <li>Live form test received, with destination and date.</li>
+              <li>Support terms, end date and unresolved items with owners.</li>
+              <li>Client confirmation of receipt and any exceptions to acceptance.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="mt-12 space-y-4">
+          <h2 className="text-section">Keep content approval separate</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">Use a <Link to="/guides/website-copy-deck-template" className="font-medium text-foreground underline underline-offset-4">website copy deck</Link> to record final wording and approval by field. The <Link to="/tools/copy-spec-generator" className="font-medium text-foreground underline underline-offset-4">free copy spec generator</Link> helps document the limits for each text slot. Character counts are guardrails, not a substitute for checking the actual layout.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">Lockcopy handles collecting, reviewing and exporting client content. It does not transfer Webflow or Framer ownership, manage domain accounts or replace your support agreement.</p>
+        </section>
+
+        <div className="mt-16 border-t border-foreground pt-8">
+          <h2 className="text-title">Get the copy approved before handover</h2>
+          <p className="mt-2 text-sm text-muted-foreground">See how clients write within field limits and your studio reviews the result.</p>
+          <Link to="/demo" className="btn-primary mt-5 inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
+        </div>
+      </div>
+    </SiteShell>
+  );
+}
