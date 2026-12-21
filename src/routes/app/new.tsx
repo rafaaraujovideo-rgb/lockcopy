@@ -320,7 +320,7 @@ function ClientPreview({ org, branding, client, title, deadline, sections }: { b
     <div className="surface-sheet overflow-hidden rounded-xl border border-border bg-background" style={brandStyle}>
       <PortalHeader compact mark={<PortalMark logo={logo} name={agency} color={color} />} agency={agency}
         context={`For ${client.trim() || "your client"}${deadline ? ` · due ${fmtDate(deadline)}` : ""}`}
-        title={title.trim() || "Project title"} pct={0} />
+        title={title.trim() || "Project title"} pct={0} titleAs="h2" />
       {sections.length === 0 && <p className="px-4 py-6 text-sm text-muted-foreground">No questions selected.</p>}
       {sections.length > 0 && <PortalTabs label="Preview pages" current={cur} onSelect={setPage} items={sections.map((x, i) => ({ key: `${i}-${x.title}`, title: x.title, done: 0, total: x.fields.length }))} />}
       {s && (
