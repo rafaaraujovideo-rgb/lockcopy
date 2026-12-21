@@ -13,7 +13,7 @@ export function PortalMark({ logo, name, color }: { logo?: string | null; name: 
   );
 }
 
-export function PortalHeader({ mark, agency, context, title, pct, compact }: { mark: ReactNode; agency: string; context: string; title: string; pct: number; compact?: boolean }) {
+export function PortalHeader({ mark, agency, context, title, pct, compact, titleAs: Title = "h1" }: { mark: ReactNode; agency: string; context: string; title: string; pct: number; compact?: boolean; titleAs?: "h1" | "h2" }) {
   return (
     <div className={"window-chrome border-b border-border " + (compact ? "px-4 py-3" : "px-5 py-4 md:px-8")}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
@@ -29,7 +29,7 @@ export function PortalHeader({ mark, agency, context, title, pct, compact }: { m
           <div className="segmented h-1.5 w-16 overflow-hidden rounded-full sm:w-28"><div className="h-full rounded-full bg-seal transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
         </div>
       </div>
-      <h1 className={(compact ? "mt-3 text-base font-medium" : "mt-4 text-title") + " text-balance"}>{title}</h1>
+      <Title className={(compact ? "mt-3 text-base font-medium" : "mt-4 text-title") + " text-balance"}>{title}</Title>
     </div>
   );
 }

@@ -155,12 +155,13 @@ function DemoPortal({ cfg }: { cfg: Config }) {
             </Card>
           </div>
         ) : (<>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h1 className="text-section text-balance">{cfg.template ? `Try the ${cfg.template.toLowerCase()} in the Lockcopy client portal` : "Try the Lockcopy client portal for collecting website content"}</h1>
+          <div className="!mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <p className="text-meta min-w-0">Autosaved as you type in the real portal. Here, answers vanish when you leave.</p>
             {Object.keys(cfg.sample).length > 0 && <button onClick={() => setVals((s) => ({ ...s, ...cfg.sample }))} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Fill with sample answers</button>}
           </div>
           <div className="surface-sheet overflow-hidden rounded-2xl border border-border">
-            <PortalHeader mark={<PortalMark name="Northfold Studio" />} agency="Northfold Studio" context={cfg.context} title={cfg.title} pct={pct} />
+            <PortalHeader mark={<PortalMark name="Northfold Studio" />} agency="Northfold Studio" context={cfg.context} title={cfg.title} pct={pct} titleAs="h2" />
             <PortalTabs current={tab} onSelect={setTab} items={PAGES.map((s) => ({ key: s.title, title: s.title, total: s.fields.length, done: s.fields.filter(filled).length }))} />
             <section key={sec.title} className="px-5 py-6 md:px-8 md:py-8">
               <h2 className="text-section">{sec.title}</h2>
