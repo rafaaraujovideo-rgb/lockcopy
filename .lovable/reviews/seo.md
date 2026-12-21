@@ -1,14 +1,14 @@
-# SEO review
+# Revisão de SEO
 
-1 finding is failing.
+1 alerta a falhar.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| A public client link has no page heading | mid | failing |
-| No higher-priority growth action is supported | low | passing |
-| Search metadata describes the site | low | passing |
-| Shared-link previews describe each page | low | passing |
-| Structured data matches the page content | low | passing |
+| Template pages show unfilled placeholders | mid | failing |
+| No evidence supports a specific growth action yet | low | passing |
+| Search listings describe the pages | low | passing |
+| Shared-link previews describe the pages | low | passing |
+| Structured data matches the product | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
