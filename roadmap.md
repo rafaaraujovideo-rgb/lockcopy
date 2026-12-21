@@ -91,3 +91,7 @@
 ## Refinamento da ferramenta gratuita
 - [x] Reordenação de secções, Enter para inserir texto e limites discretos com relevo.
 - [x] Verificar teclado, exportação, demo e apresentação no computador e telemóvel; 161 testes passam.
+
+## Modelos dos guias SEO (2026-12-21)
+- [x] Substituir marcadores dos emails por exemplos identificados e manter o copy deck com campos vazios identificados.
+- [x] Verificar páginas e cópia do modelo; registar a correção do alerta.

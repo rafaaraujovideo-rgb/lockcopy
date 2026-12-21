@@ -88,11 +88,12 @@ const SECTIONS: DeckSection[] = [
 ];
 
 const deckMarkdown = () => [
-  "# [Client name]: website copy deck",
+  "# Website copy deck",
   "",
-  "Version: [v1]",
-  "Date: [date]",
-  "Prepared by: [name]",
+  "Client name: ",
+  "Version: v1",
+  "Date: ",
+  "Prepared by: ",
   "",
   "Keep every text inside its character limit, including spaces. Mark a field Approved only when the client has accepted its final wording.",
   "",
@@ -101,9 +102,9 @@ const deckMarkdown = () => [
     "",
     ...section.fields.flatMap((field) => [
       `### ${field.label} (max ${field.limit} characters)`,
-      "Final copy: [write final copy here]",
-      "Status: Draft / Needs changes / Approved",
-      "Client note: [optional]",
+      "Final copy: ",
+      "Status: Draft",
+      "Client note (optional): ",
       "",
     ]),
   ]),
@@ -173,7 +174,7 @@ function Guide() {
         <section className="mt-12">
           <h2 className="text-section text-foreground">Blank website copy deck template</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Delete the pages and fields the project does not need. Adjust the starting limits to your design before sending it.
+            The copied template has labelled blank lines for the client name, date, owner, final copy and notes. Fill those in, delete unused pages and adjust the starting limits to your design. Each field starts as Draft; change it to Needs changes or Approved after review.
           </p>
           <div className="mt-5 space-y-5">
             {SECTIONS.map((section) => (
