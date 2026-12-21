@@ -42,6 +42,7 @@ import { Route as GuidesWebsiteLaunchChecklistRouteImport } from './routes/guide
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as TemplatesSlugRouteImport } from './routes/templates_.$slug'
 import { Route as ToolsCopySpecGeneratorRouteImport } from './routes/tools/copy-spec-generator'
+import { Route as ToolsSiteMigratorRouteImport } from './routes/tools/site-migrator'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as AppRequestsIdRouteImport } from './routes/app/requests/$id'
 import { Route as ApiPublicCronNotificationsRouteImport } from './routes/api/public/cron/notifications'
@@ -218,6 +219,11 @@ const ToolsCopySpecGeneratorRoute = ToolsCopySpecGeneratorRouteImport.update({
   path: '/tools/copy-spec-generator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsSiteMigratorRoute = ToolsSiteMigratorRouteImport.update({
+  id: '/tools/site-migrator',
+  path: '/tools/site-migrator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
+  '/tools/site-migrator': typeof ToolsSiteMigratorRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -305,6 +312,7 @@ export interface FileRoutesByTo {
   '/join/$token': typeof JoinTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
+  '/tools/site-migrator': typeof ToolsSiteMigratorRoute
   '/app': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -344,6 +352,7 @@ export interface FileRoutesById {
   '/join/$token': typeof JoinTokenRoute
   '/templates_/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
+  '/tools/site-migrator': typeof ToolsSiteMigratorRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/templates/$slug'
     | '/tools/copy-spec-generator'
+    | '/tools/site-migrator'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/templates/$slug'
     | '/tools/copy-spec-generator'
+    | '/tools/site-migrator'
     | '/app'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/templates_/$slug'
     | '/tools/copy-spec-generator'
+    | '/tools/site-migrator'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -493,6 +505,7 @@ export interface RootRouteChildren {
   JoinTokenRoute: typeof JoinTokenRoute
   TemplatesSlugRoute: typeof TemplatesSlugRoute
   ToolsCopySpecGeneratorRoute: typeof ToolsCopySpecGeneratorRoute
+  ToolsSiteMigratorRoute: typeof ToolsSiteMigratorRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicCronNotificationsRoute: typeof ApiPublicCronNotificationsRoute
 }
@@ -730,6 +743,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsCopySpecGeneratorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/site-migrator': {
+      id: '/tools/site-migrator'
+      path: '/tools/site-migrator'
+      fullPath: '/tools/site-migrator'
+      preLoaderRoute: typeof ToolsSiteMigratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -805,6 +825,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinTokenRoute: JoinTokenRoute,
   TemplatesSlugRoute: TemplatesSlugRoute,
   ToolsCopySpecGeneratorRoute: ToolsCopySpecGeneratorRoute,
+  ToolsSiteMigratorRoute: ToolsSiteMigratorRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicCronNotificationsRoute: ApiPublicCronNotificationsRoute,
 }

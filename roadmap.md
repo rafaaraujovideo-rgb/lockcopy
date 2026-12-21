@@ -95,3 +95,8 @@
 ## Modelos dos guias SEO (2026-12-21)
 - [x] Substituir marcadores dos emails por exemplos identificados e manter o copy deck com campos vazios identificados.
 - [x] Verificar páginas e cópia do modelo; registar a correção do alerta.
+
+## Free CMS Redesign Migrator (2026-12-21)
+- [x] Motor do migrador (export do WordPress, limpeza, CSV Webflow/Framer, JSON) com testes.
+- [x] Pagina /tools/site-migrator com SEO, exemplo e passagem para a demo.
+- [ ] Modo por endereco (URL) de paginas soltas: nao construido; precisa de servidor e contraria a regra das ferramentas 100% no browser.
