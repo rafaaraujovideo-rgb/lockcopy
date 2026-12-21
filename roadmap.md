@@ -101,3 +101,5 @@
 - [x] Pagina /tools/site-migrator com SEO, exemplo e passagem para a demo.
 - [ ] Modo por endereco (URL) de paginas soltas: nao construido; precisa de servidor e contraria a regra das ferramentas 100% no browser.
 - [x] Refinamento: lista completa com pesquisa e teclas, inspetor por artigo (pre-visualizacao isolada, HTML limpo, original), paginas e tipos personalizados, logotipos reais e acabamento da marca; verificado no computador e telemovel.
+- [x] Webflow para Framer: ler os CSV das colecoes do Webflow (varios de uma vez), retirar colunas internas, limpar texto formatado, datas em ISO, CSV e JSON para o Framer; pagina propria /tools/webflow-to-framer.
+- [ ] Referencias entre colecoes do Webflow seguem como texto (slug); ligar no Framer continua manual.

@@ -1,5 +1,5 @@
-// Site migrator: reads a WordPress export file (WXR), cleans the post markup and
-// builds CMS import files. Runs in the browser only; nothing is uploaded or saved.
+// Site migrator: reads a WordPress export file (WXR) or Webflow collection exports (CSV), cleans the
+// markup and builds CMS import files. Runs in the browser only; nothing is uploaded or saved.
 
 import { csvSafe } from "@/lib/exports";
 import { clampLimit, type SpecSection } from "@/lib/copy-spec";
@@ -37,6 +37,8 @@ export type MigratedPost = {
   imageCount: number;
   /** The markup as it was in the export, for the before and after view. */
   source: string;
+  /** The other fields of a Webflow item, as name and short value, for the preview. */
+  fields?: [string, string][];
 };
 
 export type ContentType = { type: string; label: string; count: number };
@@ -51,6 +53,12 @@ export type Migration = {
   rawChars: number;
   cleanChars: number;
   imageCount: number;
+  /** Set for Webflow collections: the file to import, with every field the collection has. */
+  table?: { columns: string[]; rows: string[][] };
+  collection?: string;
+  /** Columns left out of the file because only Webflow uses them. */
+  dropped?: string[];
+  otherLocales?: number;
 };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -168,7 +176,18 @@ function unwrap(el: Element) {
   el.replaceWith(...Array.from(el.childNodes));
 }
 
-function cleanNode(parent: Element, base: string) {
+/** Webflow wraps videos in an embed service; the address of the video itself is the useful link. */
+function embedTarget(src: string): string {
+  try {
+    const u = new URL(src);
+    const inner = u.hostname.endsWith("embedly.com") ? u.searchParams.get("url") ?? u.searchParams.get("src") : null;
+    return inner && /^https?:\/\//i.test(inner) ? inner : src;
+  } catch {
+    return src;
+  }
+}
+
+function cleanNode(parent: Element, base: string, relative: boolean) {
   for (const node of Array.from(parent.childNodes)) {
     if (node.nodeType === 8) { node.remove(); continue; }
     if (node.nodeType !== 1) continue;
@@ -177,8 +196,9 @@ function cleanNode(parent: Element, base: string) {
     if (DROP.has(name)) { el.remove(); continue; }
     if (name === "iframe") {
       // Embeds cannot be imported as rich text, so the video or map survives as a link.
-      const src = safeUrl(el.getAttribute("src"), base);
-      if (!src) { el.remove(); continue; }
+      const found = safeUrl(el.getAttribute("src"), base);
+      if (!found) { el.remove(); continue; }
+      const src = embedTarget(found);
       const p = el.ownerDocument.createElement("p");
       const a = el.ownerDocument.createElement("a");
       a.setAttribute("href", src);
@@ -187,14 +207,17 @@ function cleanNode(parent: Element, base: string) {
       el.replaceWith(p);
       continue;
     }
-    cleanNode(el, base);
+    cleanNode(el, base, relative);
     if (name === "h1") el = rename(el, "h2");
     const tagName = el.tagName.toLowerCase();
     if (!KEEP.has(tagName)) {
-      if (BOXES.has(tagName) && !el.querySelector(BLOCKS)) rename(el, "p");
+      // A box inside a figure only holds the image, so it goes without leaving a paragraph behind.
+      if (BOXES.has(tagName) && parent.tagName !== "FIGURE" && !el.querySelector(BLOCKS)) rename(el, "p");
       else unwrap(el);
       continue;
     }
+    // A figure left with only a link, such as a video that became one, is not a figure any more.
+    if (tagName === "figure" && !el.querySelector("img,table,pre,blockquote")) { unwrap(el); continue; }
     if (tagName === "img") {
       const lazy = el.getAttribute("data-src") ?? el.getAttribute("data-lazy-src") ?? el.getAttribute("data-orig-file");
       const src = safeUrl(el.getAttribute("src"), base) || safeUrl(lazy, base);
@@ -202,7 +225,9 @@ function cleanNode(parent: Element, base: string) {
       el.setAttribute("src", src);
     }
     if (tagName === "a") {
-      const href = safeUrl(el.getAttribute("href"), base);
+      const raw = (el.getAttribute("href") ?? "").trim();
+      // Links inside the same site keep their path when the new site keeps its addresses.
+      const href = safeUrl(raw, base) || (relative && /^\/(?!\/)\S*$/.test(raw) ? raw : "");
       if (!href) { unwrap(el); continue; }
       el.setAttribute("href", href);
     }
@@ -240,21 +265,24 @@ function wrapLooseText(body: HTMLElement) {
   flush(null);
 }
 
+/** True for text made of spaces and invisible characters only, such as the spacer Webflow puts in empty paragraphs. */
+const blank = (text: string | null) => (text ?? "").replace(/[\s\u200b-\u200d\u2060\ufeff]/g, "") === "";
+
 function dropEmpty(body: HTMLElement) {
   for (let pass = 0; pass < 4; pass++) {
     let removed = 0;
     for (const el of Array.from(body.querySelectorAll("p,h2,h3,h4,h5,h6,li,ul,ol,blockquote,a,strong,em,b,i,u,s,figure,figcaption,pre,code,table"))) {
-      if ((el.textContent ?? "").trim() === "" && !el.querySelector("img") && !el.querySelector("hr")) { el.remove(); removed++; }
+      if (blank(el.textContent) && !el.querySelector("img") && !el.querySelector("hr")) { el.remove(); removed++; }
     }
     if (removed === 0) break;
   }
 }
 
 /** Cleans post markup to plain semantic HTML. The parsed document is inert, so nothing in the file ever runs. */
-export function cleanHtml(html: string, base = ""): { html: string; text: string; images: string[] } {
+export function cleanHtml(html: string, base = "", relative = false): { html: string; text: string; images: string[] } {
   const doc = new DOMParser().parseFromString(`<!doctype html><body>${stripShortcodes(html)}</body>`, "text/html");
   const body = doc.body;
-  cleanNode(body, base);
+  cleanNode(body, base, relative);
   wrapLooseText(body);
   for (const p of Array.from(body.querySelectorAll("p"))) {
     const first = p.firstChild;
@@ -341,8 +369,8 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
   return { site, type, posts, skipped, rawChars, cleanChars, imageCount };
 }
 
-function csv(rows: string[][]): string {
-  const esc = (v: string) => `"${csvSafe(v).replace(/"/g, '""')}"`;
+function csv(rows: string[][], safe: (v: string) => string = csvSafe): string {
+  const esc = (v: string) => `"${safe(v).replace(/"/g, '""')}"`;
   return rows.map((r) => r.map(esc).join(",")).join("\r\n");
 }
 
@@ -378,6 +406,11 @@ export function specFromPosts(posts: MigratedPost[]): SpecSection[] {
 
 const escapeHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+function fieldTable(post: MigratedPost): string {
+  if (!post.fields || post.fields.length === 0) return "";
+  return `<table class="fields">${post.fields.map(([name, v]) => `<tr><th>${escapeHtml(name)}</th><td>${escapeHtml(v) || "&ndash;"}</td></tr>`).join("")}</table>`;
+}
+
 export type PreviewTheme = { text: string; soft: string; line: string; fill: string; page: string };
 
 /**
@@ -394,11 +427,12 @@ export function previewDocument(post: MigratedPost, theme: PreviewTheme): string
     + `img::after{content:"Image not reachable: " attr(alt);position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:${theme.fill}}`
     + `blockquote{padding-left:14px;border-left:2px solid ${theme.line};color:${theme.soft}}figcaption{font-size:13px;color:${theme.soft};margin-top:6px}`
     + `pre,code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}pre{padding:12px;background:${theme.fill};border-radius:6px;overflow-x:auto}`
-    + `table{border-collapse:collapse;width:100%}td,th{border:1px solid ${theme.line};padding:6px 8px;text-align:left}hr{border:0;border-top:1px solid ${theme.line};margin:24px 0}`;
+    + `table{border-collapse:collapse;width:100%}td,th{border:1px solid ${theme.line};padding:6px 8px;text-align:left}hr{border:0;border-top:1px solid ${theme.line};margin:24px 0}`
+    + `.fields{font-size:13px;margin-bottom:24px}.fields th{width:32%;font-weight:500;color:${theme.soft};vertical-align:top}.fields td{vertical-align:top}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">`
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">`
     + `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@500&display=swap">`
-    + `<style>${css.replace(/</g, "")}</style><title>${escapeHtml(post.title)}</title></head><body>${post.body}</body></html>`;
+    + `<style>${css.replace(/</g, "")}</style><title>${escapeHtml(post.title)}</title></head><body>${fieldTable(post)}${post.body}</body></html>`;
 }
 
 /** A small made-up export so visitors can see the result without a file of their own. */
@@ -426,3 +460,199 @@ Read the <a href="https://www.planningportal.co.uk/" target="_blank" rel="noopen
 <item><title>Main menu</title><wp:post_id>301</wp:post_id><wp:status>publish</wp:status><wp:post_type>nav_menu_item</wp:post_type></item>
 </channel>
 </rss>`;
+
+
+// ---------------------------------------------------------------------------------------------
+// Webflow collection exports (CSV) to a Framer CMS import file.
+
+/** Reads CSV text into rows. Quoted cells may hold commas, quotes and line breaks. */
+export function parseCsv(text: string): string[][] {
+  const s = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let i = 0;
+  const endRow = () => { row.push(cell); cell = ""; if (row.some((v) => v !== "")) rows.push(row); row = []; };
+  while (i < s.length) {
+    const c = s.charAt(i);
+    if (c === '"' && cell === "") {
+      // Quoted cell: copy in runs up to each quote instead of one character at a time.
+      i++;
+      for (;;) {
+        const q = s.indexOf('"', i);
+        if (q === -1) { cell += s.slice(i); i = s.length; break; }
+        cell += s.slice(i, q);
+        if (s.charAt(q + 1) === '"') { cell += '"'; i = q + 2; continue; }
+        i = q + 1;
+        break;
+      }
+      continue;
+    }
+    if (c === ",") { row.push(cell); cell = ""; i++; continue; }
+    if (c === "\n" || c === "\r") { i += c === "\r" && s.charAt(i + 1) === "\n" ? 2 : 1; endRow(); continue; }
+    cell += c;
+    i++;
+  }
+  if (cell !== "" || row.length > 0) endRow();
+  return rows;
+}
+
+export type WebflowFile = { name: string; site: string; collection: string; header: string[]; rows: string[][] };
+
+// Columns Webflow adds to every export. Framer has no use for them, and its import would turn each into a text field.
+export const WEBFLOW_SYSTEM = ["Collection ID", "Locale ID", "Item ID", "Archived", "Draft", "Created On", "Updated On"];
+const HTML_CELL = /^\s*<(p|h[1-6]|ul|ol|blockquote|figure|div|img|table|pre)[\s>]/i;
+const IMAGE_URL = /^https?:\/\/\S+\.(?:png|jpe?g|webp|gif|avif|svg)(?:\?\S*)?$/i;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** Webflow writes dates like "Tue Mar 05 2024 09:30:00 GMT+0000 (Coordinated Universal Time)"; a CMS import needs ISO 8601. */
+export function webflowDate(v: string): string {
+  const m = /^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT([+-])(\d{2})(\d{2})/.exec(v.trim());
+  if (!m) return "";
+  const month = MONTHS.indexOf((m[1] ?? "").toLowerCase());
+  if (month === -1) return "";
+  const offset = (m[7] === "-" ? -1 : 1) * (Number(m[8]) * 60 + Number(m[9])) * 60000;
+  const ms = Date.UTC(Number(m[3]), month, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6])) - offset;
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : "";
+}
+
+/** Reads one Webflow collection export. The file name carries the site and collection names. */
+export function parseWebflowCsv(text: string, fileName: string): WebflowFile {
+  const [head, ...rows] = parseCsv(text);
+  const header = (head ?? []).map((h) => h.trim());
+  const has = (name: string) => header.some((h) => h.toLowerCase() === name);
+  if (!has("name") || !has("slug")) {
+    throw new Error("This CSV is not a Webflow collection export. In Webflow, open the CMS collection, choose Export and download the .csv file.");
+  }
+  const parts = fileName.replace(/\.csv$/i, "").replace(/\s\(\d+\)$/, "").split(" - ").map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1 && /^[0-9a-f]{16,}$/i.test(parts[parts.length - 1] ?? "")) parts.pop();
+  const site = parts.length > 1 ? parts[0] ?? "" : "";
+  const collection = (parts.length > 1 ? parts.slice(1).join(" - ") : parts[0]) || "Collection";
+  return { name: fileName, site, collection, header, rows };
+}
+
+/** Rows that are live in the main language: drafts, archived items and translated copies stay out. */
+function liveRows(file: WebflowFile): { rows: string[][]; unpublished: number; otherLocales: number } {
+  const at = (name: string) => file.header.findIndex((h) => h.toLowerCase() === name);
+  const archived = at("archived");
+  const draft = at("draft");
+  const locale = at("locale id");
+  const yes = (row: string[], i: number) => i >= 0 && (row[i] ?? "").trim().toLowerCase() === "true";
+  const main = locale >= 0 ? (file.rows.find((r) => (r[locale] ?? "").trim() !== "")?.[locale] ?? "").trim() : "";
+  const rows: string[][] = [];
+  let unpublished = 0;
+  let otherLocales = 0;
+  for (const row of file.rows) {
+    const rowLocale = locale >= 0 ? (row[locale] ?? "").trim() : "";
+    if (main && rowLocale && rowLocale !== main) { otherLocales++; continue; }
+    if (yes(row, archived) || yes(row, draft)) { unpublished++; continue; }
+    rows.push(row);
+  }
+  return { rows, unpublished, otherLocales };
+}
+
+/** One entry per collection file that has live items, in the order the files were given. */
+export function webflowTypes(files: WebflowFile[]): ContentType[] {
+  return files.map((f) => ({ type: f.name, label: f.collection, count: liveRows(f).rows.length })).filter((t) => t.count > 0);
+}
+
+/** Live items of one Webflow collection with every field kept, cleaned for a Framer CMS import. */
+export function convertWebflow(file: WebflowFile): Migration {
+  const live = liveRows(file);
+  const lower = file.header.map((h) => h.toLowerCase());
+  const nameAt = lower.indexOf("name");
+  const slugAt = lower.indexOf("slug");
+  const system = new Set(WEBFLOW_SYSTEM.map((c) => c.toLowerCase()));
+  const kept: number[] = [];
+  const dropped: string[] = [];
+  file.header.forEach((h, i) => {
+    if (i === nameAt || i === slugAt || h === "") return;
+    const empty = lower[i] === "published on" && live.rows.every((r) => (r[i] ?? "").trim() === "");
+    if (system.has(lower[i] ?? "") || empty) dropped.push(h); else kept.push(i);
+  });
+  const rich = new Set(kept.filter((i) => live.rows.some((r) => HTML_CELL.test(r[i] ?? ""))));
+
+  // First pass: clean every formatted cell, and find the field that holds the main text.
+  const weight = new Map<number, number>();
+  let rawChars = 0;
+  let cleanChars = 0;
+  const cleaned = live.rows.map((row) => {
+    const cells = new Map<number, ReturnType<typeof cleanHtml>>();
+    for (const i of rich) {
+      const c = cleanHtml(row[i] ?? "", "", true);
+      cells.set(i, c);
+      rawChars += (row[i] ?? "").length;
+      cleanChars += c.html.length;
+      weight.set(i, (weight.get(i) ?? 0) + c.html.length);
+    }
+    return cells;
+  });
+  let bodyAt = -1;
+  for (const i of rich) if (bodyAt === -1 || (weight.get(i) ?? 0) > (weight.get(bodyAt) ?? 0)) bodyAt = i;
+  const summaryAt = kept.find((i) => !rich.has(i) && /summary|excerpt|description|intro/.test(lower[i] ?? "")) ?? -1;
+  const dateAt = kept.find((i) => lower[i] === "published on") ?? -1;
+
+  // Framer's own title field is called Title, so Name maps onto it unless the collection already has a Title.
+  const columns = ["Slug", lower.includes("title") ? "Name" : "Title", ...kept.map((i) => file.header[i] ?? "")];
+  const used = new Set<string>();
+  const posts: MigratedPost[] = [];
+  const tableRows: string[][] = [];
+  let imageCount = 0;
+
+  live.rows.forEach((row, n) => {
+    const title = (row[nameAt] ?? "").trim() || "Untitled item";
+    // Webflow slugs are kept as they are, so old addresses and references to this item still match.
+    const baseSlug = (row[slugAt] ?? "").trim() || slugify(title) || "item";
+    let slug = baseSlug;
+    for (let i = 2; used.has(slug); i++) slug = `${baseSlug}-${i}`;
+    used.add(slug);
+
+    const cells = cleaned[n];
+    const out = kept.map((i) => cells?.get(i)?.html ?? (webflowDate(row[i] ?? "") || (row[i] ?? "").trim()));
+    const body = cells?.get(bodyAt);
+    const links = kept.filter((i) => !rich.has(i)).flatMap((i) => (row[i] ?? "").split(";").map((v) => v.trim()).filter((v) => IMAGE_URL.test(v)));
+    const images = new Set([...(body?.images ?? []), ...links]);
+    const dates = kept.map((i) => webflowDate(row[i] ?? "")).filter(Boolean);
+    imageCount += images.size;
+
+    const fields: [string, string][] = [];
+    kept.forEach((i, k) => {
+      if (i === bodyAt) return;
+      fields.push([file.header[i] ?? "", shorten(cells?.get(i)?.text ?? out[k] ?? "", 140)]);
+    });
+    posts.push({
+      title, slug, date: (dateAt >= 0 ? webflowDate(row[dateAt] ?? "") : "") || dates[0] || "",
+      summary: summaryAt >= 0 && (row[summaryAt] ?? "").trim() ? (row[summaryAt] ?? "").trim() : shorten(body?.text ?? "", 160),
+      body: body?.html ?? "", image: links[0] ?? body?.images[0] ?? "", categories: [], tags: [], author: "",
+      textLength: body?.text.length ?? 0, imageCount: images.size, source: bodyAt >= 0 ? (row[bodyAt] ?? "").trim() : "", fields,
+    });
+    tableRows.push([slug, title, ...out]);
+  });
+
+  return {
+    site: file.site, type: file.name, posts, skipped: { unpublished: live.unpublished, pages: 0 }, rawChars, cleanChars, imageCount,
+    table: { columns, rows: tableRows }, collection: file.collection, dropped, otherLocales: live.otherLocales,
+  };
+}
+
+/** Guards spreadsheet formulas like csvSafe, but leaves plain numbers and phone numbers as the collection has them. */
+const tableSafe = (v: string) => (/^[+-][\d\s().,-]*$/.test(v) ? v : csvSafe(v));
+
+/** A collection as a CSV for Framer's CMS import; Slug comes first because Framer matches items by it. */
+export function toTableCsv(table: { columns: string[]; rows: string[][] }): string {
+  return csv([table.columns, ...table.rows], tableSafe);
+}
+
+export function toTableJson(collection: string, table: { columns: string[]; rows: string[][] }): string {
+  return JSON.stringify({ collection, items: table.rows.map((r) => Object.fromEntries(table.columns.map((c, i) => [c, r[i] ?? ""]))) }, null, 2);
+}
+
+/** A small made-up Webflow collection export so visitors can see the result without a file of their own. */
+export const SAMPLE_WEBFLOW_NAME = "Halden Architects (sample) - Blog Posts.csv";
+export const SAMPLE_WEBFLOW = `Name,Slug,Collection ID,Locale ID,Item ID,Archived,Draft,Created On,Updated On,Published On,Post Body,Post Summary,Main Image,Featured,Author
+How long does a house extension take?,how-long-does-a-house-extension-take,65f0a1b2c3d4e5f6a7b8c9d0,65f0a1b2c3d4e5f6a7b8c9d1,65f0a1b2c3d4e5f6a7b8c9e1,false,false,Tue Mar 05 2024 09:30:00 GMT+0000 (Coordinated Universal Time),Mon Apr 08 2024 16:12:44 GMT+0000 (Coordinated Universal Time),Tue Mar 05 2024 10:02:11 GMT+0000 (Coordinated Universal Time),"<h2 id="""">Plan for eight to twelve months</h2><p id="""">Most single-storey extensions take <strong id="""">eight to twelve months</strong> from first sketch to moving back in.</p><p id="""">\u200d</p><ul role=""list""><li id="""">Design and planning: three to four months</li><li id="""">Building work: four to six months</li></ul><p id="""">See <a href=""/projects/kew-timber-extension"" id="""">the Kew extension</a> for a real timeline.</p>","Most single-storey extensions take eight to twelve months, from first sketch to moving back in.",https://cdn.prod.website-files.com/65f0a1b2c3d4e5f6a7b8c9aa/65f0a1b2c3d4e5f6a7b8c9ab_kew-extension.jpg,true,mara-halden
+Do you need planning permission for a loft conversion?,loft-conversion-planning-permission,65f0a1b2c3d4e5f6a7b8c9d0,65f0a1b2c3d4e5f6a7b8c9d1,65f0a1b2c3d4e5f6a7b8c9e2,false,false,Sat May 18 2024 14:00:00 GMT+0000 (Coordinated Universal Time),Sat May 18 2024 14:20:09 GMT+0000 (Coordinated Universal Time),Sat May 18 2024 14:21:30 GMT+0000 (Coordinated Universal Time),"<p id="""">Many loft conversions fall under permitted development, so they need no planning application.</p><p id="""">You will still need building regulations approval, whatever the size.</p><figure class=""w-richtext-figure-type-video w-richtext-align-fullwidth"" style=""padding-bottom:56.25%"" data-rt-type=""video"" data-rt-align=""fullwidth""><div id=""""><iframe allowfullscreen=""true"" frameborder=""0"" scrolling=""no"" src=""https://www.youtube.com/embed/halden-loft-tour"" title=""Loft tour""></iframe></div></figure><p id="""">Read the <a href=""https://www.planningportal.co.uk/"" target=""_blank"" id="""">Planning Portal guidance</a> before you start.</p>","Many loft conversions need no planning application, but all of them need building regulations approval.",https://cdn.prod.website-files.com/65f0a1b2c3d4e5f6a7b8c9aa/65f0a1b2c3d4e5f6a7b8c9ac_loft.jpg,false,mara-halden
+What an architect does at each stage,what-an-architect-does,65f0a1b2c3d4e5f6a7b8c9d0,65f0a1b2c3d4e5f6a7b8c9d1,65f0a1b2c3d4e5f6a7b8c9e3,false,false,Mon Sep 02 2024 08:15:00 GMT+0000 (Coordinated Universal Time),Mon Sep 02 2024 08:40:00 GMT+0000 (Coordinated Universal Time),Mon Sep 02 2024 09:15:00 GMT+0100 (British Summer Time),"<h2 id="""">Survey and brief</h2><p id="""">We measure the house and agree what the project must do.</p><h2 id="""">Drawings and approvals</h2><p id="""">We prepare the drawings and handle the applications.</p><p id="""">\u200d</p>","From the first survey to the final snag list, stage by stage.",https://cdn.prod.website-files.com/65f0a1b2c3d4e5f6a7b8c9aa/65f0a1b2c3d4e5f6a7b8c9ad_stages.jpg,false,jon-reyes
+Notes for the autumn newsletter,autumn-newsletter,65f0a1b2c3d4e5f6a7b8c9d0,65f0a1b2c3d4e5f6a7b8c9d1,65f0a1b2c3d4e5f6a7b8c9e4,false,true,Tue Oct 01 2024 11:00:00 GMT+0000 (Coordinated Universal Time),Tue Oct 01 2024 11:00:00 GMT+0000 (Coordinated Universal Time),,"<p id="""">Unfinished.</p>",,,false,jon-reyes
+Our first office,our-first-office,65f0a1b2c3d4e5f6a7b8c9d0,65f0a1b2c3d4e5f6a7b8c9d1,65f0a1b2c3d4e5f6a7b8c9e5,true,false,Fri Jan 13 2023 09:00:00 GMT+0000 (Coordinated Universal Time),Fri Jan 13 2023 09:00:00 GMT+0000 (Coordinated Universal Time),Fri Jan 13 2023 09:05:00 GMT+0000 (Coordinated Universal Time),"<p id="""">We have moved since.</p>",,,false,mara-halden
+`;

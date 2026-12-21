@@ -43,6 +43,7 @@ import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as TemplatesSlugRouteImport } from './routes/templates_.$slug'
 import { Route as ToolsCopySpecGeneratorRouteImport } from './routes/tools/copy-spec-generator'
 import { Route as ToolsSiteMigratorRouteImport } from './routes/tools/site-migrator'
+import { Route as ToolsWebflowToFramerRouteImport } from './routes/tools/webflow-to-framer'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as AppRequestsIdRouteImport } from './routes/app/requests/$id'
 import { Route as ApiPublicCronNotificationsRouteImport } from './routes/api/public/cron/notifications'
@@ -224,6 +225,11 @@ const ToolsSiteMigratorRoute = ToolsSiteMigratorRouteImport.update({
   path: '/tools/site-migrator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsWebflowToFramerRoute = ToolsWebflowToFramerRouteImport.update({
+  id: '/tools/webflow-to-framer',
+  path: '/tools/webflow-to-framer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe-webhook',
   path: '/api/public/stripe-webhook',
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/templates/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/tools/site-migrator': typeof ToolsSiteMigratorRoute
+  '/tools/webflow-to-framer': typeof ToolsWebflowToFramerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/templates/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/tools/site-migrator': typeof ToolsSiteMigratorRoute
+  '/tools/webflow-to-framer': typeof ToolsWebflowToFramerRoute
   '/app': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -353,6 +361,7 @@ export interface FileRoutesById {
   '/templates_/$slug': typeof TemplatesSlugRoute
   '/tools/copy-spec-generator': typeof ToolsCopySpecGeneratorRoute
   '/tools/site-migrator': typeof ToolsSiteMigratorRoute
+  '/tools/webflow-to-framer': typeof ToolsWebflowToFramerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
   '/app/requests/$id': typeof AppRequestsIdRoute
@@ -394,6 +403,7 @@ export interface FileRouteTypes {
     | '/templates/$slug'
     | '/tools/copy-spec-generator'
     | '/tools/site-migrator'
+    | '/tools/webflow-to-framer'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -432,6 +442,7 @@ export interface FileRouteTypes {
     | '/templates/$slug'
     | '/tools/copy-spec-generator'
     | '/tools/site-migrator'
+    | '/tools/webflow-to-framer'
     | '/app'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -471,6 +482,7 @@ export interface FileRouteTypes {
     | '/templates_/$slug'
     | '/tools/copy-spec-generator'
     | '/tools/site-migrator'
+    | '/tools/webflow-to-framer'
     | '/app/'
     | '/api/public/stripe-webhook'
     | '/app/requests/$id'
@@ -506,6 +518,7 @@ export interface RootRouteChildren {
   TemplatesSlugRoute: typeof TemplatesSlugRoute
   ToolsCopySpecGeneratorRoute: typeof ToolsCopySpecGeneratorRoute
   ToolsSiteMigratorRoute: typeof ToolsSiteMigratorRoute
+  ToolsWebflowToFramerRoute: typeof ToolsWebflowToFramerRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicCronNotificationsRoute: typeof ApiPublicCronNotificationsRoute
 }
@@ -750,6 +763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsSiteMigratorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/webflow-to-framer': {
+      id: '/tools/webflow-to-framer'
+      path: '/tools/webflow-to-framer'
+      fullPath: '/tools/webflow-to-framer'
+      preLoaderRoute: typeof ToolsWebflowToFramerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/stripe-webhook': {
       id: '/api/public/stripe-webhook'
       path: '/api/public/stripe-webhook'
@@ -826,6 +846,7 @@ const rootRouteChildren: RootRouteChildren = {
   TemplatesSlugRoute: TemplatesSlugRoute,
   ToolsCopySpecGeneratorRoute: ToolsCopySpecGeneratorRoute,
   ToolsSiteMigratorRoute: ToolsSiteMigratorRoute,
+  ToolsWebflowToFramerRoute: ToolsWebflowToFramerRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicCronNotificationsRoute: ApiPublicCronNotificationsRoute,
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  FRAMER_COLUMNS, SAMPLE_EXPORT, WEBFLOW_COLUMNS,
-  cleanHtml, contentTypes, convert, migrate, parseWxr, previewDocument, specFromPosts, stripShortcodes, toFramerCsv, toJson, toWebflowCsv,
+  FRAMER_COLUMNS, SAMPLE_EXPORT, SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME, WEBFLOW_COLUMNS,
+  cleanHtml, contentTypes, convert, convertWebflow, migrate, parseCsv, parseWebflowCsv, parseWxr, previewDocument, specFromPosts, stripShortcodes,
+  toFramerCsv, toJson, toTableCsv, toTableJson, toWebflowCsv, webflowDate, webflowTypes,
 } from "@/lib/site-migrator";
 
 const wxr = (items: string) => `<rss version="2.0"><channel><title>Old site</title><link>https://old.example/</link>${items}</channel></rss>`;
@@ -127,5 +128,122 @@ describe("site migrator", () => {
   it("suggests limits from the longest title and summary found", () => {
     const { posts } = migrate(wxr(post("A title of 22 chars ok", "a", "<p>Short text.</p>")));
     expect(specFromPosts(posts)).toEqual([{ title: "Blog post", fields: [{ label: "Title", max: 30 }, { label: "Summary", max: 20 }] }]);
+  });
+});
+
+describe("webflow to framer", () => {
+  const sample = () => convertWebflow(parseWebflowCsv(SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME));
+  const file = (csv: string, name = "Site - Things.csv") => parseWebflowCsv(csv, name);
+
+  it("reads quoted cells with commas, quotes and line breaks", () => {
+    expect(parseCsv('\ufeffName,Slug\r\n"A, ""quoted""\nline",a\r\n\r\n"",b\nlast,c')).toEqual([["Name", "Slug"], ['A, "quoted"\nline', "a"], ["", "b"], ["last", "c"]]);
+  });
+
+  it("reads the site and collection names from the file name", () => {
+    const f = parseWebflowCsv(SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME);
+    expect([f.site, f.collection]).toEqual(["Halden Architects (sample)", "Blog Posts"]);
+    expect(file("Name,Slug\nA,a", "My Site - Team Members - 65f0a1b2c3d4e5f6a7b8c9d0 (1).csv").collection).toBe("Team Members");
+    expect(file("Name,Slug\nA,a", "authors.csv")).toMatchObject({ site: "", collection: "authors" });
+  });
+
+  it("refuses a CSV that is not a Webflow collection export", () => {
+    expect(() => file("Title,Body\nA,b")).toThrow(/not a Webflow collection export/);
+    expect(() => file("")).toThrow(/not a Webflow collection export/);
+  });
+
+  it("leaves out drafts and archived items and counts them", () => {
+    const m = sample();
+    expect(m.posts.map((p) => p.slug)).toEqual(["how-long-does-a-house-extension-take", "loft-conversion-planning-permission", "what-an-architect-does"]);
+    expect(m.skipped.unpublished).toBe(2);
+    expect(webflowTypes([parseWebflowCsv(SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME)])).toEqual([{ type: SAMPLE_WEBFLOW_NAME, label: "Blog Posts", count: 3 }]);
+  });
+
+  it("removes the columns only Webflow uses and keeps every field of the collection", () => {
+    const m = sample();
+    expect(m.table?.columns).toEqual(["Slug", "Title", "Published On", "Post Body", "Post Summary", "Main Image", "Featured", "Author"]);
+    expect(m.dropped).toEqual(["Collection ID", "Locale ID", "Item ID", "Archived", "Draft", "Created On", "Updated On"]);
+    expect(m.table?.rows[0]?.slice(4)).toEqual([
+      "Most single-storey extensions take eight to twelve months, from first sketch to moving back in.",
+      "https://cdn.prod.website-files.com/65f0a1b2c3d4e5f6a7b8c9aa/65f0a1b2c3d4e5f6a7b8c9ab_kew-extension.jpg", "true", "mara-halden",
+    ]);
+  });
+
+  it("cleans Webflow rich text: no ids, classes, spacer paragraphs or embeds, links inside the site kept", () => {
+    const m = sample();
+    const first = m.posts[0]?.body ?? "";
+    expect(first).not.toMatch(/id=|role=|class=|style=|\u200d/);
+    expect(first).toBe('<h2>Plan for eight to twelve months</h2><p>Most single-storey extensions take <strong>eight to twelve months</strong> from first sketch to moving back in.</p><ul><li>Design and planning: three to four months</li><li>Building work: four to six months</li></ul><p>See <a href="/projects/kew-timber-extension">the Kew extension</a> for a real timeline.</p>');
+    expect(m.posts[1]?.body).toContain('<p><a href="https://www.youtube.com/embed/halden-loft-tour">https://www.youtube.com/embed/halden-loft-tour</a></p>');
+    expect(m.posts[1]?.body).not.toMatch(/<figure|<iframe|<div/);
+    expect(m.posts[2]?.body.endsWith("<p>We prepare the drawings and handle the applications.</p>")).toBe(true);
+    expect(m.posts[0]?.source).toContain('<p id="">');
+  });
+
+  it("keeps an image figure without the wrapper Webflow adds, and never a script link", () => {
+    const html = '<figure class="w-richtext-figure-type-image" style="max-width:800px" data-rt-type="image"><div><img src="https://cdn.example/a.jpg" loading="lazy" alt="Oak frame"></div><figcaption>The frame</figcaption></figure><p><a href="javascript:alert(1)">x</a> <a href="//evil.example/x">y</a></p>';
+    expect(cleanHtml(html, "", true).html).toBe('<figure><img src="https://cdn.example/a.jpg" alt="Oak frame"><figcaption>The frame</figcaption></figure><p>x <a href="https://evil.example/x">y</a></p>');
+  });
+
+  it("uses the video address behind Webflow's embed service", () => {
+    const src = "https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fwww.youtube.com%2Fembed%2Fabc&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc&type=text%2Fhtml";
+    expect(cleanHtml(`<figure><div><iframe src="${src}"></iframe></div></figure>`).html).toBe('<p><a href="https://www.youtube.com/watch?v=abc">https://www.youtube.com/watch?v=abc</a></p>');
+  });
+
+  it("rewrites Webflow dates to ISO in UTC, whatever the time zone of the export", () => {
+    expect(webflowDate("Tue Mar 05 2024 10:02:11 GMT+0000 (Coordinated Universal Time)")).toBe("2024-03-05T10:02:11.000Z");
+    expect(webflowDate("Mon Sep 02 2024 09:15:00 GMT+0100 (British Summer Time)")).toBe("2024-09-02T08:15:00.000Z");
+    expect(webflowDate("Sun Dec 31 2023 20:30:00 GMT-0500 (Eastern Standard Time)")).toBe("2024-01-01T01:30:00.000Z");
+    expect(webflowDate("March 5")).toBe("");
+    const m = sample();
+    expect(m.table?.rows.map((r) => r[2])).toEqual(["2024-03-05T10:02:11.000Z", "2024-05-18T14:21:30.000Z", "2024-09-02T08:15:00.000Z"]);
+    expect(m.posts[0]?.date).toBe("2024-03-05T10:02:11.000Z");
+  });
+
+  it("keeps slugs exactly as Webflow has them and separates items that share one", () => {
+    const m = convertWebflow(file("Name,Slug\nOne,my_item\nTwo,my_item\nCaf\u00e9 life,"));
+    expect(m.posts.map((p) => p.slug)).toEqual(["my_item", "my_item-2", "cafe-life"]);
+    expect(m.table?.rows.map((r) => r[0])).toEqual(["my_item", "my_item-2", "cafe-life"]);
+  });
+
+  it("converts a collection with no rich text, such as authors, field by field", () => {
+    const m = convertWebflow(file('Name,Slug,Item ID,Role,Photo,Order,Phone\nMara Halden,mara-halden,1,Director,https://cdn.example/mara.png,-1,+44 20 7946 0000\n"=cmd()",x,2,@role,,2,', "Halden - Authors.csv"));
+    expect(m.table?.columns).toEqual(["Slug", "Title", "Role", "Photo", "Order", "Phone"]);
+    expect(m.posts[0]).toMatchObject({ body: "", image: "https://cdn.example/mara.png", imageCount: 1 });
+    expect(m.posts[0]?.fields).toEqual([["Role", "Director"], ["Photo", "https://cdn.example/mara.png"], ["Order", "-1"], ["Phone", "+44 20 7946 0000"]]);
+    // Numbers and phone numbers stay as they are; anything a spreadsheet would run as a formula is neutralised.
+    const csv = toTableCsv(m.table ?? { columns: [], rows: [] });
+    expect(csv.split("\r\n")[1]).toBe('"mara-halden","Mara Halden","Director","https://cdn.example/mara.png","-1","+44 20 7946 0000"');
+    expect(csv.split("\r\n")[2]).toBe(`"x","'=cmd()","'@role","","2",""`);
+  });
+
+  it("keeps Name when the collection already has a Title field, and drops an empty Published On", () => {
+    const m = convertWebflow(file("Name,Slug,Published On,Title\nA,a,,Dr"));
+    expect(m.table?.columns).toEqual(["Slug", "Name", "Title"]);
+    expect(m.dropped).toEqual(["Published On"]);
+  });
+
+  it("exports the main language only on a translated site", () => {
+    const m = convertWebflow(file("Name,Slug,Locale ID\nHello,hello,en1\nOl\u00e1,hello,pt1\nBye,bye,en1"));
+    expect(m.posts.map((p) => p.title)).toEqual(["Hello", "Bye"]);
+    expect(m.otherLocales).toBe(1);
+  });
+
+  it("writes one row per item under the cleaned column names, and the same items as JSON", () => {
+    const m = sample();
+    const table = m.table ?? { columns: [], rows: [] };
+    const rows = parseCsv(toTableCsv(table));
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual(table.columns);
+    expect(rows[1]?.[3]).toBe(m.posts[0]?.body);
+    const json = JSON.parse(toTableJson("Blog Posts", table));
+    expect(json.collection).toBe("Blog Posts");
+    expect(json.items[2]).toMatchObject({ Slug: "what-an-architect-does", Title: "What an architect does at each stage", Featured: "false", Author: "jon-reyes" });
+  });
+
+  it("lists the other fields of an item in the preview, escaped", () => {
+    const [p] = convertWebflow(file('Name,Slug,Role,Bio\nA,a,"<b>Lead</b>","<p>Hi</p>"')).posts;
+    if (!p) throw new Error("no item");
+    const doc = previewDocument(p, { text: "black", soft: "gray", line: "silver", fill: "white", page: "white" });
+    expect(doc).toContain('<table class="fields"><tr><th>Role</th><td>&lt;b&gt;Lead&lt;/b&gt;</td></tr></table><p>Hi</p>');
   });
 });
