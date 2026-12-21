@@ -119,6 +119,7 @@ function Portal() {
   if (!valid || q.error) return <Unavailable />;
   if (!q.data) return (
     <div className="mx-auto max-w-3xl space-y-4 p-6" aria-label="Loading">
+      <h1 className="sr-only">Loading your website content request</h1>
       <div className="h-8 w-1/2 animate-pulse rounded-md bg-muted" />
       <div className="h-10 animate-pulse rounded-md bg-muted/70" />
       <div className="h-64 animate-pulse rounded-lg border border-border bg-muted/50" />
@@ -168,6 +169,7 @@ function Portal() {
   return (
     <div className="min-h-screen bg-background" style={brandStyle}>
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+        <h1 className="mb-4 text-section text-balance">Send website content to {p.request.agency_name}</h1>
         {sent === "sent" && (
           <div role="status" aria-live="polite" className="mb-4 flex items-start gap-3 rounded-md border border-border bg-seal/12 p-5">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-seal/12 text-seal"><Check className="size-4" aria-hidden /></span>
@@ -182,6 +184,7 @@ function Portal() {
             context={`For ${p.request.client_name}${p.request.due_date ? ` · due ${fmtDate(p.request.due_date)}${daysLeft(p.request.due_date)}` : ""}`}
             title={p.request.title || `Website content for ${p.request.agency_name}`}
             pct={pct}
+            titleAs="h2"
           />
           <PortalTabs current={cur} onSelect={setTab} items={p.sections.map((s) => { const fs = s.fields ?? []; return { key: s.id, title: s.title, total: fs.length, done: fs.filter((f) => isDone(subs.get(f.id)?.status)).length }; })} />
           {changes > 0 && (

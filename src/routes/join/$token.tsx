@@ -55,9 +55,9 @@ function Join() {
     <SiteShell>
     <div className="grid min-h-[60vh] place-items-center px-6 page-y">
       <Card className="w-full max-w-sm space-y-4">
-        {info === undefined && <div className="h-16 animate-pulse rounded-md bg-muted" />}
-        {info === null && <p className="text-sm">This invite link doesn't exist.</p>}
-        {info && (info.expired || info.accepted) && <p className="text-sm">This invite has expired or was already used. Ask the agency owner for a new one.</p>}
+        {info === undefined && <><h1 className="sr-only">Loading your team invite</h1><div className="h-16 animate-pulse rounded-md bg-muted" /></>}
+        {info === null && <h1 className="font-display text-xl font-semibold tracking-[-0.02em]">This invite link doesn't exist</h1>}
+        {info && (info.expired || info.accepted) && <div><h1 className="font-display text-xl font-semibold tracking-[-0.02em]">This invite is no longer available</h1><p className="mt-2 text-sm text-muted-foreground">It has expired or was already used. Ask the agency owner for a new one.</p></div>}
         {info && !info.expired && !info.accepted && (
           <>
             <div>
