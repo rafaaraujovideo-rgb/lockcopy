@@ -4,10 +4,10 @@
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Template pages show unfilled placeholders | mid | failing |
-| No evidence supports a specific growth action yet | low | passing |
-| Search listings describe the pages | low | passing |
-| Shared-link previews describe the pages | low | passing |
+| Expand the website launch checklist guide | low | failing |
+| Public page content is clear and useful | low | passing |
+| Page titles and descriptions are specific | low | passing |
+| Social previews describe the site accurately | low | passing |
 | Structured data matches the product | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
