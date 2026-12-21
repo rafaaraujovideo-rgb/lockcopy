@@ -30,6 +30,14 @@ describe("site migrator", () => {
     expect(out).toBe("<p>Hi there</p>");
   });
 
+  it("ignores a site address in the file that is not a web address", () => {
+    const xml = `<rss version="2.0"><channel><title>X</title><link>javascript:alert(1)</link>${post("A", "a", '<p><a href="/about">About</a></p><img src="/a.png">')}</channel></rss>`;
+    const m = migrate(xml);
+    expect(m.posts[0]?.body).toBe("<p>About</p>");
+    expect(m.posts[0]?.image).toBe("");
+    expect(toWebflowCsv(m.posts)).not.toContain("javascript:");
+  });
+
   it("turns blank-line paragraphs from the classic editor into real paragraphs", () => {
     const body = migrate(SAMPLE_EXPORT).posts[1]?.body ?? "";
     expect(body).toContain("<p>You will still need building regulations approval, whatever the size.</p>");

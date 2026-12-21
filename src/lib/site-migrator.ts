@@ -129,7 +129,8 @@ export function safeUrl(v: string | null, base: string): string {
   const u = (v ?? "").trim();
   if (/^https?:\/\//i.test(u) || /^(mailto|tel):/i.test(u)) return u;
   if (u.startsWith("//")) return `https:${u}`;
-  if (u.startsWith("/") && base) return base + u;
+  // The base comes from the file too, so it must be a web address before anything is joined to it.
+  if (u.startsWith("/") && /^https?:\/\//i.test(base)) return base + u;
   return "";
 }
 
