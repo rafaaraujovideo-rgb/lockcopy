@@ -1,1 +1,2 @@
 - Free tools here run fully in the browser (logic in src/lib, nothing saved) and hand off to `/demo` through a validated search param, so they attract search visitors without accounts or backend cost.
+- HTML from a visitor's file is shown only in a permission-less sandboxed frame with its own content policy (previewDocument), never injected into the page, so a hostile file cannot reach a signed-in session.

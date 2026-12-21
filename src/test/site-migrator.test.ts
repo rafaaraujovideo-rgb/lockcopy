@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FRAMER_COLUMNS, SAMPLE_EXPORT, WEBFLOW_COLUMNS,
-  cleanHtml, migrate, parseWxr, specFromPosts, stripShortcodes, toFramerCsv, toJson, toWebflowCsv,
+  cleanHtml, contentTypes, convert, migrate, parseWxr, previewDocument, specFromPosts, stripShortcodes, toFramerCsv, toJson, toWebflowCsv,
 } from "@/lib/site-migrator";
 
 const wxr = (items: string) => `<rss version="2.0"><channel><title>Old site</title><link>https://old.example/</link>${items}</channel></rss>`;
@@ -94,6 +94,34 @@ describe("site migrator", () => {
   it("refuses a file that is not a WordPress export", () => {
     expect(() => parseWxr("<html><body>Hello</body></html>")).toThrow(/not a WordPress export/);
     expect(() => parseWxr("Name,Slug\nA,a")).toThrow(/not a WordPress export/);
+  });
+
+  it("lists pages and custom types next to posts and leaves out menus and other internal items", () => {
+    const parsed = parseWxr(SAMPLE_EXPORT);
+    expect(contentTypes(parsed.items)).toEqual([
+      { type: "post", label: "Posts", count: 3 },
+      { type: "page", label: "Pages", count: 1 },
+      { type: "project", label: "Project", count: 2 },
+    ]);
+    const projects = convert(parsed, "project");
+    expect(projects.posts.map((p) => p.slug)).toEqual(["kew-timber-extension", "richmond-loft-studio"]);
+    expect(projects.posts[0]?.body).toBe("<p>A single-storey oak frame added to a 1930s semi, finished in ten months.</p>");
+    expect(convert(parsed, "page").posts.map((p) => p.title)).toEqual(["About"]);
+  });
+
+  it("keeps the original markup of each item for the before and after view", () => {
+    const first = migrate(SAMPLE_EXPORT).posts[0];
+    expect(first?.source).toContain("elementor-widget-container");
+    expect(first?.body).not.toContain("elementor");
+  });
+
+  it("builds a preview page that cannot run scripts and escapes the title", () => {
+    const [p] = migrate(wxr(post("Tom &lt;script&gt;alert(1)&lt;/script&gt;", "tom", "<p>Body</p>"))).posts;
+    if (!p) throw new Error("no post");
+    const doc = previewDocument(p, { text: "black", soft: "gray", line: "silver", fill: "white", page: "white" });
+    expect(doc).toContain("default-src 'none'");
+    expect(doc).not.toMatch(/script-src|<script/);
+    expect(doc).toContain("<title>Tom &lt;script&gt;alert(1)&lt;/script&gt;</title></head><body><p>Body</p></body>");
   });
 
   it("suggests limits from the longest title and summary found", () => {

@@ -100,3 +100,4 @@
 - [x] Motor do migrador (export do WordPress, limpeza, CSV Webflow/Framer, JSON) com testes.
 - [x] Pagina /tools/site-migrator com SEO, exemplo e passagem para a demo.
 - [ ] Modo por endereco (URL) de paginas soltas: nao construido; precisa de servidor e contraria a regra das ferramentas 100% no browser.
+- [x] Refinamento: lista completa com pesquisa e teclas, inspetor por artigo (pre-visualizacao isolada, HTML limpo, original), paginas e tipos personalizados, logotipos reais e acabamento da marca; verificado no computador e telemovel.

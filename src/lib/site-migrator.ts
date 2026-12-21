@@ -35,17 +35,22 @@ export type MigratedPost = {
   author: string;
   textLength: number;
   imageCount: number;
+  /** The markup as it was in the export, for the before and after view. */
+  source: string;
 };
+
+export type ContentType = { type: string; label: string; count: number };
+export type ParsedExport = { site: string; link: string; items: RawItem[] };
 
 export type Migration = {
   site: string;
+  /** The content type these items came from: "post", "page" or a custom type. */
+  type: string;
   posts: MigratedPost[];
   skipped: { unpublished: number; pages: number };
   rawChars: number;
   cleanChars: number;
   imageCount: number;
-  /** First post before and after cleaning, for the on-page comparison. */
-  sample: { before: string; after: string } | undefined;
 };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -83,7 +88,7 @@ function terms(block: string, domain: string): string[] {
 }
 
 /** Reads every item of a WordPress export without building an XML tree, so one stray character does not fail the file. */
-export function parseWxr(xml: string): { site: string; link: string; items: RawItem[] } {
+export function parseWxr(xml: string): ParsedExport {
   if (!/<rss[\s>]/.test(xml) || !/<channel[\s>]/.test(xml)) {
     throw new Error("This file is not a WordPress export. In WordPress, open Tools, then Export, and download the .xml file.");
   }
@@ -272,9 +277,35 @@ function shorten(text: string, max: number): string {
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, "")}...`;
 }
 
+// Items WordPress and page builders store next to the content: menus, revisions, saved layouts, form definitions.
+const INTERNAL_TYPE = /^(attachment|revision|nav_menu_item|custom_css|customize_changeset|oembed_cache|user_request|wp_.+|elementor_.+|e-landing-page|et_.+|acf-.+|wpcf7_.+|vc_.+|fl-.+|shop_.+|jp_.+|feedback|scheduled-action|jet-.+)$/;
+
+function typeLabel(type: string): string {
+  if (type === "post") return "Posts";
+  if (type === "page") return "Pages";
+  const words = type.replace(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Content types with at least one published item: posts first, then pages, then custom types by size. */
+export function contentTypes(items: RawItem[]): ContentType[] {
+  const counts = new Map<string, number>();
+  for (const it of items) {
+    if (it.status !== "publish" || INTERNAL_TYPE.test(it.type)) continue;
+    counts.set(it.type, (counts.get(it.type) ?? 0) + 1);
+  }
+  const rank = (t: string) => (t === "post" ? 0 : t === "page" ? 1 : 2);
+  return Array.from(counts, ([type, count]) => ({ type, label: typeLabel(type), count }))
+    .sort((a, b) => rank(a.type) - rank(b.type) || b.count - a.count || a.type.localeCompare(b.type));
+}
+
 /** Published posts of an export, cleaned and ready for a CMS import. */
-export function migrate(xml: string): Migration {
-  const { site, link, items } = parseWxr(xml);
+export function migrate(xml: string, type = "post"): Migration {
+  return convert(parseWxr(xml), type);
+}
+
+/** Published items of one content type from an export that was already read. */
+export function convert({ site, link, items }: ParsedExport, type = "post"): Migration {
   const attachments = new Map<string, string>();
   for (const it of items) if (it.type === "attachment" && it.id && it.attachmentUrl) attachments.set(it.id, it.attachmentUrl);
 
@@ -284,11 +315,9 @@ export function migrate(xml: string): Migration {
   let rawChars = 0;
   let cleanChars = 0;
   let imageCount = 0;
-  let sample: Migration["sample"];
 
   for (const it of items) {
-    if (it.type === "page") { skipped.pages++; continue; }
-    if (it.type !== "post") continue;
+    if (it.type !== type) { if (it.type === "page") skipped.pages++; continue; }
     if (it.status !== "publish") { skipped.unpublished++; continue; }
     const clean = cleanHtml(it.content, link);
     const title = it.title.trim() || "Untitled post";
@@ -304,13 +333,12 @@ export function migrate(xml: string): Migration {
     rawChars += it.content.length;
     cleanChars += clean.html.length;
     imageCount += postImages.size;
-    sample ??= { before: it.content.trim(), after: clean.html };
     posts.push({
       title, slug, date: isoDate(it.date), summary: shorten(excerpt || clean.text, 160), body: clean.html, image,
-      categories: it.categories, tags: it.tags, author: it.author, textLength: clean.text.length, imageCount: postImages.size,
+      categories: it.categories, tags: it.tags, author: it.author, textLength: clean.text.length, imageCount: postImages.size, source: it.content.trim(),
     });
   }
-  return { site, posts, skipped, rawChars, cleanChars, imageCount, sample };
+  return { site, type, posts, skipped, rawChars, cleanChars, imageCount };
 }
 
 function csv(rows: string[][]): string {
@@ -348,6 +376,31 @@ export function specFromPosts(posts: MigratedPost[]): SpecSection[] {
   ] }];
 }
 
+const escapeHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export type PreviewTheme = { text: string; soft: string; line: string; fill: string; page: string };
+
+/**
+ * A standalone page showing one cleaned item, for a sandboxed frame. Its policy allows images, styles and
+ * fonts only, so even markup the cleaner missed could not run or reach the page around it.
+ */
+export function previewDocument(post: MigratedPost, theme: PreviewTheme): string {
+  const css = `body{margin:0;padding:20px 24px 32px;background:${theme.page};color:${theme.text};font:15px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.005em;overflow-wrap:anywhere}`
+    + `h2{font-size:19px;line-height:1.3;letter-spacing:-.018em;font-weight:600;margin:28px 0 8px}body>:first-child{margin-top:0}h3,h4,h5,h6{font-size:16px;font-weight:600;margin:24px 0 6px}`
+    + `p,ul,ol,blockquote,pre,table,figure{margin:0 0 14px}ul,ol{padding-left:22px}li{margin:4px 0}`
+    + `a{color:inherit;text-decoration:underline;text-underline-offset:3px;pointer-events:none}`
+    + `img{display:block;position:relative;max-width:100%;height:auto;min-height:48px;border-radius:6px;background:${theme.fill};color:${theme.soft};font-size:13px}`
+    // Only an image that failed to load draws this, so a missing file reads as a labelled slot instead of a broken icon.
+    + `img::after{content:"Image not reachable: " attr(alt);position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;border-radius:6px;background:${theme.fill}}`
+    + `blockquote{padding-left:14px;border-left:2px solid ${theme.line};color:${theme.soft}}figcaption{font-size:13px;color:${theme.soft};margin-top:6px}`
+    + `pre,code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}pre{padding:12px;background:${theme.fill};border-radius:6px;overflow-x:auto}`
+    + `table{border-collapse:collapse;width:100%}td,th{border:1px solid ${theme.line};padding:6px 8px;text-align:left}hr{border:0;border-top:1px solid ${theme.line};margin:24px 0}`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">`
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">`
+    + `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@500&display=swap">`
+    + `<style>${css.replace(/</g, "")}</style><title>${escapeHtml(post.title)}</title></head><body>${post.body}</body></html>`;
+}
+
 /** A small made-up export so visitors can see the result without a file of their own. */
 export const SAMPLE_EXPORT = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wp="http://wordpress.org/export/1.2/">
@@ -367,6 +420,9 @@ Read the <a href="https://www.planningportal.co.uk/" target="_blank" rel="noopen
 <excerpt:encoded><![CDATA[From the first survey to the final snag list, stage by stage.]]></excerpt:encoded>
 <content:encoded><![CDATA[<div class="et_pb_section et_pb_section_0"><div class="et_pb_text_inner"><h2 style="text-align:center"><span style="color:#0a3d62">Survey and brief</span></h2><p><font face="Georgia">We measure the house and agree what the project must do.</font></p><h2>Drawings and approvals</h2><p>We prepare the drawings and handle the applications.</p></div></div>]]></content:encoded></item>
 <item><title>Notes for the autumn newsletter</title><wp:post_id>104</wp:post_id><wp:post_name>autumn-newsletter</wp:post_name><wp:status>draft</wp:status><wp:post_type>post</wp:post_type><content:encoded><![CDATA[<p>Unfinished.</p>]]></content:encoded></item>
-<item><title>About</title><wp:post_id>12</wp:post_id><wp:post_name>about</wp:post_name><wp:status>publish</wp:status><wp:post_type>page</wp:post_type><content:encoded><![CDATA[<p>About the studio.</p>]]></content:encoded></item>
+<item><title>About</title><wp:post_id>12</wp:post_id><wp:post_name>about</wp:post_name><wp:status>publish</wp:status><wp:post_type>page</wp:post_type><content:encoded><![CDATA[<div class="elementor-section"><p style="font-size:18px">Halden is a studio of six architects working on houses in south-west London.</p></div>]]></content:encoded></item>
+<item><title>Kew timber extension</title><wp:post_id>201</wp:post_id><wp:post_date_gmt>2023-11-20 10:00:00</wp:post_date_gmt><wp:post_name>kew-timber-extension</wp:post_name><wp:status>publish</wp:status><wp:post_type>project</wp:post_type><content:encoded><![CDATA[[et_pb_section][et_pb_text]<p><span style="color:#333">A single-storey oak frame added to a 1930s semi, finished in ten months.</span></p>[/et_pb_text][/et_pb_section]]]></content:encoded></item>
+<item><title>Richmond loft studio</title><wp:post_id>202</wp:post_id><wp:post_date_gmt>2024-02-08 10:00:00</wp:post_date_gmt><wp:post_name>richmond-loft-studio</wp:post_name><wp:status>publish</wp:status><wp:post_type>project</wp:post_type><content:encoded><![CDATA[<p class="lead">A dormer loft turned into a painting studio with north light.</p>]]></content:encoded></item>
+<item><title>Main menu</title><wp:post_id>301</wp:post_id><wp:status>publish</wp:status><wp:post_type>nav_menu_item</wp:post_type></item>
 </channel>
 </rss>`;
