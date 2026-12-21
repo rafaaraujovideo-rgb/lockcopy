@@ -218,6 +218,7 @@ function CopySpecTool() {
           </p>
           <p>
             For the full process, read <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link> or start from an <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">industry template</Link>.
+            Once the wording is written, use the <Link to="/guides/website-copy-deck-template" className="font-medium text-foreground underline underline-offset-4">website copy deck template</Link> for client approval and handoff.
           </p>
         </section>
 

@@ -137,6 +137,7 @@ function Guide() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Setting limits from your own layout: the <Link to="/guides/website-design-intake-form" className="font-medium text-foreground underline underline-offset-4">website design intake form guide</Link>.</li>
           <li>Running the whole process: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
+          <li>Presenting final copy for approval: the <Link to="/guides/website-copy-deck-template" className="font-medium text-foreground underline underline-offset-4">website copy deck template</Link>.</li>
           <li>Before go-live: the <Link to="/guides/website-launch-checklist" className="font-medium text-foreground underline underline-offset-4">website launch checklist</Link>.</li>
           <li>Industry versions: the <Link to="/templates" className="font-medium text-foreground underline underline-offset-4">content checklist templates</Link>.</li>
         </ul>

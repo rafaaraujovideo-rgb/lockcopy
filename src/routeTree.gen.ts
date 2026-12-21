@@ -36,6 +36,7 @@ import { Route as GuidesClientContentEmailTemplatesRouteImport } from './routes/
 import { Route as GuidesCollectWebsiteContentRouteImport } from './routes/guides/collect-website-content'
 import { Route as GuidesSeoWebsiteQuestionnaireRouteImport } from './routes/guides/seo-website-questionnaire'
 import { Route as GuidesWebsiteContentTemplateRouteImport } from './routes/guides/website-content-template'
+import { Route as GuidesWebsiteCopyDeckTemplateRouteImport } from './routes/guides/website-copy-deck-template'
 import { Route as GuidesWebsiteDesignIntakeFormRouteImport } from './routes/guides/website-design-intake-form'
 import { Route as GuidesWebsiteLaunchChecklistRouteImport } from './routes/guides/website-launch-checklist'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
@@ -184,6 +185,12 @@ const GuidesWebsiteContentTemplateRoute =
     path: '/guides/website-content-template',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesWebsiteCopyDeckTemplateRoute =
+  GuidesWebsiteCopyDeckTemplateRouteImport.update({
+    id: '/guides/website-copy-deck-template',
+    path: '/guides/website-copy-deck-template',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuidesWebsiteDesignIntakeFormRoute =
   GuidesWebsiteDesignIntakeFormRouteImport.update({
     id: '/guides/website-design-intake-form',
@@ -255,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
+  '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
@@ -291,6 +299,7 @@ export interface FileRoutesByTo {
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
+  '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
@@ -329,6 +338,7 @@ export interface FileRoutesById {
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
+  '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
   '/guides/website-launch-checklist': typeof GuidesWebsiteLaunchChecklistRoute
   '/join/$token': typeof JoinTokenRoute
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
+    | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
     | '/guides/website-launch-checklist'
     | '/join/$token'
@@ -404,6 +415,7 @@ export interface FileRouteTypes {
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
+    | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
     | '/guides/website-launch-checklist'
     | '/join/$token'
@@ -441,6 +453,7 @@ export interface FileRouteTypes {
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-template'
+    | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
     | '/guides/website-launch-checklist'
     | '/join/$token'
@@ -474,6 +487,7 @@ export interface RootRouteChildren {
   GuidesCollectWebsiteContentRoute: typeof GuidesCollectWebsiteContentRoute
   GuidesSeoWebsiteQuestionnaireRoute: typeof GuidesSeoWebsiteQuestionnaireRoute
   GuidesWebsiteContentTemplateRoute: typeof GuidesWebsiteContentTemplateRoute
+  GuidesWebsiteCopyDeckTemplateRoute: typeof GuidesWebsiteCopyDeckTemplateRoute
   GuidesWebsiteDesignIntakeFormRoute: typeof GuidesWebsiteDesignIntakeFormRoute
   GuidesWebsiteLaunchChecklistRoute: typeof GuidesWebsiteLaunchChecklistRoute
   JoinTokenRoute: typeof JoinTokenRoute
@@ -674,6 +688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesWebsiteContentTemplateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/website-copy-deck-template': {
+      id: '/guides/website-copy-deck-template'
+      path: '/guides/website-copy-deck-template'
+      fullPath: '/guides/website-copy-deck-template'
+      preLoaderRoute: typeof GuidesWebsiteCopyDeckTemplateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/website-design-intake-form': {
       id: '/guides/website-design-intake-form'
       path: '/guides/website-design-intake-form'
@@ -778,6 +799,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesCollectWebsiteContentRoute: GuidesCollectWebsiteContentRoute,
   GuidesSeoWebsiteQuestionnaireRoute: GuidesSeoWebsiteQuestionnaireRoute,
   GuidesWebsiteContentTemplateRoute: GuidesWebsiteContentTemplateRoute,
+  GuidesWebsiteCopyDeckTemplateRoute: GuidesWebsiteCopyDeckTemplateRoute,
   GuidesWebsiteDesignIntakeFormRoute: GuidesWebsiteDesignIntakeFormRoute,
   GuidesWebsiteLaunchChecklistRoute: GuidesWebsiteLaunchChecklistRoute,
   JoinTokenRoute: JoinTokenRoute,
