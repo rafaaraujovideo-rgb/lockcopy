@@ -4,8 +4,8 @@
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Expand the website content collection guide | low | failing |
-| Page content is clear and descriptive | low | passing |
+| A public client link has no page heading | mid | failing |
+| No higher-priority growth action is supported | low | passing |
 | Search metadata describes the site | low | passing |
 | Shared-link previews describe each page | low | passing |
 | Structured data matches the page content | low | passing |
