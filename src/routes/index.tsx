@@ -8,6 +8,7 @@ import coverShot from "@/assets/studio_interior.jpg.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
 import { Reveal } from "@/components/reveal";
+import { faqSchema } from "@/lib/faq";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }, { type: "application/ld+json", children: JSON.stringify(faqSchema()) }],
   }),
   component: Landing,
 });
