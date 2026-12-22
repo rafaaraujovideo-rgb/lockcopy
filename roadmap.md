@@ -1,5 +1,11 @@
 # Roadmap — Lockcopy
 
+## Revisão SEO (2026-12-22)
+- [x] Clarificar que a ação final da demonstração não envia nem guarda respostas.
+- [x] Refinar o texto de pesquisa da página inicial sem alterar a oferta.
+- [x] Verificar o título Google Docs e as alterações no navegador; título específico já existente confirmado.
+- [x] Concluir os 200 testes e registar os três alertas como corrigidos, aguardando nova análise.
+
 ## Oportunidade SEO (2026-12-21)
 - [x] Criar um guia de entrega de sites ao cliente, sustentado por pesquisa de palavras-chave e documentação oficial.
 - [x] Ligar ao guia de lançamento, verificar no navegador e registar a correção do alerta.

@@ -122,8 +122,9 @@ function DemoPortal({ cfg }: { cfg: Config }) {
         {sent ? (
           <div className="space-y-4">
             <div>
-              <p className="text-meta">What your agency sees next</p>
-              <h1 className="mt-1 text-title">Every answer arrives in one place, ready to approve.</h1>
+              <p className="text-meta">Demo: agency review preview</p>
+              <h1 className="mt-1 text-title">Preview how your agency would review the answers.</h1>
+              <p className="mt-2 text-sm text-muted-foreground">Nothing was sent or saved. Approval labels and export options below are examples, not completed actions.</p>
             </div>
             <Card className="rounded-xl border-0 p-0 [box-shadow:var(--shadow-window)]">
               <div className="border-b border-border px-5 py-3 text-sm font-medium">{cfg.title} · {PAGES[0]!.title} <span className="text-meta">(sample)</span></div>
@@ -172,9 +173,9 @@ function DemoPortal({ cfg }: { cfg: Config }) {
               <button disabled={tab === 0} onClick={() => go(tab - 1)} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40">← Previous</button>
               {tab < PAGES.length - 1
                 ? <button onClick={() => go(tab + 1)} className="btn-primary rounded-md px-4 py-2 text-sm font-medium">Next page →</button>
-                : <button disabled={done === 0 || overLimit} onClick={() => { if (overLimit || done === 0) return; setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Send to agency</button>}
+                : <button disabled={done === 0 || overLimit} onClick={() => { if (overLimit || done === 0) return; setSent(true); window.scrollTo(0, 0); }} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Preview agency review</button>}
             </div>
-            {overLimit && <p role="alert" className="px-5 py-3 text-sm text-destructive md:px-8">Shorten answers above their character limit before sending, including those on other pages.</p>}
+            {overLimit && <p role="alert" className="px-5 py-3 text-sm text-destructive md:px-8">Shorten answers above their character limit before previewing the review, including those on other pages.</p>}
             <PoweredBy />
           </div>
         </>)}

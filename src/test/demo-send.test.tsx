@@ -8,8 +8,8 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/components/site-chrome", () => ({ SiteShell: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 import { Route } from "@/routes/demo";
 afterEach(cleanup);
-describe("Demo send validation", () => {
-  it("refuses over-limit copy across pages and allows sending after correction", () => {
+describe("Demo review validation", () => {
+  it("refuses over-limit copy across pages and allows a review preview after correction", () => {
     const Demo = Route.options.component;
     if (!Demo) throw new Error("Missing demo");
     render(<Demo />);
@@ -17,13 +17,13 @@ describe("Demo send validation", () => {
     fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "a".repeat(49) } });
     fireEvent.click(screen.getByRole("button", { name: "Next page →" }));
     fireEvent.click(screen.getByRole("button", { name: "Next page →" }));
-    expect(screen.getByRole("button", { name: "Send to agency" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview agency review" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "← Previous" }));
     fireEvent.click(screen.getByRole("button", { name: "← Previous" }));
     fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "a".repeat(48) } });
     fireEvent.click(screen.getByRole("button", { name: "Next page →" }));
     fireEvent.click(screen.getByRole("button", { name: "Next page →" }));
-    fireEvent.click(screen.getByRole("button", { name: "Send to agency" }));
-    expect(screen.getByRole("heading", { name: "Every answer arrives in one place, ready to approve." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Preview agency review" }));
+    expect(screen.getByRole("heading", { name: "Preview how your agency would review the answers." })).toBeInTheDocument();
   });
 });
