@@ -1,14 +1,14 @@
 # SEO review
 
-1 finding is failing.
+3 findings are failing.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Improve the homepage search snippet | low | failing |
-| Public page content is clear and descriptive | low | passing |
-| Page metadata is clear and page-specific | low | passing |
-| Shared-link previews describe the pages | low | passing |
-| Structured data matches the product | low | passing |
+| A demo button claims to send but only shows success | mid | failing |
+| Improve the homepage snippet for stronger clicks | low | failing |
+| Some pages lack a page title | mid | failing |
+| Social previews are page-specific | low | passing |
+| Structured data is appropriate | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
