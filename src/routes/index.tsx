@@ -14,10 +14,10 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Client Content Collection for Webflow & Framer | Lockcopy" },
-      { name: "description", content: "Collect client content for Webflow and Framer agencies. Set character limits, approve copy and export. Try the full Agency plan free for 14 days. No card." },
-      { property: "og:title", content: "Client Content Collection for Webflow & Framer | Lockcopy" },
-      { property: "og:description", content: "Collect client content for Webflow and Framer agencies. Set character limits, approve copy and export. Try the full Agency plan free for 14 days. No card." },
+      { title: "Collect Client Copy That Fits Your Design | Lockcopy" },
+      { name: "description", content: "For Webflow & Framer agencies: collect client copy with character limits, approve and export. Full Agency plan free for 14 days. No card required." },
+      { property: "og:title", content: "Collect Client Copy That Fits Your Design | Lockcopy" },
+      { property: "og:description", content: "For Webflow & Framer agencies: collect client copy with character limits, approve and export. Full Agency plan free for 14 days. No card required." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://lockcopy.com" },
