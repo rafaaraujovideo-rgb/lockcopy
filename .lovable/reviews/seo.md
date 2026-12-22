@@ -1,13 +1,13 @@
-# Revisão de SEO
+# SEO review
 
-1 alerta a falhar.
+1 finding is failing.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Expand the website launch checklist guide | low | failing |
-| Public page content is clear and useful | low | passing |
-| Page titles and descriptions are specific | low | passing |
-| Social previews describe the site accurately | low | passing |
+| Improve the homepage search snippet | low | failing |
+| Public page content is clear and descriptive | low | passing |
+| Page metadata is clear and page-specific | low | passing |
+| Shared-link previews describe the pages | low | passing |
 | Structured data matches the product | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
