@@ -1,14 +1,14 @@
-# SEO review
+# Revisão de SEO
 
-3 findings are failing.
+2 alertas estão a falhar.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| A demo button claims to send but only shows success | mid | failing |
-| Improve the homepage snippet for stronger clicks | low | failing |
-| Some pages lack a page title | mid | failing |
-| Social previews are page-specific | low | passing |
-| Structured data is appropriate | low | passing |
+| Improve the homepage search snippet | low | failing |
+| Article details don't match their dates | low | failing |
+| Public pages have relevant, descriptive headings | mid | passing |
+| Page metadata is clear and specific | low | passing |
+| Share previews describe each page | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
