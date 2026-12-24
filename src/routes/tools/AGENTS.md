@@ -1,3 +1,4 @@
-- Free tools here run fully in the browser (logic in src/lib, nothing saved) and hand off to `/demo` through a validated search param, so they attract search visitors without accounts or backend cost.
+- Free tools here run fully in the browser (logic in src/lib, no visitor content saved) and hand off to `/demo` through a validated search param, so they attract search visitors without accounts or backend cost.
 - HTML from a visitor's file is shown only in a permission-less sandboxed frame with its own content policy (previewDocument), never injected into the page, so a hostile file cannot reach a signed-in session.
 - The migrator pages share MigratorWorkbench (src/components), which accepts every supported file; each source platform gets its own route and copy, so each page targets its own search terms without a second copy of the tool.
+- Usage and feedback go through the public server functions in src/lib/tool-insights.functions.ts, which accept only fixed tool and event names plus a typed message, so the "never leaves your browser" promise about files stays true.

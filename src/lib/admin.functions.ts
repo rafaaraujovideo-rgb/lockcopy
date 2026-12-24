@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdminUser } from "@/lib/admin";
+import { dayBefore, summarizeUsage, TOOL_LABEL, type ToolId, type ToolUsage, type UsageRow } from "@/lib/tool-insights";
 
 export type AdminOrg = {
   id: string;
@@ -20,11 +21,15 @@ export type AdminOrg = {
 
 export type AdminWeek = { newAgencies: number; newRequests: number; clientDeliveries: number; filesUploaded: number; newFeedback: number };
 
-export type AdminFeedback = { id: string; kind: string; message: string; page: string | null; email: string | null; createdAt: string };
+export type AdminFeedback = { id: string; kind: string; message: string; page: string | null; email: string | null; createdAt: string; tool?: string };
+
+/** `ready` is false until db/0034_tool_insights.sql has been run. */
+export type AdminTools = { ready: boolean; usage: ToolUsage[] };
 
 export type AdminOverview = {
   orgs: AdminOrg[];
   feedback: AdminFeedback[];
+  tools: AdminTools;
   week: AdminWeek;
   stripe: { live: boolean; mrrCents: number; trialing: number; active: number; pastDue: number; error: string | null };
 };
@@ -56,6 +61,21 @@ export const getAdminOverview = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false }).limit(100);
     const feedback: AdminFeedback[] = ((fb ?? []) as { id: string; kind: string; message: string; page: string | null; user_id: string; created_at: string }[])
       .map((f) => ({ id: f.id, kind: f.kind, message: f.message, page: f.page, email: emailById.get(f.user_id) ?? null, createdAt: f.created_at }));
+
+    // Free tools: daily counters and messages sent without an account. Both are missing until db/0034 is run.
+    const loose = admin as unknown as { from: (t: string) => any };
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: usageRows, error: usageError } = await loose
+      .from("tool_usage").select("day, tool, event, count").gte("day", dayBefore(today, 29)).limit(5000);
+    const { data: toolFb, error: toolFbError } = await loose
+      .from("tool_feedback").select("id, tool, kind, message, email, created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (usageError || toolFbError) console.error("Free tool insights unavailable", usageError?.message ?? toolFbError?.message);
+    const tools: AdminTools = { ready: !usageError && !toolFbError, usage: summarizeUsage((usageRows ?? []) as UsageRow[], today) };
+    for (const f of (toolFb ?? []) as { id: string; tool: string; kind: string; message: string; email: string | null; created_at: string }[]) {
+      feedback.push({ id: f.id, kind: f.kind, message: f.message, page: `/tools/${f.tool}`, email: f.email, createdAt: f.created_at, tool: TOOL_LABEL[f.tool as ToolId] ?? f.tool });
+    }
+    feedback.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
     const since = new Date(Date.now() - 7 * 86400000).toISOString();
     const { data: reqs } = await admin.from("requests").select("id, org_id, created_at").limit(10000);
@@ -110,6 +130,7 @@ export const getAdminOverview = createServerFn({ method: "POST" })
     return {
       stripe,
       feedback,
+      tools,
       week,
       orgs: (orgs ?? []).map((o) => ({
         id: o.id,

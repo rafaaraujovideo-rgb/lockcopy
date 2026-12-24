@@ -21,10 +21,10 @@ Não enviar convites de teste a pessoas reais durante a instalação.
 
 ### Instalação nova
 
-Executar todos os ficheiros `NNNN_*.sql` por ordem, de 0001 a 0033, respeitando
+Executar todos os ficheiros `NNNN_*.sql` por ordem, de 0001 a 0034, respeitando
 as instruções de cada ficheiro e criando os buckets indicados antes das políticas de storage.
 `ALL_IN_ONE.sql` é apenas a base 0001–0006, não uma instalação completa da versão atual.
-Depois dessa base, também é obrigatório executar 0007–0033.
+Depois dessa base, também é obrigatório executar 0007–0034.
 
 
 ### Atualização dos emails numa instalação existente
@@ -156,3 +156,13 @@ Corre `db/0021_reminders_unopened.sql` no SQL Editor. O agendamento diário de 0
 ## 0022 — Páginas repetíveis
 
 Corre `db/0022_repeatable_sections.sql` no SQL Editor. Permite à agência marcar uma página como repetível e ao cliente carregar em "+ Add another".
+
+## 0034 — Ferramentas gratuitas: uso e feedback sem conta
+
+Corre `db/0034_tool_insights.sql` no SQL Editor depois do 0033 (instalação nova ou atualização; pode ser corrido várias vezes).
+Cria `tool_usage` (contadores diários anónimos por ferramenta e evento) e `tool_feedback` (mensagens enviadas sem conta,
+com email opcional). Só o servidor, com a chave de serviço, lê e escreve; `anon` e `authenticated` não têm acesso.
+Não guarda ficheiros, nomes de ficheiros nem endereços IP: o limite anti-spam (3 mensagens por hora por ligação, 200 por dia
+no total) usa um código irreversível. Até este ficheiro ser corrido, o painel do proprietário mostra "Not counting yet" e o
+envio de feedback nas ferramentas responde com erro.
+

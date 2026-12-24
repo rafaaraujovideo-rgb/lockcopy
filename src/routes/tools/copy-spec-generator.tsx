@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-chrome";
 import { download, inputClass } from "@/components/ui-bits";
+import { ToolFeedback, useToolTracker } from "@/components/tool-feedback";
 import {
   DEFAULT_SECTIONS, MAX_FIELDS, MAX_LIMIT, MAX_SECTIONS, SECTION_PRESETS,
   clampLimit, cleanSpec, moveSpecSection, sectionTotal, specToMarkdown,
@@ -60,6 +61,7 @@ function initialSections(): { sections: Section[]; next: number } {
 const smallInput = inputClass + " py-2";
 
 function CopySpecTool() {
+  const track = useToolTracker("copy-spec-generator");
   const start = useRef(initialSections());
   const nextId = useRef(start.current.next);
   const [project, setProject] = useState("");
@@ -105,6 +107,7 @@ function CopySpecTool() {
     try {
       await navigator.clipboard.writeText(markdown);
       setCopied(true);
+      track("exported");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
@@ -118,7 +121,7 @@ function CopySpecTool() {
         <h1 className="mt-3 max-w-3xl text-title">Website copy spec generator</h1>
         <p className="mt-4 max-w-2xl text-body text-ink-soft">
           Pick the sections of the site, set a character limit for every text, and hand your client a brief that says exactly
-          how much to write. Free, no sign-up, and nothing you type leaves your browser.
+          how much to write. Free, no sign-up, and the spec you build never leaves your browser.
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
@@ -193,17 +196,18 @@ function CopySpecTool() {
             <div className="space-y-3 border-t border-border bg-muted/30 px-5 py-4">
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={clean.length === 0} onClick={copy} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied ? "Copied" : "Copy the spec"}</button>
-                <button type="button" disabled={clean.length === 0} onClick={() => download("website-copy-spec.md", markdown, "text/markdown")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Download .md</button>
+                <button type="button" disabled={clean.length === 0} onClick={() => { download("website-copy-spec.md", markdown, "text/markdown"); track("exported"); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Download .md</button>
               </div>
               {clean.length > 0 && (
                 <p className="text-meta">
                   A brief asks for the limit. To make the form refuse longer text,{" "}
-                  <Link to="/demo" search={{ spec: clean }} className="font-medium text-foreground underline underline-offset-4">try this spec as your client</Link>.
+                  <Link to="/demo" search={{ spec: clean }} onClick={() => track("demo_clicked")} className="font-medium text-foreground underline underline-offset-4">try this spec as your client</Link>.
                 </p>
               )}
             </div>
           </aside>
         </div>
+        <ToolFeedback tool="copy-spec-generator" prompt="Is a section or a limit missing, or did something not work? Tell the founder." />
 
         <section className="mt-16 max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground">
           <h2 className="text-section text-foreground">How to choose the limits</h2>
@@ -227,8 +231,8 @@ function CopySpecTool() {
           <h2 className="text-title">Send the spec as one link</h2>
           <p className="mt-2 text-sm text-muted-foreground">In Lockcopy, clients write each text inside its limit and you approve it text by text. 14-day trial, no card.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/login" search={{ mode: "signup" }} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
-            <Link to="/demo" className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
+            <Link to="/login" search={{ mode: "signup" }} onClick={() => track("trial_clicked")} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
+            <Link to="/demo" onClick={() => track("demo_clicked")} className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
           </div>
         </div>
       </div>

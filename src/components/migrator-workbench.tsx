@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Check, Copy, Search } from "lucide-react";
 import { siFramer, siWebflow, siWordpress } from "simple-icons";
 import { download } from "@/components/ui-bits";
+import { useToolTracker } from "@/components/tool-feedback";
 import {
   MAX_EXPORT_BYTES, SAMPLE_EXPORT, SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME,
   contentTypes, convert, convertWebflow, parseWebflowCsv, parseWxr, previewDocument, slugify, specFromPosts,
@@ -68,6 +69,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [saved, setSaved] = useState("");
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copy = COPY[source];
+  const track = useToolTracker(source === "webflow" ? "webflow-to-framer" : "site-migrator");
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
@@ -80,7 +82,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   }, [loaded, type]);
   const theme = useMemo(() => (result ? readTheme() : undefined), [result]);
 
-  const fail = (message: string) => { setLoaded(undefined); setError(message); };
+  const fail = (message: string) => { setLoaded(undefined); setError(message); track("file_error"); };
   const show = (next: Loaded, found: ContentType[], note: string) => {
     const first = found[0];
     if (!first) return;
@@ -95,7 +97,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
     setLoaded(next);
   };
 
-  const load = (inputs: Input[]) => {
+  const load = (inputs: Input[], sample = false) => {
     const csvs = inputs.filter((f) => /\.csv$/i.test(f.name));
     try {
       if (csvs.length === 0) {
@@ -105,6 +107,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
         const data = parseWxr(only.text);
         const found = contentTypes(data.items);
         if (found.length === 0) { fail('This export has no published content. In WordPress, export "All content" and try again.'); return; }
+        track(sample ? "sample_loaded" : "file_loaded");
         show({ kind: "wordpress", data }, found, only.name);
         return;
       }
@@ -121,6 +124,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
       }
       const found = webflowTypes(files);
       if (found.length === 0) { fail("These collections have no published items. Drafts and archived items are left out."); return; }
+      track(sample ? "sample_loaded" : "file_loaded");
       show({ kind: "webflow", files }, found, files.length === 1 ? files[0]?.name ?? "" : `${files.length} Webflow collection files`);
     } catch (e) {
       fail(e instanceof Error ? e.message : "This file could not be read. Export it again and retry.");
@@ -133,14 +137,16 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
     const big = files.find((f) => f.size > MAX_EXPORT_BYTES);
     if (big) {
       setError(`${big.name} is ${Math.round(big.size / 1024 / 1024)} MB and the limit is ${MB} MB. Export a smaller part, such as posts by date range, and convert each file.`);
+      track("file_error");
       return;
     }
-    if (files.length > MAX_FILES) { setError(`Drop up to ${MAX_FILES} files at a time.`); return; }
+    if (files.length > MAX_FILES) { setError(`Drop up to ${MAX_FILES} files at a time.`); track("file_error"); return; }
     setBusy(true);
     try {
       load(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))));
     } catch {
       setError("This file could not be opened. Check that it finished downloading and try again.");
+      track("file_error");
     } finally {
       setBusy(false);
     }
@@ -171,7 +177,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
 
   const pick = (slug: string) => { setPicked(slug); setCopied(false); };
   const switchType = (next: string) => { setType(next); setQuery(""); setPicked(""); setSaved(""); setCopied(false); };
-  const save = (name: string, content: string, mime: string) => { download(name, content, mime); setSaved(name); };
+  const save = (name: string, content: string, mime: string) => { download(name, content, mime); setSaved(name); track("exported"); };
   const copyHtml = async () => {
     if (!current) return;
     try {
@@ -220,7 +226,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
             </div>
             <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <p className="min-w-0 text-meta">{copy.sample}</p>
-              <button type="button" onClick={() => load([source === "webflow" ? { name: SAMPLE_WEBFLOW_NAME, text: SAMPLE_WEBFLOW } : { name: "Sample export", text: SAMPLE_EXPORT }])} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Use a sample export</button>
+              <button type="button" onClick={() => load([source === "webflow" ? { name: SAMPLE_WEBFLOW_NAME, text: SAMPLE_WEBFLOW } : { name: "Sample export", text: SAMPLE_EXPORT }], true)} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Use a sample export</button>
             </div>
           </div>
 
@@ -379,7 +385,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                 </>
               ) : "Image columns hold links to the old site, so keep it online until the import has finished."}
               {" "}The old content sets the lengths the new layout must hold:{" "}
-              <Link to="/demo" search={{ spec: specFromPosts(posts) }} className={link}>try those limits as your client</Link>.
+              <Link to="/demo" search={{ spec: specFromPosts(posts) }} onClick={() => track("demo_clicked")} className={link}>try those limits as your client</Link>.
             </p>
           </div>
         </section>

@@ -33,6 +33,8 @@ const sections: [string, string[]][] = [
       "Billing: handled by Stripe; Lockcopy never sees or stores card numbers.",
       "Request content: texts and files clients submit, plus the client's email for reminders.",
       "Technical data: access and error logs, used only to operate and protect the service.",
+      "Free tools: files you open are read in your browser and are never uploaded. We keep anonymous daily counts of how each tool is used (for example, how many visits ended in a download), with no cookie and nothing that identifies you.",
+      "Feedback sent from a free tool: the message, the email address if you choose to leave one, and a one-way code derived from your connection, kept only to limit spam.",
     ],
   ],
   [

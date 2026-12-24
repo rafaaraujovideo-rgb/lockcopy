@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell } from "@/components/site-chrome";
 import { MigratorWorkbench } from "@/components/migrator-workbench";
+import { ToolFeedback, useToolTracker } from "@/components/tool-feedback";
 
 const PAGE_URL = "https://lockcopy.com/tools/webflow-to-framer";
 const TITLE = "Free Webflow to Framer CMS migrator | Lockcopy";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/tools/webflow-to-framer")({
 const link = "font-medium text-foreground underline underline-offset-4";
 
 function WebflowToFramerTool() {
+  const track = useToolTracker("webflow-to-framer");
   return (
     <SiteShell>
       <div className="page page-y">
@@ -51,6 +53,7 @@ function WebflowToFramerTool() {
         </p>
 
         <MigratorWorkbench source="webflow" />
+        <ToolFeedback tool="webflow-to-framer" prompt="Did a collection come out wrong, or is something missing? Tell the founder." />
 
         <section className="mt-16 max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground">
           <h2 className="text-section text-foreground">What changes in the file</h2>
@@ -99,8 +102,8 @@ function WebflowToFramerTool() {
           <h2 className="text-title">The old content is moved. The new pages still need copy.</h2>
           <p className="mt-2 text-sm text-muted-foreground">In Lockcopy, clients write each text inside its limit and you approve it text by text, then export it for Webflow or Framer. 14-day trial, no card.</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/login" search={{ mode: "signup" }} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
-            <Link to="/demo" className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
+            <Link to="/login" search={{ mode: "signup" }} onClick={() => track("trial_clicked")} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
+            <Link to="/demo" onClick={() => track("demo_clicked")} className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>
           </div>
         </div>
       </div>

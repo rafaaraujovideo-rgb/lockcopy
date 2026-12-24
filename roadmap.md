@@ -1,5 +1,13 @@
 # Roadmap — Lockcopy
 
+## Ferramentas gratuitas: feedback e uso (2026-12-24)
+- [x] Base de dados: contadores diários anónimos e feedback sem conta (`db/0034_tool_insights.sql`).
+- [x] Servidor: registo de eventos e envio de feedback com anti-spam.
+- [x] Ferramentas: botão de feedback e eventos (abertura, ficheiro, exemplo, erro, exportação, cliques).
+- [x] Painel do proprietário: tabela de uso 7/30 dias e feedback das ferramentas.
+- [x] Testes, verificação no navegador e revisão.
+- [ ] Utilizador: correr `db/0034_tool_insights.sql` no Supabase.
+
 ## Revisão SEO (2026-12-22)
 - [x] Clarificar que a ação final da demonstração não envia nem guarda respostas.
 - [x] Refinar o texto de pesquisa da página inicial sem alterar a oferta.

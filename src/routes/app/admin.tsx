@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -7,6 +8,7 @@ import { isAdminUser } from "@/lib/admin";
 import { useSession } from "@/lib/session";
 import { fmtDate } from "@/lib/lockcopy";
 import { Card } from "@/components/ui-bits";
+import { EVENT_LABEL, TOOL_EVENTS, type ToolEvent, type ToolId } from "@/lib/tool-insights";
 
 export const Route = createFileRoute("/app/admin")({
   staticData: { sitemap: false },
@@ -25,11 +27,14 @@ export const Route = createFileRoute("/app/admin")({
 });
 
 const PLAN: Record<string, string> = { teste: "No trial", solo: "Solo", agency: "Agency" };
+// The copy spec generator reads no file, so those three counts do not apply to it.
+const applies = (tool: ToolId, event: ToolEvent) => tool !== "copy-spec-generator" || !["file_loaded", "sample_loaded", "file_error"].includes(event);
 const money = (c: number) => `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
 function AdminPage() {
   const { session } = useSession();
   const allowed = isAdminUser(session?.user);
+  const [range, setRange] = useState<"d7" | "d30">("d7");
   const fetchOverview = useServerFn(getAdminOverview);
   const q = useQuery({ queryKey: ["admin-overview"], queryFn: () => fetchOverview(), enabled: allowed });
 
@@ -37,7 +42,7 @@ function AdminPage() {
   if (q.isLoading) return <div className="space-y-3"><div className="h-8 w-40 animate-pulse rounded-md bg-muted" /><div className="h-40 animate-pulse rounded-lg border border-border bg-muted/60" /></div>;
   if (q.error || !q.data) return <Card><p className="text-sm text-destructive">Could not load the overview.</p></Card>;
 
-  const { orgs, stripe } = q.data;
+  const { orgs, stripe, tools } = q.data;
   const stats = [
     { label: "Agencies", value: String(orgs.length) },
     { label: "Stripe customers", value: String(orgs.filter((o) => o.stripeCustomer).length) },
@@ -73,17 +78,49 @@ function AdminPage() {
           ))}
         </div>
       </section>
+      <section className="space-y-2" aria-label="Free tools">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2 className="min-w-0 text-sm font-semibold">Free tools <span className="font-normal text-muted-foreground">· visits where each thing happened</span></h2>
+          <div role="group" aria-label="Period" className="segmented flex shrink-0 gap-0.5 rounded-md p-0.5 text-xs">
+            {([["d7", "7 days"], ["d30", "30 days"]] as const).map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}
+                className={`rounded px-2.5 py-1 transition-colors ${range === id ? "tab-active font-medium text-foreground" : "text-ink-soft hover:text-foreground"}`}>{label}</button>
+            ))}
+          </div>
+        </div>
+        {!tools.ready ? (
+          <Card><p className="text-sm text-muted-foreground">Not counting yet. Run db/0034_tool_insights.sql in the Supabase SQL Editor, then reload this page.</p></Card>
+        ) : (
+          <Card className="overflow-x-auto p-0">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border text-xs text-muted-foreground">
+                <tr><th className="p-3">Tool</th>{TOOL_EVENTS.map((e) => <th key={e} className="whitespace-nowrap p-3">{EVENT_LABEL[e]}</th>)}</tr>
+              </thead>
+              <tbody>
+                {tools.usage.map((t) => (
+                  <tr key={t.tool} className="border-b border-border last:border-0">
+                    <td className="whitespace-nowrap p-3 font-medium">{t.label}</td>
+                    {TOOL_EVENTS.map((e) => <td key={e} className="p-3 tabular-nums">{applies(t.tool, e) ? t[range][e].toLocaleString("en-US") : "—"}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
+        <p className="text-xs text-muted-foreground">Anonymous counts, crawlers left out. No file, file name or visitor text is stored.</p>
+      </section>
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Feedback <span className="font-normal text-muted-foreground">· {q.data.feedback.length}</span></h2>
         {q.data.feedback.length === 0 ? (
-          <Card><p className="text-sm text-muted-foreground">Nothing yet. Messages sent from the app land here and in your inbox.</p></Card>
+          <Card><p className="text-sm text-muted-foreground">Nothing yet. Messages sent from the app and from the free tools land here and in your inbox.</p></Card>
         ) : (
           <Card className="divide-y divide-border p-0">
             {q.data.feedback.map((f) => (
               <div key={f.id} className="p-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="rounded border border-border px-1.5 py-0.5 font-medium capitalize text-foreground">{f.kind}</span>
-                  {f.email ? <a className="underline" href={`mailto:${f.email}`}>{f.email}</a> : <span>—</span>}
+                  {f.tool && <span className="rounded border border-border px-1.5 py-0.5 text-foreground">Free tool</span>}
+                  {f.email ? <a className="underline" href={`mailto:${f.email}`}>{f.email}</a> : <span>{f.tool ? "No email left" : "—"}</span>}
                   <span>· {fmtDate(f.createdAt)}</span>
                   {f.page && <span>· {f.page}</span>}
                 </div>

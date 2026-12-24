@@ -60,6 +60,7 @@ describe("db/*.sql", () => {
     "0031_review_email_no_free_text.sql",
     "0032_team_admin_role.sql",
     "0033_team_collaboration.sql",
+    "0034_tool_insights.sql",
     ]);
   });
 
