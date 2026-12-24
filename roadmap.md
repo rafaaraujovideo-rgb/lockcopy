@@ -1,5 +1,10 @@
 # Roadmap — Lockcopy
 
+## Revisão SEO (2026-12-24)
+- [x] Especificar o texto de pesquisa da página inicial para agências Webflow e Framer.
+- [x] Alinhar datas de atualização dos guias com o histórico editorial, preservando publicação original.
+- [x] Verificar metadados e datas dos oito guias no navegador e registar os alertas tratados.
+
 ## Ferramentas gratuitas: feedback e uso (2026-12-24)
 - [x] Base de dados: contadores diários anónimos e feedback sem conta (`db/0034_tool_insights.sql`).
 - [x] Servidor: registo de eventos e envio de feedback com anti-spam.

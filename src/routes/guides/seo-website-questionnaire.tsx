@@ -34,7 +34,7 @@ export const Route = createFileRoute("/guides/seo-website-questionnaire")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-11-26",
-        dateModified: "2026-11-26",
+        dateModified: "2026-12-07",
         image: IMG,
       }),
     }],
@@ -52,7 +52,7 @@ function SeoQuestionnaire() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
       <h1 className="mt-3 text-title">SEO &amp; website content questionnaire</h1>
-      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time></p>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time> · Updated <time dateTime="2026-12-07">December 7, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">{INTRO}</p>
 
       <section className="mt-10 space-y-6">

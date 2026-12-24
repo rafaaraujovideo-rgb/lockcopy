@@ -34,7 +34,7 @@ export const Route = createFileRoute("/guides/client-content-email-templates")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-11-26",
-        dateModified: "2026-11-26",
+        dateModified: "2026-12-21",
         image: IMG,
       }),
     }],
@@ -52,7 +52,7 @@ function EmailTemplates() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
       <h1 className="mt-3 text-title">Email templates to ask clients for website content</h1>
-      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time></p>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-26">November 26, 2026</time> · Updated <time dateTime="2026-12-21">December 21, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">{INTRO}</p>
 
       <section className="mt-10 space-y-6">

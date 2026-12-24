@@ -35,7 +35,7 @@ export const Route = createFileRoute("/guides/website-content-template")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-12-07T22:50:28Z",
-        dateModified: "2026-12-07T22:50:28Z",
+        dateModified: "2026-12-21",
         image: IMG,
       }),
     }],
@@ -96,7 +96,7 @@ function Guide() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
       <h1 className="mt-3 text-title">Website content template</h1>
-      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-07">December 7, 2026</time></p>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-07">December 7, 2026</time> · Updated <time dateTime="2026-12-21">December 21, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         A website content template lists every piece of copy and every image a client must supply, page by page, before the site
         can launch. Send it at kickoff and nobody has to guess what "send me the texts" means.

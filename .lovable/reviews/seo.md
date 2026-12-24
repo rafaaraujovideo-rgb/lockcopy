@@ -1,11 +1,11 @@
 # Revisão de SEO
 
-2 alertas estão a falhar.
+Os 2 alertas foram tratados e aguardam verificação na próxima análise.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Improve the homepage search snippet | low | failing |
-| Article details don't match their dates | low | failing |
+| Improve the homepage search snippet | low | fixed |
+| Article details don't match their dates | low | fixed |
 | Public pages have relevant, descriptive headings | mid | passing |
 | Page metadata is clear and specific | low | passing |
 | Share previews describe each page | low | passing |

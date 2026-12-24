@@ -35,7 +35,7 @@ export const Route = createFileRoute("/guides/website-launch-checklist")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-12-09T13:54:24Z",
-        dateModified: "2026-12-09T13:54:24Z",
+        dateModified: "2026-12-21",
         image: IMG,
       }),
     }],
@@ -109,7 +109,7 @@ function Guide() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
       <h1 className="mt-3 text-title">Website launch checklist</h1>
-      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-09">December 9, 2026</time></p>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-09">December 9, 2026</time> · Updated <time dateTime="2026-12-21">December 21, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         A website launch checklist is the list of checks to run before a site goes live. This one is written for studios building
         on Webflow or Framer, and it starts where most launches actually slip: getting final, approved copy from the client.
