@@ -853,6 +853,59 @@ export type Database = {
           },
         ]
       }
+      tool_feedback: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          kind: string
+          message: string
+          sender_hash: string
+          tool: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind: string
+          message: string
+          sender_hash: string
+          tool: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          sender_hash?: string
+          tool?: string
+        }
+        Relationships: []
+      }
+      tool_usage: {
+        Row: {
+          count: number
+          day: string
+          event: string
+          tool: string
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          day: string
+          event: string
+          tool: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          event?: string
+          tool?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1157,9 +1210,23 @@ export type Database = {
         Args: { _org: string; _plan: Database["public"]["Enums"]["app_plan"] }
         Returns: undefined
       }
+      submit_tool_feedback: {
+        Args: {
+          _email: string
+          _kind: string
+          _message: string
+          _sender: string
+          _tool: string
+        }
+        Returns: string
+      }
       team_collaboration_version: { Args: { _org: string }; Returns: number }
       team_seats_in_use: { Args: { _org: string }; Returns: number }
       token_from_path: { Args: { _path: string }; Returns: string }
+      track_tool_event: {
+        Args: { _event: string; _tool: string }
+        Returns: undefined
+      }
     }
     Enums: {
       actor_kind: "agency" | "client" | "system"
