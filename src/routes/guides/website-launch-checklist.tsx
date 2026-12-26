@@ -35,7 +35,7 @@ export const Route = createFileRoute("/guides/website-launch-checklist")({
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: "2026-12-09T13:54:24Z",
-        dateModified: "2026-12-21",
+        dateModified: "2026-12-26",
         image: IMG,
       }),
     }],
@@ -109,7 +109,7 @@ function Guide() {
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
       <h1 className="mt-3 text-title">Website launch checklist</h1>
-      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-09">December 9, 2026</time> · Updated <time dateTime="2026-12-21">December 21, 2026</time></p>
+      <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-12-09">December 9, 2026</time> · Updated <time dateTime="2026-12-26">December 26, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         A website launch checklist is the list of checks to run before a site goes live. This one is written for studios building
         on Webflow or Framer, and it starts where most launches actually slip: getting final, approved copy from the client.
@@ -137,6 +137,7 @@ function Guide() {
       <section className="mt-12 space-y-4 text-sm leading-relaxed text-muted-foreground">
         <h2 className="text-section text-foreground">Related resources</h2>
         <ul className="list-disc space-y-2 pl-5">
+          <li>Bringing an old blog into the new site before launch: the free <Link to="/tools/site-migrator" className="font-medium text-foreground underline underline-offset-4">WordPress to Webflow and Framer migrator</Link> and the <Link to="/tools/webflow-to-framer" className="font-medium text-foreground underline underline-offset-4">Webflow to Framer CMS migrator</Link>.</li>
           <li>What to ask for on each page: the <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
           <li>Running content collection end to end: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
           <li>After go-live: the <Link to="/guides/website-handover-checklist" className="font-medium text-foreground underline underline-offset-4">website handover checklist</Link> covers client access, billing ownership, CMS editing and support.</li>

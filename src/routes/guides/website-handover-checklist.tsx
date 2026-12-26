@@ -1,10 +1,12 @@
 import { SiteShell } from "@/components/site-chrome";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 const URL = "https://lockcopy.com/guides/website-handover-checklist";
-const TITLE = "Website handover checklist for Webflow & Framer — Lockcopy";
-const DESC = "Hand a Webflow or Framer site to your client with verified account access, billing ownership, safe CMS edits, approved content and a clear support agreement.";
+const TITLE = "Website handover checklist & document template — Lockcopy";
+const DESC = "A website handover checklist and a copy-ready handover document template for Webflow and Framer projects: account access, billing ownership, CMS edits, content and support terms.";
 const DATE = "2026-12-21";
+const UPDATED = "2026-12-26";
 
 export const Route = createFileRoute("/guides/website-handover-checklist")({
   staticData: { sitemap: true },
@@ -24,13 +26,13 @@ export const Route = createFileRoute("/guides/website-handover-checklist")({
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Article",
-        headline: "Website handover checklist",
+        headline: "Website handover checklist and document template",
         description: DESC,
         url: URL,
         author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
         publisher: { "@type": "Organization", name: "Lockcopy" },
         datePublished: DATE,
-        dateModified: DATE,
+        dateModified: UPDATED,
       }),
     }],
   }),
@@ -90,14 +92,57 @@ const STAGES = [
   },
 ];
 
+const DOCUMENT: { heading: string; note?: string; lines: string[] }[] = [
+  { heading: "Project", lines: ["Project name", "Client", "Handover date", "Prepared by", "Client acceptance owner"] },
+  { heading: "Accounts and ownership", note: "Repeat this block for every service: domain registrar, Webflow or Framer project, hosting plan, analytics and each connected service. Leave passwords out.", lines: ["Service", "Account owner", "Billing owner", "Renewal date", "Client access verified on", "Agency access retained, and until when", "Remaining action"] },
+  { heading: "Content and assets delivered", lines: ["Final copy deck location", "Approved images and design files location", "Stock-image, font and template licenses, and who renews them", "Editable CMS fields and their content limits", "Content exports stored at (a CMS CSV is not a full site backup)"] },
+  { heading: "Editing instructions", lines: ["Edit rehearsed by the client on", "How to preview and publish a change", "Actions that need the designer", "How to undo an edit or restore a version, as checked in this project"] },
+  { heading: "Live site checks after the transfer", lines: ["Primary domain and HTTPS confirmed on", "Test inquiry received in (inbox and date)", "Analytics access verified on", "Hosting plan active, and connections the client must reauthorize"] },
+  { heading: "Support terms", lines: ["Support window and end date", "Contact method", "Repairs included", "Changes billed separately", "Unresolved items, each with an owner and target date"] },
+  { heading: "Acceptance", lines: ["Client confirms receipt of files, verified access and editing instructions", "Exceptions to acceptance", "Name and date"] },
+];
+
+const documentMarkdown = () => [
+  "# Website handover document",
+  "",
+  ...DOCUMENT.flatMap((part) => [
+    `## ${part.heading}`,
+    ...(part.note ? ["", part.note] : []),
+    "",
+    ...part.lines.map((line) => `- ${line}: `),
+    "",
+  ]),
+].join("\n");
+
+function CopyDocument() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="btn-quiet rounded-md px-4 py-2 text-sm font-semibold"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(documentMarkdown());
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          setCopied(false);
+        }
+      }}
+    >
+      {copied ? "Copied" : "Copy handover document"}
+    </button>
+  );
+}
+
 function Guide() {
   return (
     <SiteShell>
       <div className="page-article page-y">
         <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
-        <h1 className="mt-3 text-title">Website handover checklist</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time></p>
-        <p className="mt-4 text-body text-ink-soft">A website handover checklist records what the client receives, which accounts they control and how they will maintain the site. For a Webflow or Framer project, handover is complete when the client can sign in, make an agreed edit and understand the bills and support terms—not when you send the last link.</p>
+        <h1 className="mt-3 text-title">Website handover checklist and document template</h1>
+        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time> · Updated <time dateTime={UPDATED}>December 26, 2026</time></p>
+        <p className="mt-4 text-body text-ink-soft">A website handover checklist records what the client receives, which accounts they control and how they will maintain the site. For a Webflow or Framer project, handover is complete when the client can sign in, make an agreed edit and understand the bills and support terms—not when you send the last link. Work through the five stages, then record the result in the <Link to="/guides/website-handover-checklist" hash="handover-document" className="font-medium text-foreground underline underline-offset-4">website handover document template</Link> further down.</p>
 
         <section className="mt-10 border-y border-border py-6">
           <h2 className="text-section">Launch checks first, handover second</h2>
@@ -121,20 +166,22 @@ function Guide() {
           <p className="text-meta">Platform instructions checked December 21, 2026. Requirements can change; neither transferring the project nor granting editor access transfers every external account.</p>
         </section>
 
-        <section className="mt-12">
-          <h2 className="text-section">A handover record you can reuse</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">For each service, record: service name, account owner, billing owner, renewal date, client access verified on, agency access retained and remaining action. Leave credentials out. Add the following acceptance notes to your project document and complete them with the client.</p>
-          <div className="mt-5 border-y border-border py-5 text-sm leading-relaxed text-muted-foreground">
-            <ul className="list-disc space-y-2 pl-5">
-              <li>Handover date and client acceptance owner.</li>
-              <li>Final copy and asset folder location.</li>
-              <li>Account access verified, with a date for each account.</li>
-              <li>CMS editing rehearsal completed and instructions stored.</li>
-              <li>Live form test received, with destination and date.</li>
-              <li>Support terms, end date and unresolved items with owners.</li>
-              <li>Client confirmation of receipt and any exceptions to acceptance.</li>
-            </ul>
+        <section id="handover-document" className="mt-12 scroll-mt-24">
+          <h2 className="text-section">Website handover document template</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">A handover document is the written record of the checklist above: who owns each account, what was delivered, how the client edits the site and what support remains. Copy the blank template into Google Docs, Notion or your project tool, fill it in with the client and keep credentials out of it.</p>
+          <div className="mt-4"><CopyDocument /></div>
+          <div className="mt-6 divide-y divide-border border-y border-border">
+            {DOCUMENT.map((part) => (
+              <div key={part.heading} className="py-5">
+                <h3 className="text-sm font-semibold text-foreground">{part.heading}</h3>
+                {part.note && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{part.note}</p>}
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+                  {part.lines.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </div>
+            ))}
           </div>
+          <p className="mt-4 text-meta">This is a working record, not a legal agreement. Ownership, fees and support terms come from your contract with the client.</p>
         </section>
 
         <section className="mt-12 space-y-4">

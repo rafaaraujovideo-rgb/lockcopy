@@ -5,9 +5,10 @@ import { useState } from "react";
 import { Card } from "@/components/ui-bits";
 
 const URL = "https://lockcopy.com/guides/website-copy-deck-template";
-const TITLE = "Website copy deck template for Webflow & Framer — Lockcopy";
-const DESC = "A free website copy deck template for Webflow and Framer projects: page order, field labels, character limits, SEO fields, client approval and a worked example.";
+const TITLE = "Free website copy deck template with character limits — Lockcopy";
+const DESC = "Copy a blank website copy deck into Google Docs or Notion: page order, field labels, character limits, SEO fields, approval status and a worked example for Webflow and Framer.";
 const DATE = "2026-12-21";
+const UPDATED = "2026-12-26";
 
 export const Route = createFileRoute("/guides/website-copy-deck-template")({
   staticData: { sitemap: true },
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/guides/website-copy-deck-template")({
           author: { "@type": "Organization", name: "Lockcopy", url: "https://lockcopy.com" },
           publisher: { "@type": "Organization", name: "Lockcopy" },
           datePublished: DATE,
-          dateModified: DATE,
+          dateModified: UPDATED,
         }),
       },
       {
@@ -144,7 +145,7 @@ function Guide() {
       <div className="page-article page-y">
         <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
         <h1 className="mt-3 text-title">Website copy deck template</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time></p>
+        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time> · Updated <time dateTime={UPDATED}>December 26, 2026</time></p>
         <p className="mt-4 max-w-2xl text-body text-ink-soft">
           A website copy deck holds the words for every page in the order the designer needs them. Each text has a clear label,
           a character limit and an approval status, so the client and the Webflow or Framer build work from the same version.
@@ -154,7 +155,8 @@ function Guide() {
           <h2 className="text-section">The short version</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Create one section per page, one labelled field per text slot, and paste only approved wording into the build.
-            The template below is ready for Notion, Google Docs or any writing tool.
+            The template below is ready for Notion, Google Docs or any writing tool. To build a deck around your own pages and limits,
+            use the <Link to="/tools/copy-spec-generator" className="font-medium text-foreground underline underline-offset-4">free copy spec generator</Link>.
           </p>
           <div className="mt-4"><CopyDeck /></div>
         </Card>
@@ -266,6 +268,8 @@ function Guide() {
             <li>Collecting the source material: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
             <li>Listing what every page needs: the <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
             <li>Setting limits before writing: the <Link to="/tools/copy-spec-generator" className="font-medium text-foreground underline underline-offset-4">free copy spec generator</Link>.</li>
+            <li>Asking the client for the copy: <Link to="/guides/client-content-email-templates" className="font-medium text-foreground underline underline-offset-4">email templates to request website content</Link>.</li>
+            <li>Moving existing blog posts into the new site: the free <Link to="/tools/site-migrator" className="font-medium text-foreground underline underline-offset-4">WordPress to Webflow and Framer migrator</Link>.</li>
           </ul>
           <p>Want to review copy as a client would? <Link to="/demo" className="font-medium text-foreground underline underline-offset-4">Try the client portal demo</Link>, no sign-up needed.</p>
         </section>

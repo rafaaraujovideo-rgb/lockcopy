@@ -12,7 +12,7 @@ import { Btn, Card, inputClass } from "@/components/ui-bits";
 type Search = { mode?: "signin" | "signup"; next?: string };
 
 export const Route = createFileRoute("/login")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => ({
     mode: s["mode"] === "signup" ? "signup" : "signin",
     next: typeof s["next"] === "string" && s["next"].startsWith("/") ? s["next"] : "/app",
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/login")({
       { property: "og:description", content: "Sign in to your Lockcopy account or create your agency account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, follow" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com/login" }],
   }),

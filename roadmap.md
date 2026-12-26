@@ -1,5 +1,13 @@
 # Roadmap — Lockcopy
 
+## Aquisição orgânica (2026-12-26)
+- [x] Tirar a página de entrada do sitemap e marcá-la como não indexável.
+- [x] Guia de emails: texto de pesquisa mais específico, secção "quando enviar" e ligações aos outros guias.
+- [x] Guia do copy deck: texto de pesquisa mais específico e ligação ao gerador gratuito.
+- [x] Guia de entrega: modelo de documento de entrega pronto a copiar.
+- [x] Ligar os dois migradores gratuitos a partir dos guias de recolha, lançamento e copy deck.
+- [ ] Utilizador: publicar para as alterações chegarem a lockcopy.com.
+
 ## Revisão SEO (2026-12-24)
 - [x] Especificar o texto de pesquisa da página inicial para agências Webflow e Framer.
 - [x] Alinhar datas de atualização dos guias com o histórico editorial, preservando publicação original.
