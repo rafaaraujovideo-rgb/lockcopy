@@ -1,14 +1,14 @@
 # Revisão de SEO
 
-Os 2 alertas foram tratados e aguardam verificação na próxima análise.
+Há 1 alerta a falhar na revisão atual. A verificação metadata_basics ainda não foi executada.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Improve the homepage search snippet | low | fixed |
-| Article details don't match their dates | low | fixed |
-| Public pages have relevant, descriptive headings | mid | passing |
-| Page metadata is clear and specific | low | passing |
-| Share previews describe each page | low | passing |
+| A public demo upload control has no name | low | failing |
+| No additional search action is supported | low | passing |
+| Page titles and descriptions are clear | low | passing |
+| Shared-link previews describe each page | low | passing |
+| Structured data matches the site's content | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
