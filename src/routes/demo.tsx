@@ -213,7 +213,7 @@ function DemoImage({ f, value, onChange }: { f: Field; value: string; onChange: 
         ? <div className="mt-2 space-y-2"><img src={value} alt="Your uploaded preview" className="max-h-64 w-full rounded-md border border-border object-cover" /><button onClick={() => onChange("")} className="text-sm text-muted-foreground hover:underline">Remove</button></div>
         : <label className={dropzoneClass + " mt-2"}>
             Choose an image. It stays in your browser.
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) onChange(URL.createObjectURL(file)); }} />
+            <input type="file" accept="image/*" aria-label={`Upload an image for ${f.label}`} className="sr-only" onChange={(e) => { const file = e.target.files?.[0]; if (file) onChange(URL.createObjectURL(file)); }} />
           </label>}
     </div>
   );

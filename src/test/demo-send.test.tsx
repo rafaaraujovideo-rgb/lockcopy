@@ -13,6 +13,7 @@ describe("Demo review validation", () => {
     const Demo = Route.options.component;
     if (!Demo) throw new Error("Missing demo");
     render(<Demo />);
+    expect(screen.getByLabelText("Upload an image for Cover photo")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Fill with sample answers" }));
     fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "a".repeat(49) } });
     fireEvent.click(screen.getByRole("button", { name: "Next page →" }));
