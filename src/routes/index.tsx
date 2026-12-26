@@ -14,10 +14,10 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Client Content Collection for Webflow & Framer | Lockcopy" },
-      { name: "description", content: "Get client copy that fits your Webflow or Framer design. Set character limits, approve answers and export. Clients need no account. Try free for 14 days." },
-      { property: "og:title", content: "Client Content Collection for Webflow & Framer | Lockcopy" },
-      { property: "og:description", content: "Get client copy that fits your Webflow or Framer design. Set character limits, approve answers and export. Clients need no account. Try free for 14 days." },
+      { title: "Collect & Approve Website Content for Webflow & Framer | Lockcopy" },
+      { name: "description", content: "Collect website copy from clients inside your character limits, approve each field before you build, then export to Webflow or Framer. No client login needed." },
+      { property: "og:title", content: "Collect & Approve Website Content for Webflow & Framer | Lockcopy" },
+      { property: "og:description", content: "Collect website copy from clients inside your character limits, approve each field before you build, then export to Webflow or Framer. No client login needed." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:url", content: "https://lockcopy.com" },
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
     ],
     links: [{ rel: "canonical", href: "https://lockcopy.com" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }, { type: "application/ld+json", children: JSON.stringify(faqSchema()) }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection and approval portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }, { type: "application/ld+json", children: JSON.stringify(faqSchema()) }],
   }),
   component: Landing,
 });
@@ -61,7 +61,7 @@ function Landing() {
           <div className="max-w-3xl">
             <p className="text-meta font-semibold text-primary">For Webflow and Framer agencies</p>
             <h1 className="text-display mt-4 max-w-[18ch]">{HEADLINE}</h1>
-            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Collect website copy and images through one private client link. Set character limits to protect your layout, let automatic deadline reminders do the chasing, then approve each field and export to Webflow or Framer. No client login required.</p>
+            <p className="text-body mt-6 max-w-xl text-ink-soft md:text-lg">Get website copy and images approved before you build. Clients fill in one private link inside your character limits, automatic deadline reminders do the chasing, and you approve each field, then export to Webflow or Framer. No client login required.</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/login" search={{ mode: "signup" }} className="btn-primary rounded-md px-5 py-3 text-sm font-medium">Start your free trial</Link>
               <Link to="/demo" className="btn-quiet rounded-md px-5 py-3 text-sm font-medium">Try the client portal</Link>

@@ -138,6 +138,7 @@ function Guide() {
         <h2 className="text-section text-foreground">Related resources</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>Bringing an old blog into the new site before launch: the free <Link to="/tools/site-migrator" className="font-medium text-foreground underline underline-offset-4">WordPress to Webflow and Framer migrator</Link> and the <Link to="/tools/webflow-to-framer" className="font-medium text-foreground underline underline-offset-4">Webflow to Framer CMS migrator</Link>.</li>
+          <li>Getting stage 1 signed off: the <Link to="/guides/website-content-approval-workflow" className="font-medium text-foreground underline underline-offset-4">website content approval workflow</Link>, with one approver and a status for every field.</li>
           <li>What to ask for on each page: the <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
           <li>Running content collection end to end: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
           <li>After go-live: the <Link to="/guides/website-handover-checklist" className="font-medium text-foreground underline underline-offset-4">website handover checklist</Link> covers client access, billing ownership, CMS editing and support.</li>

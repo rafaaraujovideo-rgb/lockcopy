@@ -27,6 +27,7 @@ const GUIDES: Entry[] = [
   ["/guides/website-design-intake-form", "Website design intake form", "Which content fields to ask clients for, with a character limit per field."],
   ["/guides/seo-website-questionnaire", "SEO and website content questionnaire", "Questions to ask clients before design, with limits for titles, meta descriptions and headlines."],
   ["/guides/client-content-email-templates", "Email templates to ask clients for website content", "Kickoff request, friendly reminder, deadline reminder and project-on-hold notice."],
+  ["/guides/website-content-approval-workflow", "Website content approval workflow", "One approver, four field statuses, five steps and a checklist for signing off website copy before the build."],
   ["/guides/website-launch-checklist", "Website launch checklist", "Content sign-off, layout checks, SEO basics, forms, performance and handover, in the order to run them."],
   ["/guides/website-handover-checklist", "Website handover checklist", "Handing a Webflow or Framer site to a client: account access, billing ownership, safe CMS edits and support agreement."],
 ];

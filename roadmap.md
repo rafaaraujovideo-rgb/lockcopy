@@ -1,5 +1,11 @@
 # Roadmap — Lockcopy
 
+## Aprovação de conteúdo (2026-12-26)
+- [x] Página inicial: texto de pesquisa e subtítulo a destacar a aprovação antes da construção, mantendo o título principal.
+- [x] Novo guia `/guides/website-content-approval-workflow` (passos, estados, regras, perguntas, lista para copiar).
+- [x] Ligações a partir dos guias de recolha, lançamento, emails e copy deck, do rodapé e do resumo para IA.
+- [ ] Utilizador: publicar para as alterações chegarem a lockcopy.com.
+
 ## Aquisição orgânica (2026-12-26)
 - [x] Tirar a página de entrada do sitemap e marcá-la como não indexável.
 - [x] Guia de emails: texto de pesquisa mais específico, secção "quando enviar" e ligações aos outros guias.

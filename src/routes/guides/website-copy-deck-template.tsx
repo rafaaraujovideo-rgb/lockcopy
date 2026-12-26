@@ -266,6 +266,7 @@ function Guide() {
           <h2 className="text-section text-foreground">Related resources</h2>
           <ul className="list-disc space-y-2 pl-5">
             <li>Collecting the source material: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
+            <li>Who signs off each field and when: the <Link to="/guides/website-content-approval-workflow" className="font-medium text-foreground underline underline-offset-4">website content approval workflow</Link>.</li>
             <li>Listing what every page needs: the <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
             <li>Setting limits before writing: the <Link to="/tools/copy-spec-generator" className="font-medium text-foreground underline underline-offset-4">free copy spec generator</Link>.</li>
             <li>Asking the client for the copy: <Link to="/guides/client-content-email-templates" className="font-medium text-foreground underline underline-offset-4">email templates to request website content</Link>.</li>

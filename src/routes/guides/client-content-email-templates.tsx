@@ -91,6 +91,7 @@ function EmailTemplates() {
         <p>Each email works better when it links to one place that lists every missing item. Need the questions themselves? Use the <Link to="/guides/seo-website-questionnaire" className="font-medium text-foreground underline underline-offset-4">SEO & website content questionnaire</Link>.</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>The whole process, from kickoff to export: <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>.</li>
+          <li>What happens after the content arrives: the <Link to="/guides/website-content-approval-workflow" className="font-medium text-foreground underline underline-offset-4">website content approval workflow</Link>.</li>
           <li>Where the final wording lives once it arrives: the <Link to="/guides/website-copy-deck-template" className="font-medium text-foreground underline underline-offset-4">website copy deck template</Link>.</li>
           <li>A brief with a character limit for every text, to attach to the kickoff email: the <Link to="/tools/copy-spec-generator" className="font-medium text-foreground underline underline-offset-4">free copy spec generator</Link>.</li>
         </ul>

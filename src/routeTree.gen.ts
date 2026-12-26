@@ -36,6 +36,7 @@ import { Route as CompareGoogleDocsRouteImport } from './routes/compare/google-d
 import { Route as GuidesClientContentEmailTemplatesRouteImport } from './routes/guides/client-content-email-templates'
 import { Route as GuidesCollectWebsiteContentRouteImport } from './routes/guides/collect-website-content'
 import { Route as GuidesSeoWebsiteQuestionnaireRouteImport } from './routes/guides/seo-website-questionnaire'
+import { Route as GuidesWebsiteContentApprovalWorkflowRouteImport } from './routes/guides/website-content-approval-workflow'
 import { Route as GuidesWebsiteContentTemplateRouteImport } from './routes/guides/website-content-template'
 import { Route as GuidesWebsiteCopyDeckTemplateRouteImport } from './routes/guides/website-copy-deck-template'
 import { Route as GuidesWebsiteDesignIntakeFormRouteImport } from './routes/guides/website-design-intake-form'
@@ -188,6 +189,12 @@ const GuidesSeoWebsiteQuestionnaireRoute =
     path: '/guides/seo-website-questionnaire',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesWebsiteContentApprovalWorkflowRoute =
+  GuidesWebsiteContentApprovalWorkflowRouteImport.update({
+    id: '/guides/website-content-approval-workflow',
+    path: '/guides/website-content-approval-workflow',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuidesWebsiteContentTemplateRoute =
   GuidesWebsiteContentTemplateRouteImport.update({
     id: '/guides/website-content-template',
@@ -287,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
@@ -328,6 +336,7 @@ export interface FileRoutesByTo {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
@@ -371,6 +380,7 @@ export interface FileRoutesById {
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
+  '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
   '/guides/website-content-template': typeof GuidesWebsiteContentTemplateRoute
   '/guides/website-copy-deck-template': typeof GuidesWebsiteCopyDeckTemplateRoute
   '/guides/website-design-intake-form': typeof GuidesWebsiteDesignIntakeFormRoute
@@ -415,6 +425,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-approval-workflow'
     | '/guides/website-content-template'
     | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
@@ -456,6 +467,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-approval-workflow'
     | '/guides/website-content-template'
     | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
@@ -498,6 +510,7 @@ export interface FileRouteTypes {
     | '/guides/client-content-email-templates'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
+    | '/guides/website-content-approval-workflow'
     | '/guides/website-content-template'
     | '/guides/website-copy-deck-template'
     | '/guides/website-design-intake-form'
@@ -536,6 +549,7 @@ export interface RootRouteChildren {
   GuidesClientContentEmailTemplatesRoute: typeof GuidesClientContentEmailTemplatesRoute
   GuidesCollectWebsiteContentRoute: typeof GuidesCollectWebsiteContentRoute
   GuidesSeoWebsiteQuestionnaireRoute: typeof GuidesSeoWebsiteQuestionnaireRoute
+  GuidesWebsiteContentApprovalWorkflowRoute: typeof GuidesWebsiteContentApprovalWorkflowRoute
   GuidesWebsiteContentTemplateRoute: typeof GuidesWebsiteContentTemplateRoute
   GuidesWebsiteCopyDeckTemplateRoute: typeof GuidesWebsiteCopyDeckTemplateRoute
   GuidesWebsiteDesignIntakeFormRoute: typeof GuidesWebsiteDesignIntakeFormRoute
@@ -741,6 +755,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesSeoWebsiteQuestionnaireRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/website-content-approval-workflow': {
+      id: '/guides/website-content-approval-workflow'
+      path: '/guides/website-content-approval-workflow'
+      fullPath: '/guides/website-content-approval-workflow'
+      preLoaderRoute: typeof GuidesWebsiteContentApprovalWorkflowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/website-content-template': {
       id: '/guides/website-content-template'
       path: '/guides/website-content-template'
@@ -880,6 +901,8 @@ const rootRouteChildren: RootRouteChildren = {
     GuidesClientContentEmailTemplatesRoute,
   GuidesCollectWebsiteContentRoute: GuidesCollectWebsiteContentRoute,
   GuidesSeoWebsiteQuestionnaireRoute: GuidesSeoWebsiteQuestionnaireRoute,
+  GuidesWebsiteContentApprovalWorkflowRoute:
+    GuidesWebsiteContentApprovalWorkflowRoute,
   GuidesWebsiteContentTemplateRoute: GuidesWebsiteContentTemplateRoute,
   GuidesWebsiteCopyDeckTemplateRoute: GuidesWebsiteCopyDeckTemplateRoute,
   GuidesWebsiteDesignIntakeFormRoute: GuidesWebsiteDesignIntakeFormRoute,
