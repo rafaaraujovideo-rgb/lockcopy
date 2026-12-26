@@ -152,7 +152,7 @@ function Settings() {
                 <p className="text-foreground">{uploading ? "Uploading…" : validLogo ? "Drop a new file or click to replace" : "Drop your logo here or click to upload"}</p>
                 <p className="text-xs">PNG, JPG, WebP or SVG · up to 2 MB · saved right away</p>
               </div>
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
+              <input type="file" aria-label="Upload your agency logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
             {validLogo && <button type="button" onClick={() => setLogo("")} className="mt-1 text-xs hover:text-destructive">Remove logo</button>}
           </div>

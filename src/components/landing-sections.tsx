@@ -245,7 +245,7 @@ export function WebpTry() {
   };
   return (
     <label className="block cursor-pointer rounded-md border border-dashed border-input bg-background p-3 text-xs transition-colors hover:border-primary">
-      <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(f); }} />
+      <input type="file" aria-label="Choose a photo to convert to WebP" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void run(f); }} />
       {r ? (
         <div className="flex items-center gap-3 animate-lc-in">
           <img src={r.url} alt="Your photo converted to WebP" className="h-12 w-12 rounded object-cover" />

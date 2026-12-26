@@ -93,7 +93,7 @@ export function Onboarding({ org, email }: { org: Org; email: string }) {
                       <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm hover:bg-muted">
                         {logo ? <img src={logo} alt="" className="h-5 max-w-[80px] object-contain" /> : null}
                         <span>{uploading ? "Uploading…" : logo ? "Replace logo" : "Upload logo (optional)"}</span>
-                        <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
+                        <input type="file" aria-label="Upload your agency logo (optional)" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" disabled={uploading} onChange={(e) => { void uploadLogo(e.target.files?.[0]); e.target.value = ""; }} />
                       </label>
                       <label className="flex shrink-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-sm">
                         <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-6 w-6 cursor-pointer border-0 bg-transparent p-0" aria-label="Brand colour" />
