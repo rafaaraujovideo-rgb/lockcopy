@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PLANS } from "@/lib/store";
 import { money, useCurrency } from "@/lib/currency";
 import { Check, Lock, MessageSquare } from "lucide-react";
-import coverShot from "@/assets/studio_interior.jpg.asset.json";
+import coverShot from "@/assets/studio-interior-768.webp.asset.json";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StackBar, Faq } from "@/components/landing-sections";
 import { Reveal } from "@/components/reveal";
@@ -24,7 +24,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
       { name: "twitter:image", content: "https://lockcopy.com/__l5e/assets-v1/f34de8e1-53db-4fe4-b79f-315644e44562/lockcopy-share.png" },
     ],
-    links: [{ rel: "canonical", href: "https://lockcopy.com" }],
+    links: [
+      { rel: "canonical", href: "https://lockcopy.com" },
+      { rel: "preload", href: coverShot.url, as: "image" },
+    ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Lockcopy", url: "https://lockcopy.com", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "Client content collection and approval portal for Webflow and Framer agencies, with character limits, field-by-field approval and Webflow CMS or Framer exports.", offers: [{ "@type": "Offer", name: "Solo", price: "19", priceCurrency: "USD" }, { "@type": "Offer", name: "Agency", price: "39", priceCurrency: "USD" }] }) }, { type: "application/ld+json", children: JSON.stringify(faqSchema()) }],
   }),
   component: Landing,
@@ -237,7 +240,7 @@ function HeroPortal() {
           </div>
           <div className="min-w-0">
             <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Cover photo</p><p className="text-meta tabular-nums">4.2 MB JPG → 380 KB WebP</p></div>
-            <img src={coverShot.url} alt="" decoding="async" fetchPriority="high" className="mt-2 block aspect-[4/3] w-full rounded-md border border-border object-cover" />
+            <img src={coverShot.url} alt="" width={768} height={960} decoding="async" fetchPriority="high" className="mt-2 block aspect-[4/3] w-full rounded-md border border-border object-cover" />
           </div>
         </div>
         <p className="text-meta border-t border-border px-5 py-3 md:px-8">Powered by <span className="font-semibold text-foreground">Lockcopy</span></p>
