@@ -337,4 +337,28 @@ describe("migrator accuracy", () => {
     const m = convertWebflow(parseWebflowCsv('Name,Slug,Body\nA,a,"<p><a href=""/work/kew"">k</a> <a href=""https://x.example"">x</a></p>"', "S - Posts.csv"));
     expect(m.siteLinks).toEqual({ count: 1, example: "/work/kew" });
   });
+
+  it("counts links that point back to the old WordPress site, written in full or as a path", () => {
+    const m = migrate(wxr(post("A", "a", '<p><a href="/about">a</a> <a href="https://www.old.example/b">b</a> <a href="https://x.example">x</a> <a href="mailto:a@old.example">m</a></p>')));
+    expect(m.siteLinks).toEqual({ count: 2, example: "https://old.example/about" });
+    expect(m.posts[0]?.lost).toEqual({ images: 0, links: 0 });
+  });
+
+  it("finds the site address elsewhere when the export leaves it empty", () => {
+    const item = (link: string) => `<item><title>A</title>${link}<wp:status>publish</wp:status><content:encoded><![CDATA[<img src="/a.png">]]></content:encoded></item>`;
+    const file = (head: string, link = "") => `<rss><channel><title>S</title><link></link>${head}${item(link)}</channel></rss>`;
+    expect(migrate(file("<wp:base_blog_url>https://one.example/blog</wp:base_blog_url>")).posts[0]?.image).toBe("https://one.example/a.png");
+    expect(migrate(file("", "<link>https://two.example/2024/a/</link>")).posts[0]?.image).toBe("https://two.example/a.png");
+  });
+
+  it("reports images and links it could not keep, but not jumps inside the page", () => {
+    const m = migrate(wxr(post("A", "a", '<p>t <a href="#top">top</a> <a href="about.html">about</a></p><img src="data:image/gif;base64,x"><img src="https://old.example/ok.jpg">')));
+    expect(m.posts[0]?.lost).toEqual({ images: 1, links: 1 });
+    expect(m.posts[0]?.body).toContain("about");
+  });
+
+  it("reads lazy images from data-original and takes the largest of a srcset", () => {
+    expect(cleanHtml('<img src="https://o.example/blank.gif" data-original="https://o.example/real.jpg">').images).toEqual(["https://o.example/real.jpg"]);
+    expect(cleanHtml('<img src="data:image/gif;base64,x" data-srcset="https://o.example/s.jpg 300w, https://o.example/l.jpg 1024w">').images).toEqual(["https://o.example/l.jpg"]);
+  });
 });

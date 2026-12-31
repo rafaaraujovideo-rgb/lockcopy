@@ -48,6 +48,8 @@ export type MigratedPost = {
   /** True when the new slug differs from the one the old site used. */
   slugChanged?: boolean;
   oldSlug?: string;
+  /** Images and links in the text that had no address a new site could use, so they are not in the file. */
+  lost?: { images: number; links: number };
 };
 
 export type ContentType = { type: string; label: string; count: number };
@@ -70,7 +72,7 @@ export type Migration = {
   otherLocales?: number;
   /** Rich text images whose address has no domain. They stay in the file, but an import cannot fetch them. */
   relativeImages?: number;
-  /** Rich text links to a path on the same site, which break when that page moves. */
+  /** Text links to the site being moved, which break when that page or the old site goes. */
   siteLinks?: { count: number; example: string };
 };
 
@@ -140,7 +142,11 @@ export function parseWxr(xml: string): ParsedExport {
       locked: tag(block, "wp:post_password") !== "",
     });
   }
-  return { site: tag(head, "title"), link: tag(head, "link").replace(/\/+$/, ""), items };
+  // Some exports leave the site address empty, and without one every address inside the site would be lost.
+  const web = (v: string) => /^https?:\/\/[^/]/i.test(v);
+  const link = [tag(head, "link"), tag(head, "wp:base_blog_url"), tag(head, "wp:base_site_url")].find(web)
+    ?? /^https?:\/\/[^/?#]+/i.exec(items.find((it) => web(it.link))?.link ?? "")?.[0] ?? "";
+  return { site: tag(head, "title"), link: link.replace(/\/+$/, ""), items };
 }
 
 export function slugify(v: string): string {
@@ -248,7 +254,24 @@ function embedTarget(src: string): string {
 /** An address inside the same site, such as /projects/kew. */
 const ROOT_PATH = /^\/(?!\/)\S*$/;
 
-function cleanNode(parent: Element, base: string, relative: boolean) {
+/** Where lazy-loading plugins keep the real picture, before the stand-in they put in src. */
+const IMAGE_ATTRS = ["data-lazy-src", "data-src", "data-original", "data-lazy-srcset", "data-srcset", "src", "srcset", "data-orig-file"];
+
+/** Largest picture of a srcset list such as "small.jpg 300w, large.jpg 1024w". */
+function largest(srcset: string): string {
+  let best = "";
+  let size = -1;
+  for (const part of srcset.trim().split(/,\s+/)) {
+    const [url = "", width = ""] = part.trim().split(/\s+/);
+    const n = parseFloat(width) || 0;
+    if (url && n > size) { best = url.replace(/,$/, ""); size = n; }
+  }
+  return best;
+}
+
+type Lost = { images: number; links: number };
+
+function cleanNode(parent: Element, base: string, relative: boolean, lost: Lost) {
   for (const node of Array.from(parent.childNodes)) {
     if (node.nodeType === 8) { node.remove(); continue; }
     if (node.nodeType !== 1) continue;
@@ -268,7 +291,7 @@ function cleanNode(parent: Element, base: string, relative: boolean) {
       el.replaceWith(p);
       continue;
     }
-    cleanNode(el, base, relative);
+    cleanNode(el, base, relative, lost);
     if (name === "h1") el = rename(el, "h2");
     const tagName = el.tagName.toLowerCase();
     if (!KEEP.has(tagName)) {
@@ -281,18 +304,24 @@ function cleanNode(parent: Element, base: string, relative: boolean) {
     if (tagName === "figure" && !el.querySelector("img,table,pre,blockquote")) { unwrap(el); continue; }
     if (tagName === "img") {
       // Lazy-loading plugins put a stand-in in src and the real picture next to it, so the real one is read first.
-      const src = ["data-lazy-src", "data-src", "src", "data-orig-file"].map((attr) => {
-        const raw = (el.getAttribute(attr) ?? "").trim();
+      const src = IMAGE_ATTRS.map((attr) => {
+        const held = (el.getAttribute(attr) ?? "").trim();
+        const raw = attr.endsWith("srcset") ? largest(held) : held;
         return safeUrl(raw, base) || (relative && ROOT_PATH.test(raw) ? raw : "");
       }).find(Boolean);
-      if (!src) { el.remove(); continue; }
+      if (!src) { lost.images++; el.remove(); continue; }
       el.setAttribute("src", src);
     }
     if (tagName === "a") {
       const raw = (el.getAttribute("href") ?? "").trim();
       // Links inside the same site keep their path when the new site keeps its addresses.
       const href = safeUrl(raw, base) || (relative && ROOT_PATH.test(raw) ? raw : "");
-      if (!href) { unwrap(el); continue; }
+      if (!href) {
+        // Jumps inside the page and scripts are dropped on purpose; a page address that cannot be completed is a loss.
+        if (raw && !/^(?:#|[a-z][a-z0-9+.-]*:)/i.test(raw)) lost.links++;
+        unwrap(el);
+        continue;
+      }
       el.setAttribute("href", href);
     }
     const allowed = ATTRS[tagName] ?? [];
@@ -342,11 +371,18 @@ function dropEmpty(body: HTMLElement) {
   }
 }
 
+/** True for an address on the old site itself, with or without www. */
+function onSite(href: string, base: string): boolean {
+  const host = (v: string) => { try { return new URL(v).host.replace(/^www\./, ""); } catch { return ""; } };
+  return base !== "" && /^https?:/i.test(href) && host(href) !== "" && host(href) === host(base);
+}
+
 /** Cleans post markup to plain semantic HTML. The parsed document is inert, so nothing in the file ever runs. */
-export function cleanHtml(html: string, base = "", relative = false): { html: string; text: string; images: string[]; siteLinks: string[] } {
+export function cleanHtml(html: string, base = "", relative = false): { html: string; text: string; images: string[]; siteLinks: string[]; lost: Lost } {
   const doc = new DOMParser().parseFromString(`<!doctype html><body>${stripShortcodes(html)}</body>`, "text/html");
   const body = doc.body;
-  cleanNode(body, base, relative);
+  const lost: Lost = { images: 0, links: 0 };
+  cleanNode(body, base, relative, lost);
   wrapLooseText(body);
   for (const p of Array.from(body.querySelectorAll("p"))) {
     const first = p.firstChild;
@@ -356,11 +392,11 @@ export function cleanHtml(html: string, base = "", relative = false): { html: st
   }
   dropEmpty(body);
   const images = Array.from(body.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "").filter(Boolean);
-  const siteLinks = Array.from(body.querySelectorAll("a")).map((a) => a.getAttribute("href") ?? "").filter((href) => ROOT_PATH.test(href));
+  const siteLinks = Array.from(body.querySelectorAll("a")).map((a) => a.getAttribute("href") ?? "").filter((href) => ROOT_PATH.test(href) || onSite(href, base));
   const out = body.innerHTML.replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
   // Blocks sit next to each other in the markup, so the plain text needs a space between them.
   for (const el of Array.from(body.querySelectorAll(`${BLOCKS},li,br,td,th,figcaption`))) el.after(doc.createTextNode(" "));
-  return { html: out, text: (body.textContent ?? "").replace(/\s+/g, " ").trim(), images, siteLinks };
+  return { html: out, text: (body.textContent ?? "").replace(/\s+/g, " ").trim(), images, siteLinks, lost };
 }
 
 function shorten(text: string, max: number): string {
@@ -408,6 +444,7 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
   let rawChars = 0;
   let cleanChars = 0;
   let imageCount = 0;
+  const siteLinks = { count: 0, example: "" };
 
   for (const it of items) {
     if (it.type !== type) { if (it.type === "page") skipped.pages++; continue; }
@@ -423,6 +460,8 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
     used.add(slug);
     const image = safeUrl(attachments.get(it.thumbnailId) ?? "", link) || clean.images[0] || "";
     const excerpt = it.excerpt ? cleanHtml(it.excerpt, link).text : "";
+    siteLinks.count += clean.siteLinks.length;
+    siteLinks.example ||= clean.siteLinks[0] ?? "";
     const postImages = new Set(clean.images);
     if (image) postImages.add(image);
     rawChars += it.content.length;
@@ -432,10 +471,10 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
       title, slug, date: isoDate(it.date), // A summary someone wrote is kept whole; only one made from the text is cut.
       summary: excerpt || shorten(clean.text, 160), body: clean.html, image,
       categories: it.categories, tags: it.tags, author: it.author, textLength: clean.text.length, imageCount: postImages.size, source: it.content.trim(),
-      oldPath: pathOf(it.link), slugChanged: oldSlug !== "" && oldSlug !== slug, oldSlug,
+      oldPath: pathOf(it.link), slugChanged: oldSlug !== "" && oldSlug !== slug, oldSlug, lost: clean.lost,
     });
   }
-  return { site, type, posts, skipped, rawChars, cleanChars, imageCount };
+  return { site, type, posts, skipped, rawChars, cleanChars, imageCount, siteLinks };
 }
 
 /**
@@ -757,7 +796,10 @@ export function convertWebflow(file: WebflowFile, locale = ""): Migration {
     imageCount += images.size;
     relativeImages += [...(cells?.values() ?? [])].reduce((sum, c) => sum + c.images.filter((src) => ROOT_PATH.test(src)).length, 0);
 
+    const lost: Lost = { images: 0, links: 0 };
     for (const c of cells?.values() ?? []) {
+      lost.images += c.lost.images;
+      lost.links += c.lost.links;
       siteLinks.count += c.siteLinks.length;
       siteLinks.example ||= c.siteLinks[0] ?? "";
     }
@@ -771,7 +813,7 @@ export function convertWebflow(file: WebflowFile, locale = ""): Migration {
       title, slug, date: (dateAt >= 0 ? webflowDate(row[dateAt] ?? "") : "") || dates[0] || "",
       summary: summaryAt >= 0 && (row[summaryAt] ?? "").trim() ? (row[summaryAt] ?? "").trim() : shorten(body?.text ?? "", 160),
       body: body?.html ?? "", image: links[0] ?? body?.images.find((src) => !ROOT_PATH.test(src)) ?? "", categories: [], tags: [], author: "",
-      textLength: body?.text.length ?? 0, imageCount: images.size, source: bodyAt >= 0 ? (row[bodyAt] ?? "").trim() : "", fields,
+      textLength: body?.text.length ?? 0, imageCount: images.size, source: bodyAt >= 0 ? (row[bodyAt] ?? "").trim() : "", fields, lost,
     });
     tableRows.push([slug, title, ...out]);
   });

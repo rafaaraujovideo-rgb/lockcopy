@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-chrome";
 import { download, inputClass } from "@/components/ui-bits";
@@ -51,6 +51,8 @@ type Section = { id: number; title: string; rows: Row[] };
 
 const row = (id: number, f: { label: string; max: number }): Row => ({ id, label: f.label, max: String(f.max), last: String(f.max) });
 const limitOf = (r: Row) => clampLimit(r.max.trim() === "" ? r.last : r.max);
+/** The last thing removed, kept with its place so Undo puts it back without touching later edits. */
+type Removed = { section: Section; index: number } | { sid: number; row: Row; index: number };
 /** Past this, some chat and mail apps cut a link. */
 const LONG_LINK = 2000;
 
@@ -85,6 +87,7 @@ function CopySpecTool() {
   const [shared, setShared] = useState<"" | "opened" | "broken">("");
   const [ownDraft, setOwnDraft] = useState<SpecDraft>();
   const [undo, setUndo] = useState<{ project: string; sections: Section[] }>();
+  const [removed, setRemoved] = useState<Removed>();
   // What was loaded rather than typed. The draft is written only once the visitor changes it.
   const untouched = useRef<{ project: string; sections: Section[] }>({ project: "", sections: start.current.sections });
   // False until the draft or link was read, so the first render never saves over them.
@@ -100,6 +103,7 @@ function CopySpecTool() {
     setProject(draft.project);
     setSections(next);
     setUndo(undefined);
+    setRemoved(undefined);
   };
   const clearHash = () => {
     if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
@@ -177,6 +181,42 @@ function CopySpecTool() {
       return { ...s, rows };
     });
   };
+  const removeSection = (index: number) => {
+    const section = sections[index];
+    if (!section) return;
+    setSections((all) => all.filter((s) => s.id !== section.id));
+    setRemoved({ section, index });
+    setAnnouncement(`${section.title || "Untitled section"} removed.`);
+  };
+  const removeRow = (s: Section, index: number) => {
+    const gone = s.rows[index];
+    if (!gone) return;
+    patch(s.id, (x) => ({ ...x, rows: x.rows.filter((r) => r.id !== gone.id) }));
+    setRemoved({ sid: s.id, row: gone, index });
+    setAnnouncement(`${gone.label || "Unnamed text"} removed.`);
+  };
+  const restore = () => {
+    if (!removed) return;
+    if ("section" in removed) {
+      focusRow.current = removed.section.id;
+      setSections((all) => [...all.slice(0, removed.index), removed.section, ...all.slice(removed.index)]);
+      setAnnouncement(`${removed.section.title || "Untitled section"} restored.`);
+    } else {
+      focusRow.current = removed.row.id;
+      patch(removed.sid, (s) => ({ ...s, rows: [...s.rows.slice(0, removed.index), removed.row, ...s.rows.slice(removed.index)] }));
+      setAnnouncement(`${removed.row.label || "Unnamed text"} restored.`);
+    }
+    setRemoved(undefined);
+  };
+  // Shown where the item was, and focused, so nobody has to look for it in a long spec.
+  const undoRemoval = removed && (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <p className="min-w-0 truncate text-meta">{"section" in removed ? removed.section.title || "Untitled section" : removed.row.label || "Unnamed text"} removed.</p>
+      <button key={"section" in removed ? removed.section.id : removed.row.id} type="button" autoFocus onClick={restore} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Undo</button>
+    </div>
+  );
+  const sectionGap = removed && "section" in removed && !full ? Math.min(removed.index, sections.length) : -1;
+  const gap = <div className="rounded-lg border border-dashed border-border px-4 py-3">{undoRemoval}</div>;
   const moveSection = (sid: number, direction: -1 | 1) => {
     const index = sections.findIndex((s) => s.id === sid);
     setSections((all) => moveSpecSection(all, sid, direction));
@@ -228,37 +268,42 @@ function CopySpecTool() {
               {ownDraft ? (
                 <button type="button" onClick={() => { const mine = ownDraft; clearHash(); setShared(""); setOwnDraft(undefined); show(mine); setSaved("saved"); }} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Back to my draft</button>
               ) : undo ? (
-                <button type="button" onClick={() => { setProject(undo.project); setSections(undo.sections); setUndo(undefined); }} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Undo</button>
+                <button type="button" onClick={() => { setProject(undo.project); setSections(undo.sections); setUndo(undefined); setRemoved(undefined); }} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Undo</button>
               ) : (
                 <button type="button" onClick={startOver} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Start over</button>
               )}
             </div>
 
             {sections.map((s, si) => (
-              <section key={s.id} aria-label={s.title || "Untitled section"} className="rounded-lg border border-border bg-card shadow-card transition-colors duration-200 focus-within:border-foreground/30 motion-reduce:transition-none">
+              <Fragment key={s.id}>
+              {sectionGap === si && gap}
+              <section aria-label={s.title || "Untitled section"} className="rounded-lg border border-border bg-card shadow-card transition-colors duration-200 focus-within:border-foreground/30 motion-reduce:transition-none">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border px-4 py-3">
-                  <input aria-label="Section name" type="text" maxLength={60} value={s.title} onChange={(e) => patch(s.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-md bg-transparent px-1 py-1 text-base font-semibold focus:bg-muted" />
+                  <input ref={(node) => { if (node && focusRow.current === s.id) { node.focus(); focusRow.current = undefined; } }} aria-label="Section name" type="text" maxLength={60} value={s.title} onChange={(e) => patch(s.id, (x) => ({ ...x, title: e.target.value }))} className="min-w-0 rounded-md bg-transparent px-1 py-1 text-base font-semibold focus:bg-muted" />
                   <div className="flex shrink-0 items-center gap-1">
                     <button type="button" aria-label={`Move section ${s.title || "Untitled section"} up`} title="Move section up" disabled={si === 0} onClick={() => moveSection(s.id, -1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
                     <button type="button" aria-label={`Move section ${s.title || "Untitled section"} down`} title="Move section down" disabled={si === sections.length - 1} onClick={() => moveSection(s.id, 1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
                     <span className="hidden text-meta tabular-nums xl:inline">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: limitOf(r) })) }).toLocaleString("en-US")} characters</span>
-                    <button type="button" aria-label={`Remove section ${s.title || "Untitled section"}`} onClick={() => setSections((all) => all.filter((x) => x.id !== s.id))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
+                    <button type="button" aria-label={`Remove section ${s.title || "Untitled section"}`} onClick={() => removeSection(si)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
                 <ul className="divide-y divide-border">
-                  {s.rows.map((r) => (
+                  {s.rows.map((r, ri) => (
                     <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] items-center gap-2 px-4 py-2.5">
                       <input ref={(node) => { if (node && focusRow.current === r.id) { node.focus(); focusRow.current = undefined; } }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label="Text name" type="text" maxLength={80} value={r.label} onChange={(e) => patchRow(s.id, r.id, { label: e.target.value })} placeholder="Name this text" className={smallInput + " min-w-0"} />
                       <input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value, ...(e.target.value.trim() === "" ? {} : { last: e.target.value }) })} onBlur={() => { const max = String(limitOf(r)); if (max !== r.max) patchRow(s.id, r.id, { max, last: max }); }} className={smallInput + " tabular-nums"} />
-                      <button type="button" aria-label={`Remove ${r.label || "this text"}`} onClick={() => patch(s.id, (x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) }))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" aria-label={`Remove ${r.label || "this text"}`} onClick={() => removeRow(s, ri)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                     </li>
                   ))}
                 </ul>
+                {removed && "sid" in removed && removed.sid === s.id && s.rows.length < MAX_FIELDS && <div className="border-t border-border px-4 py-2.5">{undoRemoval}</div>}
                 <div className="border-t border-border px-4 py-3">
                   <button type="button" disabled={s.rows.length >= MAX_FIELDS} onClick={() => addRow(s.id)} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"><Plus className="h-4 w-4" />Add a text</button>
                 </div>
               </section>
+              </Fragment>
             ))}
+            {sectionGap === sections.length && gap}
 
             <div>
               <h2 className="text-sm font-semibold">Add a section</h2>

@@ -187,6 +187,9 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const moved = table ? [] : redirectsFor(posts, folder);
   const unusual = moved.filter((r) => /[^\w\-./~]/.test(r.from)).length;
   const newSlugs = posts.filter((p) => p.slugChanged);
+  const incomplete = posts.filter((p) => p.lost && p.lost.images + p.lost.links > 0);
+  const lostParts = (images: number, links: number) => [images > 0 ? plural(images, "image", "images") : "", links > 0 ? plural(links, "link", "links") : ""].filter(Boolean).join(" and ");
+  const lostTotal = lostParts(incomplete.reduce((n, p) => n + (p.lost?.images ?? 0), 0), incomplete.reduce((n, p) => n + (p.lost?.links ?? 0), 0));
   const locked = result?.skipped.locked ?? 0;
   const leftOut = [
     unpublished > 0 ? (table ? plural(unpublished, "draft or archived item", "draft or archived items") : plural(unpublished, "unpublished item", "unpublished items")) : "",
@@ -464,7 +467,16 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                 <p className="mt-2">Accents and symbols are removed, and a repeated slug gets a number.{newSlugs.length > SLUG_LIMIT ? ` The first ${SLUG_LIMIT} are shown.` : ""}</p>
               </details>
             )}
-            <p className="text-meta">
+            {incomplete.length > 0 && (
+              <details className="text-meta">
+                <summary className="w-fit cursor-pointer font-medium text-foreground">Not in the file: {lostTotal} without a usable address</summary>
+                <ul aria-label="Items with missing images or links" className="mt-2 max-h-48 divide-y divide-border overflow-y-auto border-y border-border">
+                  {incomplete.slice(0, SLUG_LIMIT).map((p) => <li key={p.slug} className="break-words py-2"><span className="text-foreground">{p.title}</span>: {lostParts(p.lost?.images ?? 0, p.lost?.links ?? 0)}</li>)}
+                </ul>
+                <p className="mt-2">The export gives no full web address for these. Add the images again after the import; the text of each link is kept.{incomplete.length > SLUG_LIMIT ? ` The first ${SLUG_LIMIT} are shown.` : ""}</p>
+              </details>
+            )}
+            <p className="break-words text-meta">
               {table ? (
                 <>
                   {result.dropped && result.dropped.length > 0 ? `Left out of the file: ${result.dropped.join(", ")}. ` : ""}
@@ -473,7 +485,12 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   {result.siteLinks && result.siteLinks.count > 0 ? `${plural(result.siteLinks.count, "link in the text points", "links in the text point")} to a page on the same site, such as ${result.siteLinks.example}. Keep those addresses in Framer, or update the links. ` : ""}
                   Image fields hold links to Webflow's file servers, so keep the Webflow site until the images are in Framer.
                 </>
-              ) : "Image columns hold links to the old site, so keep it online until the import has finished."}
+              ) : (
+                <>
+                  {result.siteLinks && result.siteLinks.count > 0 ? `${plural(result.siteLinks.count, "link in the text points", "links in the text point")} to the old site, such as ${result.siteLinks.example}. If the domain stays the same, redirects cover the pages that move. Update links to files, and every link if the domain changes. ` : ""}
+                  Images are links to the old site, so keep it online until the import has finished.
+                </>
+              )}
               {" "}The old content sets the lengths the new layout must hold:{" "}
               <Link to="/demo" search={{ spec: specFromPosts(posts) }} onClick={() => track("demo_clicked")} className={link}>try those limits as your client</Link>.
             </p>
