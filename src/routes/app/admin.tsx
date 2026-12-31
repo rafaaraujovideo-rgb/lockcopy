@@ -8,6 +8,7 @@ import { isAdminUser } from "@/lib/admin";
 import { useSession } from "@/lib/session";
 import { fmtDate } from "@/lib/lockcopy";
 import { Card } from "@/components/ui-bits";
+import { AdminFeedbackList } from "@/components/admin-feedback";
 import { EVENT_LABEL, TOOL_EVENTS, type ToolEvent, type ToolId } from "@/lib/tool-insights";
 
 export const Route = createFileRoute("/app/admin")({
@@ -109,27 +110,7 @@ function AdminPage() {
         )}
         <p className="text-xs text-muted-foreground">Anonymous counts, crawlers left out. No file, file name or visitor text is stored.</p>
       </section>
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold">Feedback <span className="font-normal text-muted-foreground">· {q.data.feedback.length}</span></h2>
-        {q.data.feedback.length === 0 ? (
-          <Card><p className="text-sm text-muted-foreground">Nothing yet. Messages sent from the app and from the free tools land here and in your inbox.</p></Card>
-        ) : (
-          <Card className="divide-y divide-border p-0">
-            {q.data.feedback.map((f) => (
-              <div key={f.id} className="p-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="rounded border border-border px-1.5 py-0.5 font-medium capitalize text-foreground">{f.kind}</span>
-                  {f.tool && <span className="rounded border border-border px-1.5 py-0.5 text-foreground">Free tool</span>}
-                  {f.email ? <a className="underline" href={`mailto:${f.email}`}>{f.email}</a> : <span>{f.tool ? "No email left" : "—"}</span>}
-                  <span>· {fmtDate(f.createdAt)}</span>
-                  {f.page && <span>· {f.page}</span>}
-                </div>
-                <p className="mt-1.5 whitespace-pre-wrap text-sm">{f.message}</p>
-              </div>
-            ))}
-          </Card>
-        )}
-      </section>
+      <AdminFeedbackList items={q.data.feedback} />
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border text-xs text-muted-foreground">

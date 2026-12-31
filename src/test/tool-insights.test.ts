@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { summarizeUsage } from "@/lib/tool-insights";
+import { TOOL_FEEDBACK_MAX, labelImport, readImport, summarizeUsage } from "@/lib/tool-insights";
 import { isAutomated, senderHash } from "@/lib/tool-insights.server";
 
 describe("free tool usage totals", () => {
@@ -27,6 +27,16 @@ describe("free tool usage totals", () => {
     ], today);
     expect(out.map((t) => t.tool)).toEqual(["site-migrator", "webflow-to-framer", "copy-spec-generator"]);
     expect(out.every((t) => Object.values(t.d30).every((n) => n === 0))).toBe(true);
+  });
+});
+
+describe("import problem reports", () => {
+  it("keeps the platform with the message and gives both back to the owner", () => {
+    expect(readImport(labelImport("  Dates came in empty ", "Webflow"))).toEqual({ target: "Webflow", message: "Dates came in empty" });
+    expect(readImport("Add a dark mode")).toEqual({ message: "Add a dark mode" });
+  });
+  it("fits the longest message into the 2000 characters the database accepts", () => {
+    expect(labelImport("x".repeat(TOOL_FEEDBACK_MAX), "Webflow").length).toBeLessThanOrEqual(2000);
   });
 });
 

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isAdminUser } from "@/lib/admin";
-import { dayBefore, summarizeUsage, TOOL_LABEL, type ToolId, type ToolUsage, type UsageRow } from "@/lib/tool-insights";
+import { dayBefore, summarizeUsage, TOOL_LABEL, type ToolId, type ToolUsage, type UsageRow, readImport, type ImportTarget } from "@/lib/tool-insights";
 
 export type AdminOrg = {
   id: string;
@@ -21,7 +21,7 @@ export type AdminOrg = {
 
 export type AdminWeek = { newAgencies: number; newRequests: number; clientDeliveries: number; filesUploaded: number; newFeedback: number };
 
-export type AdminFeedback = { id: string; kind: string; message: string; page: string | null; email: string | null; createdAt: string; tool?: string };
+export type AdminFeedback = { id: string; kind: string; message: string; page: string | null; email: string | null; createdAt: string; tool?: string; target?: ImportTarget };
 
 /** `ready` is false until db/0034_tool_insights.sql has been run. */
 export type AdminTools = { ready: boolean; usage: ToolUsage[] };
@@ -73,7 +73,7 @@ export const getAdminOverview = createServerFn({ method: "POST" })
     if (usageError || toolFbError) console.error("Free tool insights unavailable", usageError?.message ?? toolFbError?.message);
     const tools: AdminTools = { ready: !usageError && !toolFbError, usage: summarizeUsage((usageRows ?? []) as UsageRow[], today) };
     for (const f of (toolFb ?? []) as { id: string; tool: string; kind: string; message: string; email: string | null; created_at: string }[]) {
-      feedback.push({ id: f.id, kind: f.kind, message: f.message, page: `/tools/${f.tool}`, email: f.email, createdAt: f.created_at, tool: TOOL_LABEL[f.tool as ToolId] ?? f.tool });
+      feedback.push({ id: f.id, kind: f.kind, ...readImport(f.message), page: `/tools/${f.tool}`, email: f.email, createdAt: f.created_at, tool: TOOL_LABEL[f.tool as ToolId] ?? f.tool });
     }
     feedback.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 

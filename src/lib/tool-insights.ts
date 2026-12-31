@@ -24,7 +24,20 @@ export const EVENT_LABEL: Record<ToolEvent, string> = {
 
 export const FEEDBACK_KINDS = ["problem", "idea", "question"] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
-export const TOOL_FEEDBACK_MAX = 2000;
+/** The database holds 2000 characters; the rest is room for the import label below. */
+export const TOOL_FEEDBACK_MAX = 1950;
+
+/** Where a visitor imported the file when a report is about an import. */
+export const IMPORT_TARGETS = ["Webflow", "Framer"] as const;
+export type ImportTarget = (typeof IMPORT_TARGETS)[number];
+
+/** Import reports carry the platform as a first line label, so they need no column of their own. */
+export const labelImport = (message: string, target?: ImportTarget) => (target ? `Import into ${target}: ${message.trim()}` : message);
+
+export function readImport(stored: string): { target?: ImportTarget; message: string } {
+  const target = IMPORT_TARGETS.find((t) => stored.startsWith(`Import into ${t}: `));
+  return target ? { target, message: stored.slice(`Import into ${target}: `.length) } : { message: stored };
+}
 
 export type UsageRow = { day: string; tool: string; event: string; count: number };
 export type Counts = Record<ToolEvent, number>;

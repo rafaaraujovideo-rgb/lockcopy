@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEven
 import { Check, Copy, Search } from "lucide-react";
 import { siFramer, siWebflow, siWordpress } from "simple-icons";
 import { download, inputClass } from "@/components/ui-bits";
-import { useToolTracker } from "@/components/tool-feedback";
+import { FeedbackDialog, useToolTracker } from "@/components/tool-feedback";
+import { IMPORT_TARGETS, type ImportTarget } from "@/lib/tool-insights";
 import {
   MAX_EXPORT_BYTES, SAMPLE_EXPORT, SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME,
   basePath, contentTypes, convert, convertWebflow, parseWebflowCsv, parseWxr, previewDocument, redirectsFor, slugify, specFromPosts,
@@ -57,6 +58,10 @@ function readTheme(): PreviewTheme {
 const defaultFolder = (type: string) => (type === "post" ? "/blog" : `/${slugify(type)}`);
 const tableName = (m: Migration) => [slugify(m.site), slugify(m.collection ?? "")].filter(Boolean).join("-") || "collection";
 
+/** Items in the small file people import first. */
+const TEST_ITEMS = 3;
+const FRAMER_ONLY: readonly ImportTarget[] = ["Framer"];
+
 /** Upload, inspection and downloads for both sources. The page around it sets which one the copy speaks about. */
 export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [loaded, setLoaded] = useState<Loaded>();
@@ -74,9 +79,11 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [locale, setLocale] = useState("");
   const [folder, setFolder] = useState("/blog");
   const [zipping, setZipping] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copy = COPY[source];
-  const track = useToolTracker(source === "webflow" ? "webflow-to-framer" : "site-migrator");
+  const tool = source === "webflow" ? "webflow-to-framer" : "site-migrator";
+  const track = useToolTracker(tool);
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
@@ -441,6 +448,29 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
               <p className="min-w-0 text-meta sm:text-right">
                 {saved ? <span className="inline-flex max-w-full items-center gap-1.5 text-foreground"><Check aria-hidden className="h-4 w-4 shrink-0 text-seal" /><span className="truncate">Saved {saved}</span></span> : table ? `All ${plural(posts.length, noun[0], noun[1])} and ${plural(table.columns.length, "field", "fields")}` : `All ${plural(posts.length, noun[0], noun[1])} in every file`}
               </p>
+            </div>
+            <div className="grid gap-3 border-t border-border pt-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{posts.length > TEST_ITEMS ? `Import ${TEST_ITEMS} ${noun[1]} first` : "Check the import"}</p>
+                <p className="mt-1 text-meta">
+                  {posts.length > TEST_ITEMS ? "Check the text, images and dates, delete them, then import the full file." : "Look at the text, images and dates before you publish."}
+                  {" "}Something wrong?{" "}
+                  <button type="button" onClick={() => setReporting(true)} className={link}>Report an import problem</button>
+                </p>
+              </div>
+              {posts.length > TEST_ITEMS && (
+                <div className="flex flex-wrap gap-2">
+                  {table ? (
+                    <button type="button" onClick={() => save(`${base}-framer-test.csv`, toTableCsv({ ...table, rows: table.rows.slice(0, TEST_ITEMS) }), "text/csv;charset=utf-8")} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium">Framer test file</button>
+                  ) : (
+                    <>
+                      <button type="button" onClick={() => save(`${base}-webflow-test.csv`, toWebflowCsv(posts.slice(0, TEST_ITEMS)), "text/csv;charset=utf-8")} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium">Webflow test file</button>
+                      <button type="button" onClick={() => save(`${base}-framer-test.csv`, toFramerCsv(posts.slice(0, TEST_ITEMS)), "text/csv;charset=utf-8")} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium">Framer test file</button>
+                    </>
+                  )}
+                </div>
+              )}
+              <FeedbackDialog tool={tool} open={reporting} setOpen={setReporting} targets={source === "webflow" ? FRAMER_ONLY : IMPORT_TARGETS} />
             </div>
             {!table && posts.some((p) => p.oldPath) && (
               <div className="grid gap-3 border-y border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">

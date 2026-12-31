@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Btn, inputClass } from "@/components/ui-bits";
 import { sendToolFeedback, trackToolEvent } from "@/lib/tool-insights.functions";
-import { TOOL_FEEDBACK_MAX, type FeedbackKind, type ToolEvent, type ToolId } from "@/lib/tool-insights";
+import { TOOL_FEEDBACK_MAX, type FeedbackKind, type ImportTarget, type ToolEvent, type ToolId } from "@/lib/tool-insights";
 
 // Each event counts once per visit, so the totals read as visits where it happened, not clicks.
 const counted = new Set<string>();
@@ -29,10 +29,27 @@ const KINDS: { id: FeedbackKind; label: string; hint: string }[] = [
   { id: "question", label: "Question", hint: "Ask anything. Add your email to get a reply." },
 ];
 
-/** A quiet line under a free tool that opens a short form. No account needed; the email is optional. */
+/** A quiet line under a free tool that opens a short form. */
 export function ToolFeedback({ tool, prompt }: { tool: ToolId; prompt: string }) {
-  const send = useServerFn(sendToolFeedback);
   const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-8 grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
+      <p className="min-w-0 text-meta">{prompt}</p>
+      <button type="button" onClick={() => setOpen(true)} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Send feedback</button>
+      <FeedbackDialog tool={tool} open={open} setOpen={setOpen} />
+    </div>
+  );
+}
+
+const segment = (on: boolean) => "flex-1 rounded px-2 py-1.5 text-xs transition-colors " + (on ? "tab-active font-medium text-foreground" : "text-ink-soft hover:text-foreground");
+
+/**
+ * The form itself. No account needed; the email is optional. With `targets` it is a report about a failed import
+ * and asks which platform refused the file instead of the type of message.
+ */
+export function FeedbackDialog({ tool, open, setOpen, targets }: { tool: ToolId; open: boolean; setOpen: (open: boolean) => void; targets?: readonly ImportTarget[] }) {
+  const send = useServerFn(sendToolFeedback);
+  const [target, setTarget] = useState<ImportTarget | undefined>(targets?.length === 1 ? targets[0] : undefined);
   const [kind, setKind] = useState<FeedbackKind>("problem");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -49,11 +66,12 @@ export function ToolFeedback({ tool, prompt }: { tool: ToolId; prompt: string })
 
   const submit = async () => {
     const mail = email.trim();
+    if (targets && !target) { setError("Choose where you imported the file."); return; }
     if (message.trim().length < 3) { setError("Add a few words first."); return; }
     if (mail !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setError("That email does not look right. Fix it or leave it empty."); return; }
     setBusy(true); setError("");
     try {
-      const { result } = await send({ data: { tool, kind, message, email: mail, website } });
+      const { result } = await send({ data: { tool, kind, message, email: mail, website, ...(target ? { target } : {}) } });
       if (result === "ok") setSent(true);
       else if (result === "limited") setError("Too many messages came from this connection in the last hour. Try again later.");
       else setError("That didn't go through. Try again in a moment.");
@@ -63,9 +81,6 @@ export function ToolFeedback({ tool, prompt }: { tool: ToolId; prompt: string })
   };
 
   return (
-    <div className="mt-8 grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
-      <p className="min-w-0 text-meta">{prompt}</p>
-      <button type="button" onClick={() => change(true)} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Send feedback</button>
       <Dialog open={open} onOpenChange={change}>
         <DialogContent className="sm:max-w-md">
           {sent ? (
@@ -78,19 +93,24 @@ export function ToolFeedback({ tool, prompt }: { tool: ToolId; prompt: string })
           ) : (
             <>
               <DialogHeader>
-                <DialogTitle>Feedback on this tool</DialogTitle>
-                <DialogDescription>Bugs, ideas, questions. It goes straight to the founder's inbox.</DialogDescription>
+                <DialogTitle>{targets ? "Report an import problem" : "Feedback on this tool"}</DialogTitle>
+                <DialogDescription>{targets ? "Say which field came in wrong, or copy the error you got. It goes straight to the founder." : "Bugs, ideas, questions. It goes straight to the founder's inbox."}</DialogDescription>
               </DialogHeader>
-              <div className="segmented flex gap-0.5 rounded-md p-0.5" role="radiogroup" aria-label="Type">
+              {targets && targets.length > 1 && (
+                <div className="segmented flex gap-0.5 rounded-md p-0.5" role="radiogroup" aria-label="Imported into">
+                  {targets.map((t) => <button key={t} type="button" role="radio" aria-checked={target === t} onClick={() => { setTarget(t); setError(""); }} className={segment(target === t)}>{t}</button>)}
+                </div>
+              )}
+              {!targets && <div className="segmented flex gap-0.5 rounded-md p-0.5" role="radiogroup" aria-label="Type">
                 {KINDS.map((k) => (
                   <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} onClick={() => setKind(k.id)}
-                    className={"flex-1 rounded px-2 py-1.5 text-xs transition-colors " + (kind === k.id ? "tab-active font-medium text-foreground" : "text-ink-soft hover:text-foreground")}>
+                    className={segment(kind === k.id)}>
                     {k.label}
                   </button>
                 ))}
-              </div>
+              </div>}
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} maxLength={TOOL_FEEDBACK_MAX}
-                placeholder={KINDS.find((k) => k.id === kind)?.hint} className={inputClass + " resize-none"} aria-label="Message" />
+                placeholder={targets ? "For example: the images are missing, or the dates came in empty" : KINDS.find((k) => k.id === kind)?.hint} className={inputClass + " resize-none"} aria-label="Message" />
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} autoComplete="email"
                 placeholder="Email, only if you want a reply" className={inputClass} aria-label="Email (optional)" />
               {/* Left empty by people; scripts that fill every field give themselves away. */}
@@ -104,6 +124,5 @@ export function ToolFeedback({ tool, prompt }: { tool: ToolId; prompt: string })
           )}
         </DialogContent>
       </Dialog>
-    </div>
   );
 }

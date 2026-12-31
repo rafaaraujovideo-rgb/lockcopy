@@ -149,3 +149,4 @@
 ## Correções nas ferramentas gratuitas (2026-12-31)
 - [x] Ficheiros: texto com + - @ intacto, imagens sem domínio mantidas, idioma à escolha, leitura do export mais tolerante.
 - [x] Redirecionamentos do WordPress, ZIP com todas as coleções, rascunho e link do gerador, novas secções e textos corrigidos.
+- [x] Ficheiro de teste com 3 itens, aviso junto às descargas e relatório de problemas de importação com filtros no painel do proprietário.
