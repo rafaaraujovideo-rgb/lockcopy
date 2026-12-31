@@ -45,8 +45,14 @@ export const Route = createFileRoute("/tools/copy-spec-generator")({
   component: CopySpecTool,
 });
 
-type Row = { id: number; label: string; max: string };
+/** `last` is the latest readable limit, used while the number field is empty. */
+type Row = { id: number; label: string; max: string; last: string };
 type Section = { id: number; title: string; rows: Row[] };
+
+const row = (id: number, f: { label: string; max: number }): Row => ({ id, label: f.label, max: String(f.max), last: String(f.max) });
+const limitOf = (r: Row) => clampLimit(r.max.trim() === "" ? r.last : r.max);
+/** Past this, some chat and mail apps cut a link. */
+const LONG_LINK = 2000;
 
 /** Deterministic ids for the first render, so server and browser output match. */
 function initialSections(): { sections: Section[]; next: number } {
@@ -54,7 +60,7 @@ function initialSections(): { sections: Section[]; next: number } {
   const sections = DEFAULT_SECTIONS.flatMap((name) => {
     const preset = SECTION_PRESETS.find((p) => p.title === name);
     if (!preset) return [];
-    return [{ id: next++, title: preset.title, rows: preset.fields.map((f) => ({ id: next++, label: f.label, max: String(f.max) })) }];
+    return [{ id: next++, title: preset.title, rows: preset.fields.map((f) => row(next++, f)) }];
   });
   return { sections, next };
 }
@@ -89,7 +95,7 @@ function CopySpecTool() {
 
   const id = () => nextId.current++;
   const show = (draft: SpecDraft) => {
-    const next = draft.sections.map((s) => ({ id: id(), title: s.title, rows: s.fields.map((f) => ({ id: id(), label: f.label, max: String(f.max) })) }));
+    const next = draft.sections.map((s) => ({ id: id(), title: s.title, rows: s.fields.map((f) => row(id(), f)) }));
     untouched.current = { project: draft.project, sections: next };
     setProject(draft.project);
     setSections(next);
@@ -125,7 +131,7 @@ function CopySpecTool() {
     setOwnDraft(undefined);
     setUndo(undefined);
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ project, sections: sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) })) }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ project, sections: sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: limitOf(r) })) })) }));
       setSaved("saved");
     } catch {
       setSaved("failed");
@@ -144,10 +150,11 @@ function CopySpecTool() {
     setUndo(previous);
   };
 
-  const spec = sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) }));
+  const spec = sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: limitOf(r) })) }));
   const clean = cleanSpec(spec);
   const markdown = specToMarkdown(project, spec);
   const fieldCount = clean.reduce((n, s) => n + s.fields.length, 0);
+  const linkLength = URL.length + shareHash(project, spec).length;
   const full = sections.length >= MAX_SECTIONS;
 
   const patch = (sid: number, fn: (s: Section) => Section) => setSections((all) => all.map((s) => (s.id === sid ? fn(s) : s)));
@@ -155,18 +162,18 @@ function CopySpecTool() {
     patch(sid, (s) => ({ ...s, rows: s.rows.map((r) => (r.id === rid ? { ...r, ...change } : r)) }));
   const addSection = (title: string, fields: { label: string; max: number }[]) => {
     if (full) return;
-    setSections((all) => [...all, { id: id(), title, rows: fields.map((f) => ({ id: id(), label: f.label, max: String(f.max) })) }]);
+    setSections((all) => [...all, { id: id(), title, rows: fields.map((f) => row(id(), f)) }]);
   };
 
   const addRow = (sid: number, after?: number) => {
     const section = sections.find((s) => s.id === sid);
     if (!section || section.rows.length >= MAX_FIELDS) return;
-    const row = { id: id(), label: "", max: "80" };
-    focusRow.current = row.id;
+    const added = row(id(), { label: "", max: 80 });
+    focusRow.current = added.id;
     patch(sid, (s) => {
       const rows = [...s.rows];
       const index = after === undefined ? rows.length : rows.findIndex((r) => r.id === after) + 1;
-      rows.splice(index, 0, row);
+      rows.splice(index, 0, added);
       return { ...s, rows };
     });
   };
@@ -234,7 +241,7 @@ function CopySpecTool() {
                   <div className="flex shrink-0 items-center gap-1">
                     <button type="button" aria-label={`Move section ${s.title || "Untitled section"} up`} title="Move section up" disabled={si === 0} onClick={() => moveSection(s.id, -1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
                     <button type="button" aria-label={`Move section ${s.title || "Untitled section"} down`} title="Move section down" disabled={si === sections.length - 1} onClick={() => moveSection(s.id, 1)} className="btn-quiet rounded-md p-2 text-muted-foreground disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
-                    <span className="hidden text-meta tabular-nums xl:inline">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: clampLimit(r.max) })) }).toLocaleString("en-US")} characters</span>
+                    <span className="hidden text-meta tabular-nums xl:inline">up to {sectionTotal({ title: s.title, fields: s.rows.filter((r) => r.label.trim() !== "").map((r) => ({ label: r.label, max: limitOf(r) })) }).toLocaleString("en-US")} characters</span>
                     <button type="button" aria-label={`Remove section ${s.title || "Untitled section"}`} onClick={() => setSections((all) => all.filter((x) => x.id !== s.id))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
@@ -242,7 +249,7 @@ function CopySpecTool() {
                   {s.rows.map((r) => (
                     <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] items-center gap-2 px-4 py-2.5">
                       <input ref={(node) => { if (node && focusRow.current === r.id) { node.focus(); focusRow.current = undefined; } }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label="Text name" type="text" maxLength={80} value={r.label} onChange={(e) => patchRow(s.id, r.id, { label: e.target.value })} placeholder="Name this text" className={smallInput + " min-w-0"} />
-                      <input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value })} onBlur={() => patchRow(s.id, r.id, { max: String(clampLimit(r.max)) })} className={smallInput + " tabular-nums"} />
+                      <input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); addRow(s.id, r.id); } }} aria-describedby="spec-keyboard-hint" aria-label={`Character limit for ${r.label || "this text"}`} type="number" inputMode="numeric" min={1} max={MAX_LIMIT} value={r.max} onChange={(e) => patchRow(s.id, r.id, { max: e.target.value, ...(e.target.value.trim() === "" ? {} : { last: e.target.value }) })} onBlur={() => { const max = String(limitOf(r)); if (max !== r.max) patchRow(s.id, r.id, { max, last: max }); }} className={smallInput + " tabular-nums"} />
                       <button type="button" aria-label={`Remove ${r.label || "this text"}`} onClick={() => patch(s.id, (x) => ({ ...x, rows: x.rows.filter((y) => y.id !== r.id) }))} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><Trash2 className="h-4 w-4" /></button>
                     </li>
                   ))}
@@ -294,7 +301,7 @@ function CopySpecTool() {
                 <button type="button" disabled={clean.length === 0} onClick={() => void copy("link")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied === "link" ? "Link copied" : "Copy link"}</button>
               </div>
               {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}
-              <p className="text-meta">The link holds the spec itself and opens it here, ready to edit. We store no copy.</p>
+              <p className="text-meta">The link holds the spec itself and opens it here, ready to edit. We store no copy.{linkLength > LONG_LINK ? ` It is ${linkLength.toLocaleString("en-US")} characters long, and some chat and email apps cut links that long. Send the .md file as well.` : ""}</p>
               {clean.length > 0 && (
                 <p className="text-meta">
                   A brief can only ask. To see a form that warns over the limit and holds sending until the text fits,{" "}

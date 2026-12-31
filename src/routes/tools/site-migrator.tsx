@@ -59,12 +59,12 @@ function SiteMigratorTool() {
           <h2 className="text-section text-foreground">What gets cleaned</h2>
           <p>
             Old posts carry years of page-builder leftovers. The migrator removes Elementor, Divi and WPBakery wrappers and
-            shortcodes, inline styles, classes, font tags, scripts and empty paragraphs. Headings, paragraphs, lists, links,
+            shortcodes, inline styles, classes, font tags, scripts and empty paragraphs. Code samples are left as they are. Headings, paragraphs, lists, links,
             quotes, tables and images stay, so the new site's own styles apply to every post.
           </p>
           <p>
             Posts, pages and custom types such as projects or team members are converted one type at a time, each into its
-            own file. Only published items are exported; drafts, scheduled, pending, private and trashed items are counted and
+            own file. Only published items are exported; drafts, scheduled, pending, private, password-protected and trashed items are counted and
             left out. Items that share a slug get a number added, so one never overwrites another on import. A summary written
             in WordPress is kept whole; without one, the first 160 characters of the text are used. Embedded videos become plain links, because a CMS import does not
             accept embeds inside rich text.

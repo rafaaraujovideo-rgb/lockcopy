@@ -13,7 +13,7 @@ describe("site migrator", () => {
   it("exports only published posts and counts what it left out", () => {
     const m = migrate(SAMPLE_EXPORT);
     expect(m.posts.map((p) => p.slug)).toEqual(["how-long-does-a-house-extension-take", "loft-conversion-planning-permission", "what-an-architect-does"]);
-    expect(m.skipped).toEqual({ unpublished: 1, pages: 1 });
+    expect(m.skipped).toEqual({ unpublished: 1, pages: 1, locked: 0 });
     expect(m.site).toBe("Halden Architects (sample)");
   });
 
@@ -298,5 +298,43 @@ describe("migrator accuracy", () => {
     expect(image("Main Image", "https://images.example/abc?w=800")).toBe("https://images.example/abc?w=800");
     expect(image("Website", "https://client.example/about")).toBe("");
     expect(image("Logo Link", "https://client.example")).toBe("");
+  });
+
+  it("leaves password-protected items out and counts them", () => {
+    const xml = wxr(post("Open", "open", "<p>a</p>", "<wp:post_password></wp:post_password>") + post("Secret", "secret", "<p>b</p>", "<wp:post_password><![CDATA[hunter2]]></wp:post_password>"));
+    const m = migrate(xml);
+    expect(m.posts.map((p) => p.title)).toEqual(["Open"]);
+    expect(m.skipped.locked).toBe(1);
+    expect(contentTypes(parseWxr(xml).items)[0]?.count).toBe(1);
+  });
+
+  it("joins a path to the domain when WordPress lives in a folder", () => {
+    expect(cleanHtml('<img src="/wp-content/a.jpg"><p><a href="/about">x</a></p>', "https://old.example/blog").html)
+      .toBe('<p><img src="https://old.example/wp-content/a.jpg"></p><p><a href="https://old.example/about">x</a></p>');
+  });
+
+  it("takes the real picture of a lazy-loaded image over its stand-in", () => {
+    for (const attr of ["data-src", "data-lazy-src"]) {
+      expect(cleanHtml(`<img src="https://old.example/blank.gif" ${attr}="https://old.example/real.jpg">`).images).toEqual(["https://old.example/real.jpg"]);
+    }
+    expect(cleanHtml('<img src="https://old.example/a.jpg" data-src="data:image/gif;base64,x">').images).toEqual(["https://old.example/a.jpg"]);
+  });
+
+  it("keeps code samples and bracketed words in a sentence, and still removes real shortcodes", () => {
+    const code = '<pre><code>[gallery ids="1"] $a[user_id] [x_y]</code></pre>';
+    expect(stripShortcodes(code)).toBe(code);
+    expect(stripShortcodes("<p>Use [user_id] or [set x=1] here</p>")).toBe("<p>Use [user_id] or [set x=1] here</p>");
+    expect(stripShortcodes("Type [[gallery]] to add one")).toBe("Type [gallery] to add one");
+    expect(stripShortcodes("<p>[recent_posts]</p>\n[my-slider id=4]\nText [button url=\"/x\"]Go[/button]")).toBe("<p></p>\n\nText Go");
+  });
+
+  it("decodes raw HTML blocks from WPBakery and still cleans them", () => {
+    const raw = btoa(encodeURIComponent("<p onclick='x()'>Caf\u00e9</p><script>x()</script>"));
+    expect(cleanHtml(`[vc_row][vc_raw_html]${raw}[/vc_raw_html][vc_raw_js]${raw}[/vc_raw_js][/vc_row]`).html).toBe("<p>Caf\u00e9</p>");
+  });
+
+  it("counts links to pages on the same Webflow site", () => {
+    const m = convertWebflow(parseWebflowCsv('Name,Slug,Body\nA,a,"<p><a href=""/work/kew"">k</a> <a href=""https://x.example"">x</a></p>"', "S - Posts.csv"));
+    expect(m.siteLinks).toEqual({ count: 1, example: "/work/kew" });
   });
 });

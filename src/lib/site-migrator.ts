@@ -22,6 +22,8 @@ export type RawItem = {
   attachmentUrl: string;
   /** Address of the item on the old site. */
   link: string;
+  /** True when visitors need a password to read it. WordPress still marks these as published. */
+  locked: boolean;
 };
 
 export type MigratedPost = {
@@ -45,6 +47,7 @@ export type MigratedPost = {
   oldPath?: string;
   /** True when the new slug differs from the one the old site used. */
   slugChanged?: boolean;
+  oldSlug?: string;
 };
 
 export type ContentType = { type: string; label: string; count: number };
@@ -55,7 +58,7 @@ export type Migration = {
   /** The content type these items came from: "post", "page" or a custom type. */
   type: string;
   posts: MigratedPost[];
-  skipped: { unpublished: number; pages: number };
+  skipped: { unpublished: number; pages: number; locked: number };
   rawChars: number;
   cleanChars: number;
   imageCount: number;
@@ -67,6 +70,8 @@ export type Migration = {
   otherLocales?: number;
   /** Rich text images whose address has no domain. They stay in the file, but an import cannot fetch them. */
   relativeImages?: number;
+  /** Rich text links to a path on the same site, which break when that page moves. */
+  siteLinks?: { count: number; example: string };
 };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
@@ -132,6 +137,7 @@ export function parseWxr(xml: string): ParsedExport {
       thumbnailId,
       attachmentUrl: tag(block, "wp:attachment_url"),
       link: tag(block, "link"),
+      locked: tag(block, "wp:post_password") !== "",
     });
   }
   return { site: tag(head, "title"), link: tag(head, "link").replace(/\/+$/, ""), items };
@@ -168,19 +174,46 @@ export function safeUrl(v: string | null, base: string): string {
   if (/^https?:\/\//i.test(u) || /^(mailto|tel):/i.test(u)) return u;
   if (u.startsWith("//")) return `https:${u}`;
   // The base comes from the file too, so it must be a web address before anything is joined to it.
-  if (u.startsWith("/") && /^https?:\/\//i.test(base)) return base + u;
+  if (u.startsWith("/") && /^https?:\/\//i.test(base)) {
+    // A leading slash means the top of the domain, even when WordPress itself lives in a folder such as /blog.
+    try { return new URL(base).origin + u; } catch { return ""; }
+  }
   return "";
 }
 
 const BUILDER_SHORTCODE = /^(vc|et_pb|fusion|av|fl|elementor|su|cs|tdc|mk|nectar)_|^(gallery|caption|embed|audio|video|playlist|more|contact-form-7|toc)$/;
 
-/** Removes page-builder and WordPress shortcodes, keeping the text between them. Plain brackets such as [sic] stay. */
+const BLOCK_TAG = "<\\/?(?:p|div|section|article|h[1-6]|ul|ol|li|td|th|blockquote|figure|center)\\b[^>]*>|<br\\s*\\/?>";
+const LINE_START = new RegExp(`(?:^|\\n|\\]|-->|${BLOCK_TAG})\\s*$`, "i");
+const LINE_END = new RegExp(`^(?:\\s*$|[ \\t]*\\r?\\n|\\s*\\[|\\s*<!--|\\s*(?:${BLOCK_TAG}))`, "i");
+const QUOTED_ATTR = /=\s*(?:["'\u2018-\u201d\u2033]|&quot;|&#8\d{3};)/;
+
+/** WPBakery stores raw HTML blocks encoded, which would otherwise land in the post as a wall of letters. */
+function decodeRawBlocks(html: string): string {
+  return html.replace(/\[vc_raw_(html|js)\b[^\]]*\]([\s\S]*?)\[\/vc_raw_\1\]/gi, (_whole, kind: string, data: string) => {
+    if (kind.toLowerCase() === "js") return "";
+    try { return decodeURIComponent(atob(data.replace(/<[^>]*>|\s/g, ""))); } catch { return ""; }
+  });
+}
+
+/** Removes page-builder and WordPress shortcodes, keeping the text between them. Code samples and plain brackets such as [sic] stay. */
 export function stripShortcodes(html: string): string {
+  // Splitting on a group keeps the code blocks in the list, at every odd place.
+  return decodeRawBlocks(html).split(/(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>)/i)
+    .map((part, i) => (i % 2 === 1 ? part : stripText(part, html))).join("");
+}
+
+function stripText(part: string, html: string): string {
   const closed = new Set<string>();
   for (const m of html.matchAll(/\[\/([a-z][a-z0-9_-]*)\]/gi)) closed.add((m[1] ?? "").toLowerCase());
-  return html.replace(/\[(\/?)([a-z][a-z0-9_-]*)((?:\s[^\]]*)?)\]/gi, (whole, slash: string, name: string, attrs: string) => {
+  return part.replace(/(\[?)\[(\/?)([a-z][a-z0-9_-]*)((?:\s[^\]]*)?)\](\]?)/gi, (whole, open: string, slash: string, name: string, attrs: string, close: string, at: number) => {
+    // Doubled brackets are how WordPress writes a shortcode that should be shown as text.
+    if (open && close) return whole.slice(1, -1);
     const n = name.toLowerCase();
-    return slash || closed.has(n) || BUILDER_SHORTCODE.test(n) || n.includes("_") || attrs.includes("=") ? "" : whole;
+    if (slash || closed.has(n) || BUILDER_SHORTCODE.test(n) || QUOTED_ATTR.test(attrs)) return open + close;
+    // An unknown name is a shortcode only on a line of its own; inside a sentence, [user_id] is text someone wrote.
+    const alone = LINE_START.test(part.slice(Math.max(0, at - 300), at)) && LINE_END.test(part.slice(at + whole.length, at + whole.length + 300));
+    return alone && (n.includes("_") || attrs.includes("=")) ? open + close : whole;
   });
 }
 
@@ -247,9 +280,11 @@ function cleanNode(parent: Element, base: string, relative: boolean) {
     // A figure left with only a link, such as a video that became one, is not a figure any more.
     if (tagName === "figure" && !el.querySelector("img,table,pre,blockquote")) { unwrap(el); continue; }
     if (tagName === "img") {
-      const lazy = el.getAttribute("data-src") ?? el.getAttribute("data-lazy-src") ?? el.getAttribute("data-orig-file");
-      const raw = (el.getAttribute("src") ?? "").trim();
-      const src = safeUrl(raw, base) || safeUrl(lazy, base) || (relative && ROOT_PATH.test(raw) ? raw : "");
+      // Lazy-loading plugins put a stand-in in src and the real picture next to it, so the real one is read first.
+      const src = ["data-lazy-src", "data-src", "src", "data-orig-file"].map((attr) => {
+        const raw = (el.getAttribute(attr) ?? "").trim();
+        return safeUrl(raw, base) || (relative && ROOT_PATH.test(raw) ? raw : "");
+      }).find(Boolean);
       if (!src) { el.remove(); continue; }
       el.setAttribute("src", src);
     }
@@ -308,7 +343,7 @@ function dropEmpty(body: HTMLElement) {
 }
 
 /** Cleans post markup to plain semantic HTML. The parsed document is inert, so nothing in the file ever runs. */
-export function cleanHtml(html: string, base = "", relative = false): { html: string; text: string; images: string[] } {
+export function cleanHtml(html: string, base = "", relative = false): { html: string; text: string; images: string[]; siteLinks: string[] } {
   const doc = new DOMParser().parseFromString(`<!doctype html><body>${stripShortcodes(html)}</body>`, "text/html");
   const body = doc.body;
   cleanNode(body, base, relative);
@@ -321,10 +356,11 @@ export function cleanHtml(html: string, base = "", relative = false): { html: st
   }
   dropEmpty(body);
   const images = Array.from(body.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "").filter(Boolean);
+  const siteLinks = Array.from(body.querySelectorAll("a")).map((a) => a.getAttribute("href") ?? "").filter((href) => ROOT_PATH.test(href));
   const out = body.innerHTML.replace(/\u00a0/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
   // Blocks sit next to each other in the markup, so the plain text needs a space between them.
   for (const el of Array.from(body.querySelectorAll(`${BLOCKS},li,br,td,th,figcaption`))) el.after(doc.createTextNode(" "));
-  return { html: out, text: (body.textContent ?? "").replace(/\s+/g, " ").trim(), images };
+  return { html: out, text: (body.textContent ?? "").replace(/\s+/g, " ").trim(), images, siteLinks };
 }
 
 function shorten(text: string, max: number): string {
@@ -348,7 +384,7 @@ function typeLabel(type: string): string {
 export function contentTypes(items: RawItem[]): ContentType[] {
   const counts = new Map<string, number>();
   for (const it of items) {
-    if (it.status !== "publish" || INTERNAL_TYPE.test(it.type)) continue;
+    if (it.status !== "publish" || it.locked || INTERNAL_TYPE.test(it.type)) continue;
     counts.set(it.type, (counts.get(it.type) ?? 0) + 1);
   }
   const rank = (t: string) => (t === "post" ? 0 : t === "page" ? 1 : 2);
@@ -366,7 +402,7 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
   const attachments = new Map<string, string>();
   for (const it of items) if (it.type === "attachment" && it.id && it.attachmentUrl) attachments.set(it.id, it.attachmentUrl);
 
-  const skipped = { unpublished: 0, pages: 0 };
+  const skipped = { unpublished: 0, pages: 0, locked: 0 };
   const used = new Set<string>();
   const posts: MigratedPost[] = [];
   let rawChars = 0;
@@ -376,6 +412,7 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
   for (const it of items) {
     if (it.type !== type) { if (it.type === "page") skipped.pages++; continue; }
     if (it.status !== "publish") { skipped.unpublished++; continue; }
+    if (it.locked) { skipped.locked++; continue; }
     const clean = cleanHtml(it.content, link);
     const title = it.title.trim() || "Untitled post";
     // Two posts must never share a slug, or the second overwrites the first on import.
@@ -395,7 +432,7 @@ export function convert({ site, link, items }: ParsedExport, type = "post"): Mig
       title, slug, date: isoDate(it.date), // A summary someone wrote is kept whole; only one made from the text is cut.
       summary: excerpt || shorten(clean.text, 160), body: clean.html, image,
       categories: it.categories, tags: it.tags, author: it.author, textLength: clean.text.length, imageCount: postImages.size, source: it.content.trim(),
-      oldPath: pathOf(it.link), slugChanged: oldSlug !== "" && oldSlug !== slug,
+      oldPath: pathOf(it.link), slugChanged: oldSlug !== "" && oldSlug !== slug, oldSlug,
     });
   }
   return { site, type, posts, skipped, rawChars, cleanChars, imageCount };
@@ -701,6 +738,7 @@ export function convertWebflow(file: WebflowFile, locale = ""): Migration {
   const tableRows: string[][] = [];
   let imageCount = 0;
   let relativeImages = 0;
+  const siteLinks = { count: 0, example: "" };
 
   live.rows.forEach((row, n) => {
     const title = (row[nameAt] ?? "").trim() || "Untitled item";
@@ -719,6 +757,11 @@ export function convertWebflow(file: WebflowFile, locale = ""): Migration {
     imageCount += images.size;
     relativeImages += [...(cells?.values() ?? [])].reduce((sum, c) => sum + c.images.filter((src) => ROOT_PATH.test(src)).length, 0);
 
+    for (const c of cells?.values() ?? []) {
+      siteLinks.count += c.siteLinks.length;
+      siteLinks.example ||= c.siteLinks[0] ?? "";
+    }
+
     const fields: [string, string][] = [];
     kept.forEach((i, k) => {
       if (i === bodyAt) return;
@@ -734,8 +777,8 @@ export function convertWebflow(file: WebflowFile, locale = ""): Migration {
   });
 
   return {
-    site: file.site, type: file.name, posts, skipped: { unpublished: live.unpublished, pages: 0 }, rawChars, cleanChars, imageCount,
-    table: { columns, rows: tableRows }, collection: file.collection, dropped, otherLocales: live.otherLocales, relativeImages,
+    site: file.site, type: file.name, posts, skipped: { unpublished: live.unpublished, pages: 0, locked: 0 }, rawChars, cleanChars, imageCount,
+    table: { columns, rows: tableRows }, collection: file.collection, dropped, otherLocales: live.otherLocales, relativeImages, siteLinks,
   };
 }
 

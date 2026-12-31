@@ -21,6 +21,7 @@ const day = (iso: string) => (iso ? iso.slice(0, 10) : "No date");
 const link = "font-medium text-foreground underline underline-offset-4";
 const strong = "font-medium text-foreground";
 const LIST_LIMIT = 200;
+const SLUG_LIMIT = 100;
 const CODE_LIMIT = 20000;
 const MAX_FILES = 30;
 const MB = MAX_EXPORT_BYTES / 1024 / 1024;
@@ -72,6 +73,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [saved, setSaved] = useState("");
   const [locale, setLocale] = useState("");
   const [folder, setFolder] = useState("/blog");
+  const [zipping, setZipping] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copy = COPY[source];
   const track = useToolTracker(source === "webflow" ? "webflow-to-framer" : "site-migrator");
@@ -114,7 +116,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
         if (inputs.length > 1) { fail("Convert one WordPress export at a time."); return; }
         const data = parseWxr(only.text);
         const found = contentTypes(data.items);
-        if (found.length === 0) { fail('This export has no published content. In WordPress, export "All content" and try again.'); return; }
+        if (found.length === 0) { fail('This export has no public content. Drafts, private and password-protected items are left out. In WordPress, export "All content" and try again.'); return; }
         track(sample ? "sample_loaded" : "file_loaded");
         show({ kind: "wordpress", data }, found, only.name);
         return;
@@ -184,7 +186,12 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const unpublished = result?.skipped.unpublished ?? 0;
   const moved = table ? [] : redirectsFor(posts, folder);
   const unusual = moved.filter((r) => /[^\w\-./~]/.test(r.from)).length;
-  const newSlugs = posts.filter((p) => p.slugChanged).length;
+  const newSlugs = posts.filter((p) => p.slugChanged);
+  const locked = result?.skipped.locked ?? 0;
+  const leftOut = [
+    unpublished > 0 ? (table ? plural(unpublished, "draft or archived item", "draft or archived items") : plural(unpublished, "unpublished item", "unpublished items")) : "",
+    locked > 0 ? plural(locked, "password-protected item", "password-protected items") : "",
+  ].filter(Boolean).join(" and ");
 
   const pick = (slug: string) => { setPicked(slug); setCopied(false); };
   const switchType = (next: string) => { setType(next); setFolder(defaultFolder(next)); setQuery(""); setPicked(""); setSaved(""); setCopied(false); };
@@ -196,13 +203,17 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
     switchType(found.some((t) => t.type === type) ? type : found[0]?.type ?? type);
   };
   const saveAll = async () => {
-    if (loaded?.kind !== "webflow") return;
+    if (loaded?.kind !== "webflow" || zipping) return;
+    setZipping(true);
+    // Large collections hold the page while they convert, so the browser gets a moment to show the new label first.
+    const paint = () => new Promise((done) => setTimeout(done, 30));
     try {
       const { zipSync, strToU8 } = await import("fflate");
       const files: Record<string, Uint8Array> = {};
       for (const t of types) {
         const file = loaded.files.find((f) => f.name === t.type);
         if (!file) continue;
+        await paint();
         const m = convertWebflow(file, locale);
         if (!m.table) continue;
         const name = tableName(m);
@@ -213,6 +224,8 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
       save(`${slugify(result?.site ?? "") || "webflow"}-framer-collections.zip`, new Uint8Array(zipSync(files)), "application/zip");
     } catch {
       setError("The ZIP could not be made. Download each collection on its own instead.");
+    } finally {
+      setZipping(false);
     }
   };
   const save = (name: string, content: BlobPart, mime: string) => { download(name, content, mime); setSaved(name); track("exported"); };
@@ -359,10 +372,10 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   })}
                 </ul>
               )}
-              {(matches.length > LIST_LIMIT || q !== "" || unpublished > 0) && (
+              {(matches.length > LIST_LIMIT || q !== "" || leftOut !== "") && (
                 <p className="border-t border-border px-5 py-2.5 text-meta">
                   {matches.length > LIST_LIMIT ? `Showing the first ${LIST_LIMIT} of ${num(matches.length)}. Search to narrow the list; the download holds them all. ` : q !== "" ? `${plural(matches.length, "match", "matches")} of ${num(posts.length)}. ` : ""}
-                  {unpublished > 0 ? `Left out: ${table ? plural(unpublished, "draft or archived item", "draft or archived items") : plural(unpublished, "unpublished item", "unpublished items")}.` : ""}
+                  {leftOut ? `Left out: ${leftOut}.` : ""}
                 </p>
               )}
             </div>
@@ -412,7 +425,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   <>
                     <button type="button" onClick={() => save(`${base}-framer.csv`, toTableCsv(table), "text/csv;charset=utf-8")} className="btn-primary inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium"><Logo path={siFramer.path} />Download Framer CSV</button>
                     <button type="button" onClick={() => save(`${base}.json`, toTableJson(result.collection ?? "", table), "application/json")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Download JSON</button>
-                    {types.length > 1 && <button type="button" onClick={() => void saveAll()} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Download all {types.length} collections</button>}
+                    {types.length > 1 && <button type="button" disabled={zipping} onClick={() => void saveAll()} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{zipping ? "Preparing the ZIP" : `Download all ${types.length} collections`}</button>}
                   </>
                 ) : (
                   <>
@@ -433,7 +446,6 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   <input id="new-folder" type="text" value={folder} maxLength={120} onChange={(e) => { setFolder(e.target.value); setSaved(""); }} placeholder="/blog" className={inputClass + " mt-1.5 max-w-xs"} />
                   <p className="mt-1.5 break-words text-meta">
                     {moved[0] ? `${plural(moved.length, "old address changes", "old addresses change")}, for example ${moved[0].from} to ${moved[0].to}.` : `No address changes with ${basePath(folder) || "/"}, so no redirects are needed.`}
-                    {newSlugs > 0 ? ` ${plural(newSlugs, "slug is", "slugs are")} different from the old site.` : ""}
                     {unusual > 0 ? ` Check ${plural(unusual, "old address", "old addresses")} with special characters before you import.` : ""}
                   </p>
                 </div>
@@ -443,12 +455,22 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                 </div>
               </div>
             )}
+            {!table && newSlugs.length > 0 && (
+              <details className="text-meta">
+                <summary className="w-fit cursor-pointer font-medium text-foreground">{plural(newSlugs.length, "slug is", "slugs are")} different from the old site</summary>
+                <ul aria-label="Changed slugs" className="mt-2 max-h-48 divide-y divide-border overflow-y-auto border-y border-border">
+                  {newSlugs.slice(0, SLUG_LIMIT).map((p) => <li key={p.slug} className="break-words py-2"><span className="text-foreground">{p.title}</span>: {p.oldSlug} is now {p.slug}</li>)}
+                </ul>
+                <p className="mt-2">Accents and symbols are removed, and a repeated slug gets a number.{newSlugs.length > SLUG_LIMIT ? ` The first ${SLUG_LIMIT} are shown.` : ""}</p>
+              </details>
+            )}
             <p className="text-meta">
               {table ? (
                 <>
                   {result.dropped && result.dropped.length > 0 ? `Left out of the file: ${result.dropped.join(", ")}. ` : ""}
                   {result.otherLocales ? `${plural(result.otherLocales, "translated item was", "translated items were")} left out; the file holds the chosen language. ` : ""}
                   {result.relativeImages ? `${plural(result.relativeImages, "image in the text has", "images in the text have")} no domain in the address: kept in the file, but to be added again in Framer. ` : ""}
+                  {result.siteLinks && result.siteLinks.count > 0 ? `${plural(result.siteLinks.count, "link in the text points", "links in the text point")} to a page on the same site, such as ${result.siteLinks.example}. Keep those addresses in Framer, or update the links. ` : ""}
                   Image fields hold links to Webflow's file servers, so keep the Webflow site until the images are in Framer.
                 </>
               ) : "Image columns hold links to the old site, so keep it online until the import has finished."}
