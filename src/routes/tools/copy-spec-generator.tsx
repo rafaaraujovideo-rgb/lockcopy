@@ -249,6 +249,11 @@ function CopySpecTool() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
           <div className="min-w-0 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+              <p className="text-meta">Edit the sections, then copy or share your brief.</p>
+              <button type="button" onClick={() => document.getElementById("copy-spec-result")?.focus()} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium">View and share spec</button>
+            </div>
+            <div id="copy-spec-editor" tabIndex={-1} className="scroll-mt-24" />
             <p id="spec-keyboard-hint" className="text-meta">Enter adds a text below the current row. Tab moves between controls.</p>
             <p role="status" className="sr-only">{announcement}</p>
             <div>
@@ -317,10 +322,13 @@ function CopySpecTool() {
             </div>
           </div>
 
-          <aside aria-label="Your copy spec" className="surface-sheet min-w-0 overflow-hidden rounded-xl lg:sticky lg:top-20">
+          <aside id="copy-spec-result" tabIndex={-1} aria-label="Your copy spec" className="surface-sheet min-w-0 scroll-mt-24 overflow-hidden rounded-xl lg:sticky lg:top-20">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-5 py-3">
               <h2 className="min-w-0 truncate text-sm font-semibold">Your copy spec</h2>
               <span className="text-meta tabular-nums">{clean.length} {clean.length === 1 ? "section" : "sections"} · {fieldCount} {fieldCount === 1 ? "text" : "texts"}</span>
+            </div>
+            <div className="border-b border-border px-5 py-3 lg:hidden">
+              <button type="button" onClick={() => document.getElementById("copy-spec-editor")?.focus()} className="font-medium text-sm text-foreground underline underline-offset-4">Back to editing</button>
             </div>
             <div className="max-h-[28rem] overflow-y-auto px-5 py-4">
               {clean.length === 0 ? (

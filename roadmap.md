@@ -150,3 +150,8 @@
 - [x] Ficheiros: texto com + - @ intacto, imagens sem domínio mantidas, idioma à escolha, leitura do export mais tolerante.
 - [x] Redirecionamentos do WordPress, ZIP com todas as coleções, rascunho e link do gerador, novas secções e textos corrigidos.
 - [x] Ficheiro de teste com 3 itens, aviso junto às descargas e relatório de problemas de importação com filtros no painel do proprietário.
+
+## Simplicidade das ferramentas gratuitas (2026-12-31)
+- [x] Passos de importação junto às descargas, indicação do tipo de conteúdo e avisos secundários agrupados.
+- [x] Atalhos entre edição e resultado do gerador em ecrãs pequenos.
+- [x] Verificar os três fluxos no navegador em computador, telemóvel e janela estreita; 230 testes passam.

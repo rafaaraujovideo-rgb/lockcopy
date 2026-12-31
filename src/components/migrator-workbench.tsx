@@ -472,6 +472,17 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
               )}
               <FeedbackDialog tool={tool} open={reporting} setOpen={setReporting} targets={source === "webflow" ? FRAMER_ONLY : IMPORT_TARGETS} />
             </div>
+            <div className="space-y-2 border-t border-border pt-3" aria-label="Next steps">
+              <h3 className="text-sm font-medium">Where to import the CSV</h3>
+              {!table && <p className="text-meta"><span className={strong}>Webflow:</span> CMS → open your collection → Import. Match Post Body to rich text, Main Image to image, and Published Date to date.</p>}
+              <p className="text-meta"><span className={strong}>Framer:</span> CMS → create or open a collection → Import. Check the suggested field types before confirming: formatted text, image and date.</p>
+              {!table && types.length > 1 && <p className="text-meta">This download contains {active?.label ?? type} only. Choose each other content type above and download it separately.</p>}
+              {table && <p className="text-meta">Import linked collections such as authors first. Reference fields arrive as text; connect them in Framer afterwards.</p>}
+              <p className="text-meta">Keep the old site online until you have checked the imported images.</p>
+            </div>
+            <details className="border-t border-border pt-3">
+              <summary className="w-fit cursor-pointer text-sm font-medium">Review images, links and {table ? "fields" : "redirects"}{incomplete.length > 0 ? ` · ${lostTotal} missing` : ""}{newSlugs.length > 0 ? ` · ${newSlugs.length} changed slugs` : ""}{result.relativeImages ? ` · ${result.relativeImages} images need a domain` : ""}{result.siteLinks?.count ? ` · ${result.siteLinks.count} internal links to check` : ""}</summary>
+              <div className="mt-3 space-y-3">
             {!table && posts.some((p) => p.oldPath) && (
               <div className="grid gap-3 border-y border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
                 <div className="min-w-0">
@@ -521,7 +532,10 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   Images are links to the old site, so keep it online until the import has finished.
                 </>
               )}
-              {" "}The old content sets the lengths the new layout must hold:{" "}
+            </p>
+              </div>
+            </details>
+            <p className="text-meta">The old content sets the lengths the new layout must hold:{" "}
               <Link to="/demo" search={{ spec: specFromPosts(posts) }} onClick={() => track("demo_clicked")} className={link}>try those limits as your client</Link>.
             </p>
           </div>
