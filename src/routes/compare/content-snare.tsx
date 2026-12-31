@@ -39,7 +39,7 @@ export const Route = createFileRoute("/compare/content-snare")({
 
 const rows = (c: Currency): [string, string, string][] => [
   ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "Basic $35/month billed yearly or $42 monthly, for 20 active requests and 2 users"],
-  ["Character limits", "Enforced per layout field: the client cannot type past the limit", "Not documented in its public help center"],
+  ["Character limits", "Per-field counter and over-limit warning; saving and sending require text within the limit", "Not documented in its public help center"],
   ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not documented in its public help center"],
   ["Client portal", "Direct link, no account, with deadline and reminders", "Also account-free, with unlimited reminders"],
   ["Send to Webflow", "Creates CMS drafts directly via the Webflow API, or CSV", "Generic exports; Webflow via integration"],

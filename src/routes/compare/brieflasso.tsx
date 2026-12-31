@@ -29,7 +29,7 @@ const rows = (c: Currency): [string, string, string][] => [
   ["Entry price", `Solo ${money(PLANS.solo.month, c)}/month, Agency ${money(PLANS.agency.month, c)}/month, 14-day trial`, "From US$15/month"],
   ["Client portal", "Private link, no account, autosaves as they type", "Private link, no account"],
   ["Reminders", "3 days before the deadline, on the day and 2 days after", "Day 3, 7 and 14"],
-  ["Character limits", "Enforced per field: the client cannot type past the limit", "Not confirmed in our review"],
+  ["Character limits", "Per-field counter and over-limit warning; saving and sending require text within the limit", "Not confirmed in our review"],
   ["Images", "Converted to WebP (max 2048px) in the client's browser", "Not confirmed in our review"],
   ["Logins and passwords", "Not a feature: Lockcopy collects content, not credentials", "Encrypted secure-note field"],
   ["Field-by-field approval", "Approve or request a change with a note, field by field", "Not confirmed in our review"],

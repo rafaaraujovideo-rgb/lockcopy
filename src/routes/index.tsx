@@ -101,7 +101,7 @@ function Landing() {
             <Step n={1} k="You set it up" t="Start from a template, limits included" d="Pick a business site, landing page, store or rebrand. Every field already has a limit: adjust it to your design, add your own questions and copy the link.">
               <TemplateSnip />
             </Step>
-            <Step n={2} k="Your client writes" t="One link, no login. Reminders do the chasing" d="They fill each page from any phone, saving as they type. Fields stop at your limit and photos arrive as WebP. Reminders go out before and after the deadline, so you never chase.">
+            <Step n={2} k="Your client writes" t="One link, no login. Reminders do the chasing" d="They fill each page from any phone, saving as they type. Over-limit answers must be shortened before sending, and photos arrive as WebP. Reminders go out before and after the deadline, so you never chase.">
               <LimitSnip />
             </Step>
             <Step n={3} k="You approve and ship" t="Approve field by field, then paste or export" d="Approve with one click or ask for a change with a note. Approved fields lock. Copy a page's text straight into Webflow or Framer, or download the CSV, JSON or ZIP." wide>
@@ -294,7 +294,7 @@ function LimitSnip() {
     <Sheet>
       <div className="flex items-baseline justify-between gap-3"><p className="text-sm font-medium">Studio intro</p><p className="text-meta tabular-nums">84 / 84 · Limit reached</p></div>
       <div className="mt-2 rounded-md border border-border bg-background px-3 py-2.5 text-sm leading-relaxed">We design homes and workplaces around light, timber and stone, for clients who stay.<span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground" /></div>
-      <p className="text-meta mt-2">The field stops at the limit, so the text always fits.</p>
+      <p className="text-meta mt-2">Over the limit? Shorten the text before saving or sending.</p>
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4 text-sm">
         <span className="min-w-0 truncate"><span className="text-muted-foreground line-through">cover.jpg · 4.2 MB</span> <span className="mx-1 text-muted-foreground">→</span> cover.webp</span>
         <span className="shrink-0 tabular-nums font-medium">380 KB</span>
@@ -357,7 +357,7 @@ const TYPED = "Quiet buildings, made to last for generations.";
 const FIT = "Quiet buildings, made to last.";
 const LIMIT = 40;
 
-// Plays once when the window scrolls into view: the client types until the field stops at the limit, rewrites to fit, then the field is approved and locks. Reduced motion keeps the final state.
+// Plays once when the window scrolls into view: the client types to the limit, rewrites to fit, then the field is approved and locks. Reduced motion keeps the final state.
 function HeadlineField() {
   const ref = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(FIT);
@@ -399,7 +399,7 @@ function HeadlineField() {
       <div className={"mt-2 min-h-[2.75rem] rounded-md border px-3 " + (full && !locked ? "bench-nudge " : "") + " py-2.5 text-sm transition-colors duration-300 " + (locked ? "border-seal/40 bg-seal/5" : full ? "border-foreground/30 bg-background" : "border-border bg-background")}>
         {text}{!locked && <span className="ml-px inline-block h-4 w-px translate-y-0.5 bg-foreground motion-safe:animate-caret" />}
       </div>
-      <p className="text-meta mt-1.5">{locked ? "Approved by Northfold Studio · locked" : full ? `The field stops at ${LIMIT} characters, the limit your designer set.` : "Your client types. The count updates live."}</p>
+      <p className="text-meta mt-1.5">{locked ? "Approved by Northfold Studio · locked" : full ? `At the ${LIMIT}-character limit. Extra characters must be removed before sending.` : "Your client types. The count updates live."}</p>
     </div>
   );
 }

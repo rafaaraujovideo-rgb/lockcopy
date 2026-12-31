@@ -36,7 +36,7 @@ export const Route = createFileRoute("/compare/google-docs")({
 
 const rows = [
   ["Writing and collaboration", "Rich document editing, comments and version history", "Structured answers for each website page and field"],
-  ["Character limits", "Word count helps you check length; instructions are not enforced input limits", "The client cannot type past the limit you set"],
+  ["Character limits", "Word count helps you check length; instructions are not enforced input limits", "Per-field counter and over-limit warning; saving and sending require text within the limit"],
   ["Photos", "Drive stores the uploaded files; resize and convert them separately", "Supported photos are optimized to WebP in the client's browser"],
   ["Client access", "Depends on your sharing settings; some actions require a Google account", "A private link, with no client account required"],
   ["Missing content", "Track gaps in your document or a separate checklist", "Per-field status and request progress"],
