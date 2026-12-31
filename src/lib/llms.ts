@@ -12,6 +12,7 @@ type Entry = [path: string, name: string, note: string];
 const PRODUCT: Entry[] = [
   ["/", "Lockcopy", "Overview of the client content portal, plans and common questions."],
   ["/demo", "Live client portal demo", "Fill in a sample website request the way a client would. Nothing typed is saved and no account is needed."],
+  ["/content-approval-software", "Content approval software for website copy", "How clients submit copy inside character limits and studios approve, send back and lock each field. Not for social posts or design proofs."],
 ];
 
 const TOOLS: Entry[] = [
@@ -27,6 +28,7 @@ const GUIDES: Entry[] = [
   ["/guides/website-design-intake-form", "Website design intake form", "Which content fields to ask clients for, with a character limit per field."],
   ["/guides/seo-website-questionnaire", "SEO and website content questionnaire", "Questions to ask clients before design, with limits for titles, meta descriptions and headlines."],
   ["/guides/client-content-email-templates", "Email templates to ask clients for website content", "Kickoff request, friendly reminder, deadline reminder and project-on-hold notice."],
+  ["/guides/client-onboarding-checklist", "Client onboarding checklist for web design projects", "Agreement, access, onboarding questionnaire, website content and kickoff, in order, with a version to copy."],
   ["/guides/website-content-approval-workflow", "Website content approval workflow", "One approver, four field statuses, five steps and a checklist for signing off website copy before the build."],
   ["/guides/website-launch-checklist", "Website launch checklist", "Content sign-off, layout checks, SEO basics, forms, performance and handover, in the order to run them."],
   ["/guides/website-handover-checklist", "Website handover checklist", "Handing a Webflow or Framer site to a client: account access, billing ownership, safe CMS edits and support agreement."],

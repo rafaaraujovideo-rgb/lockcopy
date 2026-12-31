@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ContentApprovalSoftwareRouteImport } from './routes/content-approval-software'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -34,6 +35,7 @@ import { Route as CompareContentSnareRouteImport } from './routes/compare/conten
 import { Route as CompareFileRequestProRouteImport } from './routes/compare/file-request-pro'
 import { Route as CompareGoogleDocsRouteImport } from './routes/compare/google-docs'
 import { Route as GuidesClientContentEmailTemplatesRouteImport } from './routes/guides/client-content-email-templates'
+import { Route as GuidesClientOnboardingChecklistRouteImport } from './routes/guides/client-onboarding-checklist'
 import { Route as GuidesCollectWebsiteContentRouteImport } from './routes/guides/collect-website-content'
 import { Route as GuidesSeoWebsiteQuestionnaireRouteImport } from './routes/guides/seo-website-questionnaire'
 import { Route as GuidesWebsiteContentApprovalWorkflowRouteImport } from './routes/guides/website-content-approval-workflow'
@@ -59,6 +61,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContentApprovalSoftwareRoute = ContentApprovalSoftwareRouteImport.update({
+  id: '/content-approval-software',
+  path: '/content-approval-software',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -177,6 +184,12 @@ const GuidesClientContentEmailTemplatesRoute =
     path: '/guides/client-content-email-templates',
     getParentRoute: () => rootRouteImport,
   } as any)
+const GuidesClientOnboardingChecklistRoute =
+  GuidesClientOnboardingChecklistRouteImport.update({
+    id: '/guides/client-onboarding-checklist',
+    path: '/guides/client-onboarding-checklist',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuidesCollectWebsiteContentRoute =
   GuidesCollectWebsiteContentRouteImport.update({
     id: '/guides/collect-website-content',
@@ -270,6 +283,7 @@ const ApiPublicCronNotificationsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/content-approval-software': typeof ContentApprovalSoftwareRoute
   '/demo': typeof DemoRoute
   '/dpa': typeof DpaRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -292,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
+  '/guides/client-onboarding-checklist': typeof GuidesClientOnboardingChecklistRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
@@ -312,6 +327,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/content-approval-software': typeof ContentApprovalSoftwareRoute
   '/demo': typeof DemoRoute
   '/dpa': typeof DpaRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -334,6 +350,7 @@ export interface FileRoutesByTo {
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
+  '/guides/client-onboarding-checklist': typeof GuidesClientOnboardingChecklistRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
@@ -356,6 +373,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/content-approval-software': typeof ContentApprovalSoftwareRoute
   '/demo': typeof DemoRoute
   '/dpa': typeof DpaRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -378,6 +396,7 @@ export interface FileRoutesById {
   '/compare/file-request-pro': typeof CompareFileRequestProRoute
   '/compare/google-docs': typeof CompareGoogleDocsRoute
   '/guides/client-content-email-templates': typeof GuidesClientContentEmailTemplatesRoute
+  '/guides/client-onboarding-checklist': typeof GuidesClientOnboardingChecklistRoute
   '/guides/collect-website-content': typeof GuidesCollectWebsiteContentRoute
   '/guides/seo-website-questionnaire': typeof GuidesSeoWebsiteQuestionnaireRoute
   '/guides/website-content-approval-workflow': typeof GuidesWebsiteContentApprovalWorkflowRoute
@@ -401,6 +420,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/content-approval-software'
     | '/demo'
     | '/dpa'
     | '/llms.txt'
@@ -423,6 +443,7 @@ export interface FileRouteTypes {
     | '/compare/file-request-pro'
     | '/compare/google-docs'
     | '/guides/client-content-email-templates'
+    | '/guides/client-onboarding-checklist'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-approval-workflow'
@@ -443,6 +464,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/content-approval-software'
     | '/demo'
     | '/dpa'
     | '/llms.txt'
@@ -465,6 +487,7 @@ export interface FileRouteTypes {
     | '/compare/file-request-pro'
     | '/compare/google-docs'
     | '/guides/client-content-email-templates'
+    | '/guides/client-onboarding-checklist'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-approval-workflow'
@@ -486,6 +509,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/content-approval-software'
     | '/demo'
     | '/dpa'
     | '/llms.txt'
@@ -508,6 +532,7 @@ export interface FileRouteTypes {
     | '/compare/file-request-pro'
     | '/compare/google-docs'
     | '/guides/client-content-email-templates'
+    | '/guides/client-onboarding-checklist'
     | '/guides/collect-website-content'
     | '/guides/seo-website-questionnaire'
     | '/guides/website-content-approval-workflow'
@@ -530,6 +555,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ContentApprovalSoftwareRoute: typeof ContentApprovalSoftwareRoute
   DemoRoute: typeof DemoRoute
   DpaRoute: typeof DpaRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -547,6 +573,7 @@ export interface RootRouteChildren {
   CompareFileRequestProRoute: typeof CompareFileRequestProRoute
   CompareGoogleDocsRoute: typeof CompareGoogleDocsRoute
   GuidesClientContentEmailTemplatesRoute: typeof GuidesClientContentEmailTemplatesRoute
+  GuidesClientOnboardingChecklistRoute: typeof GuidesClientOnboardingChecklistRoute
   GuidesCollectWebsiteContentRoute: typeof GuidesCollectWebsiteContentRoute
   GuidesSeoWebsiteQuestionnaireRoute: typeof GuidesSeoWebsiteQuestionnaireRoute
   GuidesWebsiteContentApprovalWorkflowRoute: typeof GuidesWebsiteContentApprovalWorkflowRoute
@@ -578,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/content-approval-software': {
+      id: '/content-approval-software'
+      path: '/content-approval-software'
+      fullPath: '/content-approval-software'
+      preLoaderRoute: typeof ContentApprovalSoftwareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -741,6 +775,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesClientContentEmailTemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/client-onboarding-checklist': {
+      id: '/guides/client-onboarding-checklist'
+      path: '/guides/client-onboarding-checklist'
+      fullPath: '/guides/client-onboarding-checklist'
+      preLoaderRoute: typeof GuidesClientOnboardingChecklistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/collect-website-content': {
       id: '/guides/collect-website-content'
       path: '/guides/collect-website-content'
@@ -881,6 +922,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ContentApprovalSoftwareRoute: ContentApprovalSoftwareRoute,
   DemoRoute: DemoRoute,
   DpaRoute: DpaRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
@@ -899,6 +941,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareGoogleDocsRoute: CompareGoogleDocsRoute,
   GuidesClientContentEmailTemplatesRoute:
     GuidesClientContentEmailTemplatesRoute,
+  GuidesClientOnboardingChecklistRoute: GuidesClientOnboardingChecklistRoute,
   GuidesCollectWebsiteContentRoute: GuidesCollectWebsiteContentRoute,
   GuidesSeoWebsiteQuestionnaireRoute: GuidesSeoWebsiteQuestionnaireRoute,
   GuidesWebsiteContentApprovalWorkflowRoute:

@@ -88,6 +88,7 @@ function Guide() {
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>For any marketing site: the page-by-page <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.</li>
+          <li>Before the project starts: the <Link to="/guides/client-onboarding-checklist" className="font-medium text-foreground underline underline-offset-4">client onboarding checklist</Link>.</li>
           <li>For sign-off rules and field statuses: the <Link to="/guides/website-content-approval-workflow" className="font-medium text-foreground underline underline-offset-4">website content approval workflow</Link>.</li>
           <li>For final wording and approval: the <Link to="/guides/website-copy-deck-template" className="font-medium text-foreground underline underline-offset-4">website copy deck template</Link>.</li>
           <li>Before design starts: the <Link to="/templates/$slug" params={{ slug: "web-design-intake-form" }} className="font-medium text-foreground underline underline-offset-4">web design intake form</Link>.</li>

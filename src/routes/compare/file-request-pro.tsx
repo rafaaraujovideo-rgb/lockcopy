@@ -38,7 +38,7 @@ function CompareFileRequestPro() {
     <SiteShell>
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Comparisons</p>
-      <h1 className="mt-3 text-title">Lockcopy vs File Request Pro: the File Request Pro alternative for Webflow and Framer agencies collecting website content</h1>
+      <h1 className="mt-3 text-title">A File Request Pro alternative for Webflow and Framer agencies</h1>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         File Request Pro is built to collect files from clients. Lockcopy is built to collect a whole website's content:
         the copy for every page and field, together with the images, already in the format Webflow or Framer imports.

@@ -63,6 +63,7 @@ export function SiteFooter() {
         <div className="grid gap-10 sm:grid-cols-3">
           <FooterCol title="Product">
             {nav.map((n) => <li key={n.hash}><Link to="/" hash={n.hash} className={flDark}>{n.label}</Link></li>)}
+            <li><Link to="/content-approval-software" className={flDark}>Content approval software</Link></li>
             <li><Link to="/login" className={flDark}>Sign in</Link></li>
             <li><Link to="/login" search={{ mode: "signup" }} className={flDark}>Start 14-day trial</Link></li>
           </FooterCol>
@@ -72,6 +73,7 @@ export function SiteFooter() {
             <li><Link to="/tools/site-migrator" className={flDark}>WordPress to Webflow migrator</Link></li>
             <li><Link to="/tools/webflow-to-framer" className={flDark}>Webflow to Framer migrator</Link></li>
             <li><Link to="/guides/collect-website-content" className={flDark}>How to collect client content</Link></li>
+            <li><Link to="/guides/client-onboarding-checklist" className={flDark}>Client onboarding checklist</Link></li>
             <li><Link to="/guides/website-content-approval-workflow" className={flDark}>Content approval workflow</Link></li>
             <li><Link to="/compare/content-snare" className={flDark}>Lockcopy vs Content Snare</Link></li>
             <li><Link to="/compare/brieflasso" className={flDark}>Lockcopy vs BriefLasso</Link></li>

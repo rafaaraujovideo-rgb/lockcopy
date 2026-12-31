@@ -55,7 +55,7 @@ function Comparar() {
     <SiteShell>
     <div className="page-article page-y">
       <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Comparisons</p>
-      <h1 className="mt-3 text-title">Lockcopy vs Content Snare: the Content Snare alternative for Webflow and Framer agencies collecting website content</h1>
+      <h1 className="mt-3 text-title">A Content Snare alternative for Webflow and Framer agencies</h1>
       <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime="2026-11-23">November 23, 2026</time> · Updated <time dateTime="2026-12-12">December 12, 2026</time></p>
       <p className="mt-4 max-w-2xl text-body text-ink-soft">
         Content Snare is a reference in client content collection. Lockcopy was born smaller and more focused:
@@ -103,7 +103,7 @@ function Comparar() {
         </p>
         <h2 className="text-section text-foreground">Free resources</h2>
         <p>
-          Read <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>,
+          See what sets it apart: <Link to="/content-approval-software" className="font-medium text-foreground underline underline-offset-4">content approval software for website copy</Link>. Read <Link to="/guides/collect-website-content" className="font-medium text-foreground underline underline-offset-4">how to collect website content from clients</Link>,
           start from the <Link to="/templates/$slug" params={{ slug: "web-design-intake-form" }} className="font-medium text-foreground underline underline-offset-4">web design intake form</Link>,
           or <Link to="/demo" className="font-medium text-foreground underline underline-offset-4">try the client portal demo</Link>.
         </p>

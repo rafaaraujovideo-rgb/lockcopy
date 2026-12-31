@@ -8,7 +8,7 @@ const URL = "https://lockcopy.com/guides/website-copy-deck-template";
 const TITLE = "Free website copy deck template with character limits — Lockcopy";
 const DESC = "Copy a blank website copy deck into Google Docs or Notion: page order, field labels, character limits, SEO fields, approval status and a worked example for Webflow and Framer.";
 const DATE = "2026-12-21";
-const UPDATED = "2026-12-26";
+const UPDATED = "2026-12-31";
 
 export const Route = createFileRoute("/guides/website-copy-deck-template")({
   staticData: { sitemap: true },
@@ -145,10 +145,11 @@ function Guide() {
       <div className="page-article page-y">
         <p className="spec-label"><Link to="/" className="text-foreground hover:text-seal">Lockcopy</Link><span aria-hidden className="text-border">/</span>Guides</p>
         <h1 className="mt-3 text-title">Website copy deck template</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time> · Updated <time dateTime={UPDATED}>December 26, 2026</time></p>
+        <p className="mt-2 text-xs text-muted-foreground">Published <time dateTime={DATE}>December 21, 2026</time> · Updated <time dateTime={UPDATED}>December 31, 2026</time></p>
         <p className="mt-4 max-w-2xl text-body text-ink-soft">
           A website copy deck holds the words for every page in the order the designer needs them. Each text has a clear label,
           a character limit and an approval status, so the client and the Webflow or Framer build work from the same version.
+          Use it as a website copy template: fill in the fields for each page and leave out the ones your site doesn't need.
         </p>
 
         <Card className="mt-10 p-6">
@@ -277,7 +278,7 @@ function Guide() {
 
         <div className="mt-16 border-t border-foreground pt-8">
           <h2 className="text-title">Turn the deck into one client link</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Clients write inside each field's limit and approve the final wording. 14-day trial, no card.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Clients write inside each field's limit and you approve the final wording. 14-day trial, no card.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link to="/login" search={{ mode: "signup" }} className="btn-primary inline-block rounded-md px-6 py-3 text-sm font-semibold">Start the trial</Link>
             <Link to="/demo" className="btn-quiet inline-block rounded-md px-6 py-3 text-sm font-semibold">Try the client demo</Link>

@@ -229,6 +229,8 @@ function Guide() {
         <section className="mt-12 space-y-4 text-sm leading-relaxed text-muted-foreground">
           <h2 className="text-section text-foreground">Related resources</h2>
           <ul className="list-disc space-y-2 pl-5">
+            <li>Running it in a tool: <Link to="/content-approval-software" className={link}>content approval software for website copy</Link>.</li>
+            <li>Naming the approver before kickoff: the <Link to="/guides/client-onboarding-checklist" className={link}>client onboarding checklist</Link>.</li>
             <li>Getting the copy in the first place: <Link to="/guides/collect-website-content" className={link}>how to collect website content from clients</Link>.</li>
             <li>Reminders that keep the due date: <Link to="/guides/client-content-email-templates" className={link}>email templates to request website content</Link>.</li>
             <li>Which fields each page needs: the <Link to="/guides/website-content-template" className={link}>website content template</Link>.</li>

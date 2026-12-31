@@ -140,3 +140,8 @@
 - [x] Refinamento: lista completa com pesquisa e teclas, inspetor por artigo (pre-visualizacao isolada, HTML limpo, original), paginas e tipos personalizados, logotipos reais e acabamento da marca; verificado no computador e telemovel.
 - [x] Webflow para Framer: ler os CSV das colecoes do Webflow (varios de uma vez), retirar colunas internas, limpar texto formatado, datas em ISO, CSV e JSON para o Framer; pagina propria /tools/webflow-to-framer.
 - [ ] Referencias entre colecoes do Webflow seguem como texto (slug); ligar no Framer continua manual.
+
+## Páginas para pesquisas com procura (2026-12-31)
+- [x] Página /content-approval-software e guia /guides/client-onboarding-checklist, com ligações internas, rodapé e llms.txt.
+- [x] Títulos das comparações, copy deck e questionário ajustados às pesquisas.
+- [ ] Publicar e pedir indexação das duas páginas no Search Console: depende do proprietário.
