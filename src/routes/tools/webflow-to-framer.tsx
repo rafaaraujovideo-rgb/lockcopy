@@ -66,11 +66,12 @@ function WebflowToFramerTool() {
             Rich text loses Webflow's empty spacer paragraphs, element IDs, classes and inline styles, and keeps headings,
             paragraphs, lists, links, quotes, tables and images. Dates are rewritten from Webflow's long format to the standard
             one a CMS import reads. Slug moves to the first column and Name becomes Title, the names Framer gives its own
-            fields. Slugs are not changed, so old addresses still match.
+            fields. If the collection already has a Title field, Name keeps its name. Slugs are not changed, so old addresses still match.
           </p>
           <p>
-            Only live items are exported. Drafts and archived items are counted and left out, and on a translated site the
-            file holds the main language.
+            Only live items are exported. Drafts and archived items are counted and left out, and on a translated site each
+            file holds one language. Webflow does not name the languages in its export, so the one with the most items comes
+            first and you can switch to another.
           </p>
 
           <h2 className="pt-6 text-section text-foreground">Import into Framer</h2>

@@ -10,7 +10,7 @@ export const MAX_FIELDS = 20;
 const MAX_TITLE = 60;
 const MAX_LABEL = 80;
 
-/** Starting limits for a typical marketing site. They match the website content template guide. */
+/** Starting limits for a typical marketing site. Where the website content template guide covers a text, both use the same limit. */
 export const SECTION_PRESETS: SpecSection[] = [
   { title: "Hero", fields: [
     { label: "Headline", max: 60 },
@@ -48,6 +48,26 @@ export const SECTION_PRESETS: SpecSection[] = [
   { title: "Contact", fields: [
     { label: "Form intro sentence", max: 120 },
     { label: "Opening hours line", max: 40 },
+  ] },
+  { title: "Case study", fields: [
+    { label: "Project title", max: 60 },
+    { label: "Project summary", max: 160 },
+    { label: "The problem", max: 500 },
+    { label: "What we did", max: 800 },
+    { label: "The result", max: 300 },
+  ] },
+  { title: "Blog post", fields: [
+    { label: "Post title", max: 70 },
+    { label: "Post summary", max: 160 },
+    { label: "Author bio", max: 160 },
+  ] },
+  { title: "SEO", fields: [
+    { label: "Search title", max: 60 },
+    { label: "Search description", max: 155 },
+  ] },
+  { title: "Footer", fields: [
+    { label: "Closing sentence", max: 120 },
+    { label: "Legal line", max: 100 },
   ] },
 ];
 
@@ -106,6 +126,38 @@ export function parseSpec(raw: unknown): SpecSection[] | undefined {
     if (clean.length > 0) out.push({ title: title.trim().slice(0, MAX_TITLE) || "Untitled section", fields: clean });
   }
   return out.length > 0 ? out : undefined;
+}
+
+export type SpecDraft = { project: string; sections: SpecSection[] };
+
+/** Validates a draft from browser storage or a shared link with the same rules as a spec in a URL. */
+export function parseDraft(raw: unknown): SpecDraft | undefined {
+  if (typeof raw !== "object" || raw === null) return undefined;
+  const rec = raw as Record<string, unknown>;
+  const sections = parseSpec(rec["sections"]);
+  const project = rec["project"];
+  return sections ? { project: typeof project === "string" ? project.slice(0, MAX_TITLE) : "", sections } : undefined;
+}
+
+const SHARE_PREFIX = "#spec=";
+
+/** Packs a spec into the part of an address after "#", which browsers never send to a server. */
+export function shareHash(project: string, sections: SpecSection[]): string {
+  const bytes = new TextEncoder().encode(JSON.stringify({ project: project.trim(), sections: cleanSpec(sections) }));
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return SHARE_PREFIX + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** Reads a shared spec back. A cut or edited link gives undefined. */
+export function readShareHash(hash: string): SpecDraft | undefined {
+  if (!hash.startsWith(SHARE_PREFIX)) return undefined;
+  try {
+    const binary = atob(hash.slice(SHARE_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/"));
+    return parseDraft(JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (ch) => ch.charCodeAt(0)))));
+  } catch {
+    return undefined;
+  }
 }
 
 /** Moves the same section objects; field values and export order stay intact. */

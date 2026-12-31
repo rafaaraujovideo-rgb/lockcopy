@@ -45,7 +45,7 @@ export function Badge({ s }: { s: string }) {
   return <span className={cn("inline-flex items-center rounded px-1.5 py-0.5 text-micro font-medium ring-1 ring-current/15 ring-inset", tones[s] ?? tones["empty"])}>{LABELS[s] ?? s}</span>;
 }
 
-export function download(name: string, content: string, type: string) {
+export function download(name: string, content: BlobPart, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url; a.download = name; a.click();

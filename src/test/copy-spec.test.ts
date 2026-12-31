@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampLimit, cleanSpec, moveSpecSection, parseSpec, sectionTotal, specToMarkdown, MAX_LIMIT, MAX_SECTIONS } from "@/lib/copy-spec";
+import { clampLimit, cleanSpec, moveSpecSection, parseDraft, parseSpec, readShareHash, sectionTotal, shareHash, specToMarkdown, MAX_LIMIT, MAX_SECTIONS } from "@/lib/copy-spec";
 
 describe("copy spec generator", () => {
   it("keeps limits between 1 and the maximum", () => {
@@ -61,5 +61,20 @@ describe("section ordering", () => {
     expect(moveSpecSection(sections, 1, -1)).toBe(sections);
     expect(moveSpecSection(sections, 2, 1)).toBe(sections);
     expect(moveSpecSection(sections, 99, 1)).toBe(sections);
+  });
+});
+
+describe("saved drafts and shared links", () => {
+  const sections = [{ title: "Caf\u00e9 \u2713", fields: [{ label: "T\u00edtulo", max: 60 }] }];
+  it("brings the same spec back from a shared link", () => {
+    const hash = shareHash("Halden", sections);
+    expect(hash).toMatch(/^#spec=[\w-]+$/);
+    expect(readShareHash(hash)).toEqual({ project: "Halden", sections });
+  });
+  it("rejects a cut link and a damaged draft", () => {
+    expect(readShareHash(shareHash("Halden", sections).slice(0, -9))).toBeUndefined();
+    expect(readShareHash("#about")).toBeUndefined();
+    expect(parseDraft({ project: "x", sections: "no" })).toBeUndefined();
+    expect(parseDraft(null)).toBeUndefined();
   });
 });

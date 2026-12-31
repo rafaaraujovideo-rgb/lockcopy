@@ -64,8 +64,9 @@ function SiteMigratorTool() {
           </p>
           <p>
             Posts, pages and custom types such as projects or team members are converted one type at a time, each into its
-            own file. Only published items are exported; drafts are counted and left out. Items that share a slug get a number
-            added, so one never overwrites another on import. Embedded videos become plain links, because a CMS import does not
+            own file. Only published items are exported; drafts, scheduled, pending, private and trashed items are counted and
+            left out. Items that share a slug get a number added, so one never overwrites another on import. A summary written
+            in WordPress is kept whole; without one, the first 160 characters of the text are used. Embedded videos become plain links, because a CMS import does not
             accept embeds inside rich text.
           </p>
 
@@ -81,6 +82,14 @@ function SiteMigratorTool() {
           <p>
             Open the CMS collection, choose Import and upload the Framer CSV. Slug identifies each item, Content goes to a
             formatted text field and Date to a date field. The JSON download holds the same posts for scripts and plugins.
+          </p>
+
+          <h2 className="pt-6 text-section text-foreground">Keep the old addresses working</h2>
+          <p>
+            Old links break when a post moves from, say, /2024/03/post-name to /blog/post-name. Type the new folder under the
+            converted posts and download the redirects file. In Webflow, import it under Site settings, Publishing, 301
+            redirects. That import replaces the redirects already on the site, so export those first. In Framer, import it with
+            Framer's own Redirect Sync plugin. Both need a paid plan for redirects.
           </p>
 
           <h2 className="pt-6 text-section text-foreground">Moving from Webflow instead</h2>

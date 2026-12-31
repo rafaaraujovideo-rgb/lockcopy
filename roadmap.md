@@ -145,3 +145,7 @@
 - [x] Página /content-approval-software e guia /guides/client-onboarding-checklist, com ligações internas, rodapé e llms.txt.
 - [x] Títulos das comparações, copy deck e questionário ajustados às pesquisas.
 - [ ] Publicar e pedir indexação das duas páginas no Search Console: depende do proprietário.
+
+## Correções nas ferramentas gratuitas (2026-12-31)
+- [x] Ficheiros: texto com + - @ intacto, imagens sem domínio mantidas, idioma à escolha, leitura do export mais tolerante.
+- [x] Redirecionamentos do WordPress, ZIP com todas as coleções, rascunho e link do gerador, novas secções e textos corrigidos.

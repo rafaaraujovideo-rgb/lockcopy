@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   FRAMER_COLUMNS, SAMPLE_EXPORT, SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME, WEBFLOW_COLUMNS,
-  cleanHtml, contentTypes, convert, convertWebflow, migrate, parseCsv, parseWebflowCsv, parseWxr, previewDocument, specFromPosts, stripShortcodes,
-  toFramerCsv, toJson, toTableCsv, toTableJson, toWebflowCsv, webflowDate, webflowTypes,
+  cleanHtml, contentTypes, convert, convertWebflow, importSafe, migrate, parseCsv, parseWebflowCsv, parseWxr, previewDocument, redirectsFor, specFromPosts, stripShortcodes,
+  toFramerCsv, toJson, toTableCsv, toRedirectsCsv, toTableJson, toWebflowCsv, webflowDate, webflowLocales, webflowTypes,
 } from "@/lib/site-migrator";
 
 const wxr = (items: string) => `<rss version="2.0"><channel><title>Old site</title><link>https://old.example/</link>${items}</channel></rss>`;
@@ -213,7 +213,7 @@ describe("webflow to framer", () => {
     // Numbers and phone numbers stay as they are; anything a spreadsheet would run as a formula is neutralised.
     const csv = toTableCsv(m.table ?? { columns: [], rows: [] });
     expect(csv.split("\r\n")[1]).toBe('"mara-halden","Mara Halden","Director","https://cdn.example/mara.png","-1","+44 20 7946 0000"');
-    expect(csv.split("\r\n")[2]).toBe(`"x","'=cmd()","'@role","","2",""`);
+    expect(csv.split("\r\n")[2]).toBe(`"x","'=cmd()","@role","","2",""`);
   });
 
   it("keeps Name when the collection already has a Title field, and drops an empty Published On", () => {
@@ -245,5 +245,58 @@ describe("webflow to framer", () => {
     if (!p) throw new Error("no item");
     const doc = previewDocument(p, { text: "black", soft: "gray", line: "silver", fill: "white", page: "white" });
     expect(doc).toContain('<table class="fields"><tr><th>Role</th><td>&lt;b&gt;Lead&lt;/b&gt;</td></tr></table><p>Hi</p>');
+  });
+});
+
+describe("migrator accuracy", () => {
+  it("leaves ordinary text alone in the import file and still neutralises formulas", () => {
+    for (const v of ["+10 tips for a loft", "- a quiet house", "@halden", "-1"]) expect(importSafe(v)).toBe(v);
+    for (const v of ["=1+1", "@SUM(A1)", "+cmd|' /C calc'!A0", '-HYPERLINK("https://x.example")', "+'[x.xls]S'!A1"]) expect(importSafe(v)).toBe(`'${v}`);
+    expect(toWebflowCsv(migrate(wxr(post("+10 tips", "tips", "<p>Hi</p>"))).posts)).toContain('"+10 tips"');
+  });
+
+  it("reads items with attributes and terms in single quotes", () => {
+    const xml = wxr(post("A", "a", "<p>Hi</p>", "<category domain='category' nicename='x'>News</category>").replace("<item>", '<item rdf:about="x">'));
+    expect(migrate(xml).posts[0]).toMatchObject({ title: "A", categories: ["News"] });
+  });
+
+  it("keeps a written excerpt whole", () => {
+    const excerpt = "A long summary written by hand. ".repeat(10).trim();
+    expect(migrate(wxr(post("A", "a", "<p>Hi</p>", `<excerpt:encoded><![CDATA[${excerpt}]]></excerpt:encoded>`))).posts[0]?.summary).toBe(excerpt);
+  });
+
+  it("lists a redirect for each address that changes, and none that would loop", () => {
+    const at = (link: string) => `<link>https://old.example${link}</link>`;
+    const { posts } = migrate(wxr(post("A", "a", "x", at("/2024/03/a/")) + post("B", "b", "x", at("/blog/b/")) + post("C", "c", "x", at("/?p=3")) + post("Caf\u00e9", "caf%c3%a9", "x", at("/caf%c3%a9/"))));
+    expect(posts.map((p) => p.slug)).toEqual(["a", "b", "c", "cafe"]);
+    expect(posts.map((p) => p.slugChanged)).toEqual([false, false, false, true]);
+    const rows = redirectsFor(posts, "https://new.example/blog/");
+    expect(rows).toEqual([{ from: "/2024/03/a", to: "/blog/a" }, { from: "/caf%c3%a9", to: "/blog/cafe" }]);
+    expect(toRedirectsCsv(rows, "framer").split("\r\n").slice(0, 2)).toEqual(["from,to", "/2024/03/a,/blog/a"]);
+    expect(redirectsFor(posts, "/")[0]).toEqual({ from: "/2024/03/a", to: "/a" });
+  });
+
+  it("takes the largest language first even when a translation is listed first, and exports the one chosen", () => {
+    const f = parseWebflowCsv("Name,Slug,Locale ID\nOl\u00e1,hello,pt1\nHello,hello,en1\nBye,bye,en1", "S - Posts.csv");
+    expect(webflowLocales([f]).map((l) => l.id)).toEqual(["en1", "pt1"]);
+    expect(convertWebflow(f).posts.map((p) => p.title)).toEqual(["Hello", "Bye"]);
+    expect(convertWebflow(f, "pt1").posts.map((p) => p.title)).toEqual(["Ol\u00e1"]);
+    expect(webflowTypes([f], "pt1")[0]?.count).toBe(1);
+  });
+
+  it("keeps rich text images without a domain, counts them and never requests them in the preview", () => {
+    const m = convertWebflow(parseWebflowCsv('Name,Slug,Body\nA,a,"<p>Hi</p><img alt=""x"" src=""/files/a.jpg"">"', "S - Posts.csv"));
+    expect(m.posts[0]?.body).toContain('src="/files/a.jpg"');
+    expect(m).toMatchObject({ relativeImages: 1 });
+    const p = m.posts[0];
+    if (!p) throw new Error("no item");
+    expect(previewDocument(p, { text: "a", soft: "a", line: "a", fill: "a", page: "a" })).not.toContain("/files/a.jpg");
+  });
+
+  it("recognises images without a file ending by the field name, but not ordinary links", () => {
+    const image = (field: string, v: string) => convertWebflow(parseWebflowCsv(`Name,Slug,${field}\nA,a,${v}`, "S - P.csv")).posts[0]?.image;
+    expect(image("Main Image", "https://images.example/abc?w=800")).toBe("https://images.example/abc?w=800");
+    expect(image("Website", "https://client.example/about")).toBe("");
+    expect(image("Logo Link", "https://client.example")).toBe("");
   });
 });

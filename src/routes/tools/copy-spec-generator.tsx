@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { SiteShell } from "@/components/site-chrome";
 import { download, inputClass } from "@/components/ui-bits";
 import { ToolFeedback, useToolTracker } from "@/components/tool-feedback";
 import {
   DEFAULT_SECTIONS, MAX_FIELDS, MAX_LIMIT, MAX_SECTIONS, SECTION_PRESETS,
-  clampLimit, cleanSpec, moveSpecSection, sectionTotal, specToMarkdown,
+  clampLimit, cleanSpec, moveSpecSection, parseDraft, readShareHash, sectionTotal, shareHash, specToMarkdown,
+  type SpecDraft,
 } from "@/lib/copy-spec";
 
 const URL = "https://lockcopy.com/tools/copy-spec-generator";
@@ -58,6 +59,12 @@ function initialSections(): { sections: Section[]; next: number } {
   return { sections, next };
 }
 
+const DRAFT_KEY = "lockcopy-copy-spec";
+
+function storedDraft(): SpecDraft | undefined {
+  try { return parseDraft(JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null")); } catch { return undefined; }
+}
+
 const smallInput = inputClass + " py-2";
 
 function CopySpecTool() {
@@ -66,11 +73,77 @@ function CopySpecTool() {
   const nextId = useRef(start.current.next);
   const [project, setProject] = useState("");
   const [sections, setSections] = useState<Section[]>(start.current.sections);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "spec" | "link">("");
+  const [copyError, setCopyError] = useState("");
+  const [saved, setSaved] = useState<"" | "saved" | "failed">("");
+  const [shared, setShared] = useState<"" | "opened" | "broken">("");
+  const [ownDraft, setOwnDraft] = useState<SpecDraft>();
+  const [undo, setUndo] = useState<{ project: string; sections: Section[] }>();
+  // What was loaded rather than typed. The draft is written only once the visitor changes it.
+  const untouched = useRef<{ project: string; sections: Section[] }>({ project: "", sections: start.current.sections });
+  // False until the draft or link was read, so the first render never saves over them.
+  const [ready, setReady] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const focusRow = useRef<number | undefined>(undefined);
   const [announcement, setAnnouncement] = useState("");
 
   const id = () => nextId.current++;
+  const show = (draft: SpecDraft) => {
+    const next = draft.sections.map((s) => ({ id: id(), title: s.title, rows: s.fields.map((f) => ({ id: id(), label: f.label, max: String(f.max) })) }));
+    untouched.current = { project: draft.project, sections: next };
+    setProject(draft.project);
+    setSections(next);
+    setUndo(undefined);
+  };
+  const clearHash = () => {
+    if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  };
+
+  // A shared link wins over the saved draft, which stays in the browser until the shared spec is edited.
+  useEffect(() => {
+    const open = () => {
+      const mine = storedDraft();
+      const hash = window.location.hash;
+      const fromLink = readShareHash(hash);
+      setShared(fromLink ? "opened" : hash.startsWith("#spec=") ? "broken" : "");
+      setOwnDraft(fromLink ? mine : undefined);
+      const draft = fromLink ?? mine;
+      if (draft) show(draft);
+      setSaved(!fromLink && mine ? "saved" : "");
+      setReady(true);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => { window.removeEventListener("hashchange", open); clearTimeout(copyTimer.current); };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (untouched.current.project === project && untouched.current.sections === sections) return;
+    clearHash();
+    setShared("");
+    setOwnDraft(undefined);
+    setUndo(undefined);
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ project, sections: sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) })) }));
+      setSaved("saved");
+    } catch {
+      setSaved("failed");
+    }
+  }, [ready, project, sections]);
+
+  const startOver = () => {
+    const previous = { project, sections };
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* Storage is blocked, so there is no draft to remove. */ }
+    clearHash();
+    const fresh = DEFAULT_SECTIONS.flatMap((name) => SECTION_PRESETS.filter((p) => p.title === name));
+    show({ project: "", sections: fresh });
+    setSaved("");
+    setShared("");
+    setOwnDraft(undefined);
+    setUndo(previous);
+  };
+
   const spec = sections.map((s) => ({ title: s.title, fields: s.rows.map((r) => ({ label: r.label, max: clampLimit(r.max) })) }));
   const clean = cleanSpec(spec);
   const markdown = specToMarkdown(project, spec);
@@ -103,14 +176,17 @@ function CopySpecTool() {
     setAnnouncement(`${sections[index]?.title || "Untitled section"} moved to position ${index + direction + 1}.`);
   };
 
-  const copy = async () => {
+  const copy = async (what: "spec" | "link") => {
     try {
-      await navigator.clipboard.writeText(markdown);
-      setCopied(true);
+      await navigator.clipboard.writeText(what === "spec" ? markdown : window.location.origin + window.location.pathname + shareHash(project, spec));
+      setCopied(what);
+      setCopyError("");
       track("exported");
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(""), 2000);
     } catch {
-      setCopied(false);
+      setCopied("");
+      setCopyError("Copying was blocked by the browser. Download the .md file instead.");
     }
   };
 
@@ -121,7 +197,7 @@ function CopySpecTool() {
         <h1 className="mt-3 max-w-3xl text-title">Website copy spec generator</h1>
         <p className="mt-4 max-w-2xl text-body text-ink-soft">
           Pick the sections of the site, set a character limit for every text, and hand your client a brief that says exactly
-          how much to write. Free, no sign-up, and the spec you build never leaves your browser.
+          how much to write. Free, no sign-up, and your draft is saved in this browser only.
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
@@ -131,6 +207,24 @@ function CopySpecTool() {
             <div>
               <label htmlFor="spec-project" className="text-sm font-medium">Project or client name <span className="font-normal text-muted-foreground">(optional)</span></label>
               <input id="spec-project" type="text" maxLength={60} value={project} onChange={(e) => setProject(e.target.value)} placeholder="Halden Architects" className={inputClass + " mt-2 max-w-md"} />
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-y border-border py-2.5">
+              <p role="status" className="min-w-0 text-meta">
+                {shared === "opened" ? (ownDraft ? "Opened from a shared link. Editing it replaces the draft saved in this browser." : "Opened from a shared link. Edit it to keep your own copy.")
+                  : shared === "broken" ? "This shared link is incomplete. Ask for it again, or build a spec here."
+                  : undo ? "Started over with the default sections."
+                  : saved === "saved" ? "Draft saved in this browser."
+                  : saved === "failed" ? "This browser blocks saving. Download the spec before you leave."
+                  : "Your changes are saved in this browser as you type."}
+              </p>
+              {ownDraft ? (
+                <button type="button" onClick={() => { const mine = ownDraft; clearHash(); setShared(""); setOwnDraft(undefined); show(mine); setSaved("saved"); }} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Back to my draft</button>
+              ) : undo ? (
+                <button type="button" onClick={() => { setProject(undo.project); setSections(undo.sections); setUndo(undefined); }} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Undo</button>
+              ) : (
+                <button type="button" onClick={startOver} className="btn-quiet shrink-0 rounded-md px-3 py-1.5 text-sm font-medium">Start over</button>
+              )}
             </div>
 
             {sections.map((s, si) => (
@@ -195,12 +289,15 @@ function CopySpecTool() {
             </div>
             <div className="space-y-3 border-t border-border bg-muted/30 px-5 py-4">
               <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={clean.length === 0} onClick={copy} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied ? "Copied" : "Copy the spec"}</button>
+                <button type="button" disabled={clean.length === 0} onClick={() => void copy("spec")} className="btn-primary rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied === "spec" ? "Copied" : "Copy the spec"}</button>
                 <button type="button" disabled={clean.length === 0} onClick={() => { download("website-copy-spec.md", markdown, "text/markdown"); track("exported"); }} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">Download .md</button>
+                <button type="button" disabled={clean.length === 0} onClick={() => void copy("link")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50">{copied === "link" ? "Link copied" : "Copy link"}</button>
               </div>
+              {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}
+              <p className="text-meta">The link holds the spec itself and opens it here, ready to edit. We store no copy.</p>
               {clean.length > 0 && (
                 <p className="text-meta">
-                  A brief asks for the limit. To make the form refuse longer text,{" "}
+                  A brief can only ask. To see a form that warns over the limit and holds sending until the text fits,{" "}
                   <Link to="/demo" search={{ spec: clean }} onClick={() => track("demo_clicked")} className="font-medium text-foreground underline underline-offset-4">try this spec as your client</Link>.
                 </p>
               )}
@@ -214,7 +311,7 @@ function CopySpecTool() {
           <p>
             Take each limit from the design, not from a rule of thumb. Paste the longest text that still looks right into the
             layout at the narrowest width you support, count its characters, and use that number. The starting values here suit a
-            typical marketing site and match our <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.
+            typical marketing site. For shared texts they match our <Link to="/guides/website-content-template" className="font-medium text-foreground underline underline-offset-4">website content template</Link>.
           </p>
           <p>
             Repeated blocks need the most care. One service card with three times the text of its neighbours breaks the grid, so

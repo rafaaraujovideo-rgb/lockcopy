@@ -2,13 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Check, Copy, Search } from "lucide-react";
 import { siFramer, siWebflow, siWordpress } from "simple-icons";
-import { download } from "@/components/ui-bits";
+import { download, inputClass } from "@/components/ui-bits";
 import { useToolTracker } from "@/components/tool-feedback";
 import {
   MAX_EXPORT_BYTES, SAMPLE_EXPORT, SAMPLE_WEBFLOW, SAMPLE_WEBFLOW_NAME,
-  contentTypes, convert, convertWebflow, parseWebflowCsv, parseWxr, previewDocument, slugify, specFromPosts,
-  toFramerCsv, toJson, toTableCsv, toTableJson, toWebflowCsv, webflowTypes,
-  type ContentType, type MigratedPost, type ParsedExport, type PreviewTheme, type WebflowFile,
+  basePath, contentTypes, convert, convertWebflow, parseWebflowCsv, parseWxr, previewDocument, redirectsFor, slugify, specFromPosts,
+  toFramerCsv, toJson, toTableCsv, toRedirectsCsv, toTableJson, toWebflowCsv, webflowLocales, webflowTypes,
+  type ContentType, type MigratedPost, type Migration, type ParsedExport, type PreviewTheme, type WebflowFile,
 } from "@/lib/site-migrator";
 
 export type MigratorSource = "wordpress" | "webflow";
@@ -53,6 +53,9 @@ function readTheme(): PreviewTheme {
   return { text: token("--foreground"), soft: token("--muted-foreground"), line: token("--border"), fill: token("--muted"), page: token("--card") };
 }
 
+const defaultFolder = (type: string) => (type === "post" ? "/blog" : `/${slugify(type)}`);
+const tableName = (m: Migration) => [slugify(m.site), slugify(m.collection ?? "")].filter(Boolean).join("-") || "collection";
+
 /** Upload, inspection and downloads for both sources. The page around it sets which one the copy speaks about. */
 export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [loaded, setLoaded] = useState<Loaded>();
@@ -67,6 +70,8 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const [view, setView] = useState<View>("preview");
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState("");
+  const [locale, setLocale] = useState("");
+  const [folder, setFolder] = useState("/blog");
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const copy = COPY[source];
   const track = useToolTracker(source === "webflow" ? "webflow-to-framer" : "site-migrator");
@@ -78,8 +83,9 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
     if (!loaded) return undefined;
     if (loaded.kind === "wordpress") return convert(loaded.data, type);
     const file = loaded.files.find((f) => f.name === type) ?? loaded.files[0];
-    return file ? convertWebflow(file) : undefined;
-  }, [loaded, type]);
+    return file ? convertWebflow(file, locale) : undefined;
+  }, [loaded, type, locale]);
+  const locales = useMemo(() => (loaded?.kind === "webflow" ? webflowLocales(loaded.files) : []), [loaded]);
   const theme = useMemo(() => (result ? readTheme() : undefined), [result]);
 
   const fail = (message: string) => { setLoaded(undefined); setError(message); track("file_error"); };
@@ -90,6 +96,8 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
     setFileNote(note);
     setTypes(found);
     setType(first.type);
+    setFolder(defaultFolder(first.type));
+    setLocale(next.kind === "webflow" ? webflowLocales(next.files)[0]?.id ?? "" : "");
     setQuery("");
     setPicked("");
     setSaved("");
@@ -122,7 +130,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
           return;
         }
       }
-      const found = webflowTypes(files);
+      const found = webflowTypes(files, webflowLocales(files)[0]?.id);
       if (found.length === 0) { fail("These collections have no published items. Drafts and archived items are left out."); return; }
       track(sample ? "sample_loaded" : "file_loaded");
       show({ kind: "webflow", files }, found, files.length === 1 ? files[0]?.name ?? "" : `${files.length} Webflow collection files`);
@@ -171,13 +179,43 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
   const noun = table || (type !== "post" && type !== "page") ? ["item", "items"] as const : type === "post" ? ["post", "posts"] as const : ["page", "pages"] as const;
   const removed = result && result.rawChars > 0 ? Math.round((1 - result.cleanChars / result.rawChars) * 100) : 0;
   const base = table
-    ? [slugify(result?.site ?? ""), slugify(result?.collection ?? "")].filter(Boolean).join("-") || "collection"
+    ? result ? tableName(result) : ""
     : [slugify(result?.site ?? "") || "site", type === "post" ? "" : slugify(type)].filter(Boolean).join("-");
   const unpublished = result?.skipped.unpublished ?? 0;
+  const moved = table ? [] : redirectsFor(posts, folder);
+  const unusual = moved.filter((r) => /[^\w\-./~]/.test(r.from)).length;
+  const newSlugs = posts.filter((p) => p.slugChanged).length;
 
   const pick = (slug: string) => { setPicked(slug); setCopied(false); };
-  const switchType = (next: string) => { setType(next); setQuery(""); setPicked(""); setSaved(""); setCopied(false); };
-  const save = (name: string, content: string, mime: string) => { download(name, content, mime); setSaved(name); track("exported"); };
+  const switchType = (next: string) => { setType(next); setFolder(defaultFolder(next)); setQuery(""); setPicked(""); setSaved(""); setCopied(false); };
+  const switchLocale = (next: string) => {
+    if (loaded?.kind !== "webflow") return;
+    const found = webflowTypes(loaded.files, next);
+    setLocale(next);
+    setTypes(found);
+    switchType(found.some((t) => t.type === type) ? type : found[0]?.type ?? type);
+  };
+  const saveAll = async () => {
+    if (loaded?.kind !== "webflow") return;
+    try {
+      const { zipSync, strToU8 } = await import("fflate");
+      const files: Record<string, Uint8Array> = {};
+      for (const t of types) {
+        const file = loaded.files.find((f) => f.name === t.type);
+        if (!file) continue;
+        const m = convertWebflow(file, locale);
+        if (!m.table) continue;
+        const name = tableName(m);
+        let path = `${name}-framer.csv`;
+        for (let i = 2; path in files; i++) path = `${name}-${i}-framer.csv`;
+        files[path] = strToU8(toTableCsv(m.table));
+      }
+      save(`${slugify(result?.site ?? "") || "webflow"}-framer-collections.zip`, new Uint8Array(zipSync(files)), "application/zip");
+    } catch {
+      setError("The ZIP could not be made. Download each collection on its own instead.");
+    }
+  };
+  const save = (name: string, content: BlobPart, mime: string) => { download(name, content, mime); setSaved(name); track("exported"); };
   const copyHtml = async () => {
     if (!current) return;
     try {
@@ -283,6 +321,17 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                 ))}
               </div>
             )}
+            {locales.length > 1 && (
+              <div className="grid min-w-0 gap-1.5 md:col-span-2 md:row-start-2">
+                <div role="group" aria-label="Language" className="segmented flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-md p-0.5 text-sm">
+                  {locales.map((l, i) => (
+                    <button key={l.id} type="button" aria-pressed={l.id === locale} onClick={() => switchLocale(l.id)}
+                      className={`shrink-0 whitespace-nowrap rounded px-2.5 py-1 transition-colors duration-200 motion-reduce:transition-none ${l.id === locale ? "tab-active font-medium text-foreground" : "text-ink-soft hover:text-foreground"}`}>Language {i + 1}</button>
+                  ))}
+                </div>
+                <p className="text-meta">Webflow does not name the languages in its export. Check the titles below to see which one you have.</p>
+              </div>
+            )}
             <label className="relative block min-w-0 md:col-start-2 md:justify-self-end md:w-72">
               <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPicked(""); }} placeholder={table ? "Search name or slug" : "Search title, slug or category"} aria-label={`Search ${noun[1]}`}
@@ -363,6 +412,7 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                   <>
                     <button type="button" onClick={() => save(`${base}-framer.csv`, toTableCsv(table), "text/csv;charset=utf-8")} className="btn-primary inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium"><Logo path={siFramer.path} />Download Framer CSV</button>
                     <button type="button" onClick={() => save(`${base}.json`, toTableJson(result.collection ?? "", table), "application/json")} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Download JSON</button>
+                    {types.length > 1 && <button type="button" onClick={() => void saveAll()} className="btn-quiet rounded-md px-4 py-2 text-sm font-medium">Download all {types.length} collections</button>}
                   </>
                 ) : (
                   <>
@@ -376,11 +426,29 @@ export function MigratorWorkbench({ source }: { source: MigratorSource }) {
                 {saved ? <span className="inline-flex max-w-full items-center gap-1.5 text-foreground"><Check aria-hidden className="h-4 w-4 shrink-0 text-seal" /><span className="truncate">Saved {saved}</span></span> : table ? `All ${plural(posts.length, noun[0], noun[1])} and ${plural(table.columns.length, "field", "fields")}` : `All ${plural(posts.length, noun[0], noun[1])} in every file`}
               </p>
             </div>
+            {!table && posts.some((p) => p.oldPath) && (
+              <div className="grid gap-3 border-y border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                <div className="min-w-0">
+                  <label htmlFor="new-folder" className="block text-sm font-medium">New folder for these {noun[1]}</label>
+                  <input id="new-folder" type="text" value={folder} maxLength={120} onChange={(e) => { setFolder(e.target.value); setSaved(""); }} placeholder="/blog" className={inputClass + " mt-1.5 max-w-xs"} />
+                  <p className="mt-1.5 break-words text-meta">
+                    {moved[0] ? `${plural(moved.length, "old address changes", "old addresses change")}, for example ${moved[0].from} to ${moved[0].to}.` : `No address changes with ${basePath(folder) || "/"}, so no redirects are needed.`}
+                    {newSlugs > 0 ? ` ${plural(newSlugs, "slug is", "slugs are")} different from the old site.` : ""}
+                    {unusual > 0 ? ` Check ${plural(unusual, "old address", "old addresses")} with special characters before you import.` : ""}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={moved.length === 0} onClick={() => save(`${base}-redirects-webflow.csv`, toRedirectsCsv(moved, "webflow"), "text/csv;charset=utf-8")} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium disabled:opacity-50">Webflow redirects</button>
+                  <button type="button" disabled={moved.length === 0} onClick={() => save(`${base}-redirects-framer.csv`, toRedirectsCsv(moved, "framer"), "text/csv;charset=utf-8")} className="btn-quiet rounded-md px-3 py-2 text-sm font-medium disabled:opacity-50">Framer redirects</button>
+                </div>
+              </div>
+            )}
             <p className="text-meta">
               {table ? (
                 <>
                   {result.dropped && result.dropped.length > 0 ? `Left out of the file: ${result.dropped.join(", ")}. ` : ""}
-                  {result.otherLocales ? `${plural(result.otherLocales, "translated item was", "translated items were")} left out; the file holds the main language. ` : ""}
+                  {result.otherLocales ? `${plural(result.otherLocales, "translated item was", "translated items were")} left out; the file holds the chosen language. ` : ""}
+                  {result.relativeImages ? `${plural(result.relativeImages, "image in the text has", "images in the text have")} no domain in the address: kept in the file, but to be added again in Framer. ` : ""}
                   Image fields hold links to Webflow's file servers, so keep the Webflow site until the images are in Framer.
                 </>
               ) : "Image columns hold links to the old site, so keep it online until the import has finished."}
